@@ -1,0 +1,56 @@
+//גרסא מסודרת 
+import React from 'react';
+import { View, FlatList, StyleSheet } from 'react-native';
+import { toggleLoveHotel } from '../services/hotelService';
+import { useNavigation } from '@react-navigation/native';
+import HotelItem from './HotelItem';
+
+interface Hotel {
+    id: string;
+    name: string;
+    city: string;
+    pictures: string[];
+    averageRating: number;
+    popularityScore: number;
+  }
+  
+interface Props {
+  hotels: Hotel[];
+  lovedHotels: string[];
+  setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
+  // userId: string;
+}
+
+const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels  }) => {
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={hotels}
+        horizontal
+        keyExtractor={item => item.id}
+        showsHorizontalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <HotelItem
+            hotel={item}
+            setLovedHotels={setLovedHotels}
+            isLoved={lovedHotels.includes(item.id)}
+           
+          />
+        )}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingTop: 10,
+    paddingLeft: 10,
+  },
+});
+
+export default HotelList;
+
+
+
