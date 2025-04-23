@@ -2,17 +2,17 @@ import axios from 'axios';
 
 const API_URL = "http://localhost:8080/focus/";
 
-export const checkIfEmailExists = async (email: string) => {
+export const getUser = async (id: string) => {
     try {
-        const response = await axios.post(`${API_URL}/checkEmail`, { email });
-        return response.data.exists;
+        const response = await axios.post(`${API_URL}/api/user`, { id });
+        return response.data;
     } catch (error) {
-        console.error('Error checking email:', error);
-        throw new Error('Failed to check email');
+        console.error('Error provide user:', error);
+        throw new Error('Failed to provide user');
     }
 };
 
-export const updateUserDetails = async (token: string, updatedDetails: {
+export const updateUserDetails = async (uid: string, updatedDetails: {
     firstName: string;
     lastName: string;
     address: string;
@@ -20,7 +20,7 @@ export const updateUserDetails = async (token: string, updatedDetails: {
     try {
         const response = await axios.put(`${API_URL}/updateUser`, updatedDetails, {
             headers: {
-                Authorization: `Bearer ${token}`, 
+                Authorization: `Bearer ${uid}`, 
                 'Content-Type': 'application/json',
             }
         });

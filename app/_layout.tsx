@@ -13,6 +13,7 @@ export type RootStackParamList = {
           firstName?: string; 
           lastName?: string; 
           address?: string; 
+          imageUrl?: string;
       };
   };
 };

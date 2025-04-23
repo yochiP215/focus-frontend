@@ -12,6 +12,10 @@ import { updateUserDetails } from '../api/AuthService'
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ProfilePictureUploader from '../components/ProfilePictureUploader';
+import { getAuth } from 'firebase/auth';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import * as FileSystem from 'expo-file-system';
+
 
 
 
@@ -22,34 +26,56 @@ const UpdateDetails: React.FC = () => {
     const route = useRoute<UpdateDetailsRouteProp>();
     const { userDetails } = route.params;
     const navigation = useNavigation<RootStackNavigationProp>();
-    const [image, setImage] = useState<string | null>(null);
+    const [image, setImage] = useState<string | null>(userDetails.imageUrl ?? null);
     const [modalVisible, setModalVisible] = useState(false);
     const { control, handleSubmit, formState: { errors } } = useForm({
         defaultValues: {
             firstName: userDetails.firstName,
             lastName: userDetails.lastName,
             address: userDetails.address,
+            imageUrl: userDetails.imageUrl, 
         },
     });
+    const auth = getAuth();
+    const user = auth.currentUser;
     const onSubmit = async (data: any) => {
         try {
-            const token = "token from redux/cotext";
+            const uid = user!.uid;
             const updatedDetails = {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 address: data.address,
+                imageUrl: image,  // הוספת ה-URL של התמונה לעדכון
+
             };
-            const result = await updateUserDetails(token, updatedDetails);
+            const result = await updateUserDetails(uid, updatedDetails);
             if (result.success) {
                 Alert.alert('Success', 'Your details have been updated successfully');
                 navigation.navigate('UserFeed');
             } else {
                 Alert.alert('Error', 'There was an issue updating your details');
-                
+
             }
         } catch (error) {
             Alert.alert('Error', 'Something went wrong, please try again later');
         }
+    };
+    const uploadImageToFirebase = async (fileUri: string) => {
+        const storage = getStorage();
+        const fileName = fileUri.split('/').pop(); // הפילוח לפי ה־`/` בשביל לקבל את שם הקובץ
+        const storageRef = ref(storage, `profileImages/${fileName}`);
+
+        // קריאת הקובץ
+        const fileBlob = await fetch(fileUri).then(res => res.blob());
+
+       
+
+        // העלאת הקובץ ל־Firebase
+        await uploadBytes(storageRef, fileBlob);
+
+        // קבלת ה־URL של התמונה
+        const downloadURL = await getDownloadURL(storageRef);
+        return downloadURL;
     };
 
 
@@ -64,20 +90,31 @@ const UpdateDetails: React.FC = () => {
             <Text style={styles.title}>Enter your personal details</Text>
             <View style={styles.profileImageWrapper}>
                 <Image
-                    source={image ? { uri: image } : require('../assets/images/profile.jpg')}
+                    source={
+                        image
+                            ? { uri: image }
+                            : require('../assets/images/profile.jpg')
+                    }
                     style={styles.profileImage}
                 />
                 <TouchableOpacity onPress={() => setModalVisible(true)} style={styles.editIcon}>
                     <Ionicons name="camera" size={24} color="white" />
                 </TouchableOpacity>
             </View>
-           
+
             <Modal visible={modalVisible} animationType="slide" transparent={true}>
                 <View style={styles.modalBackground}>
                     <View style={styles.modalContainer}>
-                        <ProfilePictureUploader onClose={(imageUri) => {
-                            if (imageUri) setImage(imageUri);
-                            setModalVisible(false);
+                        <ProfilePictureUploader onClose={async (imageUri) => {
+                            if (imageUri) {
+                                try {
+                                    const newImageUrl = await uploadImageToFirebase(imageUri);  // העלאת התמונה ולקיחת ה-URL
+                                    setImage(newImageUrl); // עדכון ה-state עם ה-URL של התמונה החדשה
+                                } catch (error) {
+                                    Alert.alert('Error', 'Something went wrong while uploading the image');
+                                }
+                            }
+                            setModalVisible(false);  // סגירת המודל
                         }} />
                     </View>
                 </View>
@@ -199,7 +236,7 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         alignItems: 'center',
         marginTop: 10,
-        width: '28%', 
+        width: '28%',
         alignSelf: 'flex-end',
     },
     nextButtonText: {
