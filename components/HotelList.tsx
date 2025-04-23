@@ -1,6 +1,6 @@
 //גרסא מסודרת 
 import React from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import { View, FlatList, StyleSheet,ActivityIndicator } from 'react-native';
 import { toggleLoveHotel } from '../services/hotelService';
 import { useNavigation } from '@react-navigation/native';
 import HotelItem from './HotelItem';
@@ -18,10 +18,12 @@ interface Props {
   hotels: Hotel[];
   lovedHotels: string[];
   setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
+  onEndReached: () => void;
+  loading: boolean;
   // userId: string;
 }
 
-const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels  }) => {
+const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndReached,loading  }) => {
   return (
     <View style={styles.container}>
       <FlatList
@@ -37,6 +39,13 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels  }) =>
            
           />
         )}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.3}
+        ListFooterComponent={
+          loading ? (
+            <ActivityIndicator size="small" color="#888" style={styles.loader} />
+          ) : null
+        }
       />
     </View>
   );
@@ -47,6 +56,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 10,
     paddingLeft: 10,
+  },
+  loader: {
+    marginHorizontal: 16,
   },
 });
 

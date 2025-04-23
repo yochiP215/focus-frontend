@@ -22,7 +22,7 @@ interface Hotel {
 interface User {
   id: string;
 }
-
+const PAGE_SIZE = 2;
 export const useUserFeed = (user: User) => {
   const [search, setSearch] = useState<string>('');
   const [location, setLocation] = useState<Location | null>(null);
@@ -31,20 +31,50 @@ export const useUserFeed = (user: User) => {
   const [lovedHotels, setLovedHotels] = useState<string[]>([]);
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [filteredHotels, setFilteredHotels] = useState<Hotel[]>([]);
-
+  const [notFound, setNotFound] = useState(false);
+  const [lastSearch, setLastSearch] = useState<string>('');
+  const [offset, setOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
   //  פונקציה לקבלת מיקום משתמש
+  // const getUserLocation = () => {
+  //   Geolocation.getCurrentPosition(
+  //     (position) => {
+  //       const { latitude, longitude } = position.coords;
+  //       setLocation({ latitude, longitude });
+  //       updateLocationOnServer(latitude, longitude);
+  //       getAddressFromCoordinates(latitude, longitude);
+  //     },
+  //     (error) => console.error(error),
+  //     { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+  //   );
+  // };
   const getUserLocation = () => {
     Geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
+        console.log('📍 מיקום נוכחי שהתקבל:', latitude, longitude);
+  
         setLocation({ latitude, longitude });
-        updateLocationOnServer(latitude, longitude);
+  
+        // במידה ורוצה לבדוק כתובת אנושית לפי הקואורדינטות
         getAddressFromCoordinates(latitude, longitude);
+  
+        // עדכון לשרת (אם צריך)
+        updateLocationOnServer(latitude, longitude);
       },
-      (error) => console.error(error),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+      (error) => {
+        console.error('❌ שגיאה בקבלת מיקום:', error);
+        alert('לא הצלחנו לקבל את המיקום. ודאי ש-GPS מופעל והרשאות פתוחות');
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0, // מחייב מיקום חדש לגמרי
+      }
     );
   };
+  
 
   //  המרת קואורדינטות לכתובת
   const getAddressFromCoordinates = async (latitude: number, longitude: number) => {
@@ -63,20 +93,99 @@ export const useUserFeed = (user: User) => {
   };
 
   //  הבאת נתונים מהשרת
-  const fetchData = async () => {
-    try {
-      // const fetchedHotels = await fetchHotels(location?.latitude, location?.longitude);
-      // setHotels(fetchedHotels);
-      const fetchedLovedHotels = await fetchLovedHotels(user.id);
-      setLovedHotels(fetchedLovedHotels);
-    } catch (error) {
-      console.error('Error fetching data:', error);
+  // const fetchData = async () => {
+  //   try {
+  //     // const fetchedHotels = await fetchHotels(location?.latitude, location?.longitude);
+  //     // setHotels(fetchedHotels);
+  //     const fetchedLovedHotels = await fetchLovedHotels(user.id);
+  //     setLovedHotels(fetchedLovedHotels);
+  //   } catch (error) {
+  //     console.error('Error fetching data:', error);
+  //   }
+  // };
+  
+  //הוספת הגלילה אינסופית-אמיתי
+  // const fetchData = async (reset = false) => {
+  //   try {
+  //     setLoading(true); // 
+  //     const currentOffset = reset ? 0 : offset;
+  //     const fetchedHotels = await fetchHotels(
+  //       location?.latitude,
+  //       location?.longitude,
+  //       currentOffset,
+  //       PAGE_SIZE
+  //     );
+  
+  //     if (reset) {
+  //       setHotels(fetchedHotels);
+  //     } else {
+  //       setHotels(prev => [...prev, ...fetchedHotels]);
+  //     }
+  
+  //     if (fetchedHotels.length < PAGE_SIZE) {
+  //       setHasMore(false);
+  //     } else {
+  //       setOffset(prev => prev + PAGE_SIZE);
+  //     }
+  
+  //     const fetchedLovedHotels = await fetchLovedHotels(user.id);
+  //     setLovedHotels(fetchedLovedHotels);
+  //   } catch (error) {
+  //     console.error('Error fetching data:', error);
+  //   } finally {
+  //     setLoading(false); 
+  //   }
+  // };
+  // const loadMoreHotels = () => {
+  //   if (hasMore) {
+  //     fetchData();
+  //   }
+  // };
+//בשביל הדמה
+const fetchData = async (reset = false) => {
+  try {
+    setLoading(true);
+
+    const currentOffset = reset ? 0 : offset;
+
+    const fetchedHotels = await fetchHotels(
+      currentOffset,
+      PAGE_SIZE
+    );
+
+    if (reset) {
+      setHotels(fetchedHotels);
+    } else {
+      setHotels(prev => [...prev, ...fetchedHotels]);
     }
-  };
+
+
+    if (fetchedHotels.length < PAGE_SIZE) {
+      setHasMore(false);
+    } else {
+      setOffset(prev => prev + PAGE_SIZE);
+    }
+
+    const fetchedLovedHotels = await fetchLovedHotels(user.id);
+    setLovedHotels(fetchedLovedHotels);
+    
+  } catch (error) {
+    console.error('Error fetching data:', error);
+  } finally {
+    setLoading(false);
+  }
+};
+
+const loadMoreHotels = () => {
+  if (hasMore && !loading) {
+    console.log('🔁 Loading more hotels...');
+    fetchData();
+  }
+};
 
   //  חישוב מרחק בין שתי נקודות
   const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
-    const R = 6371; // רדיוס כדור הארץ בק"מ
+    const R = 6371; 
     const dLat = toRadians(lat2 - lat1);
     const dLon = toRadians(lon2 - lon1);
     const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
@@ -87,17 +196,43 @@ export const useUserFeed = (user: User) => {
 
   const toRadians = (degree: number): number => degree * (Math.PI / 180);
 
-  //  סינון ומיון
-  const filterAndSearchHotels = () => {
-    let updatedHotels = [...hotels];
+  // לפני הזכוכית סינון ומיון
+  // const filterAndSearchHotels = () => {
+  //   let updatedHotels = [...hotels];
+  //   if (search.trim() !== '') {
+  //     updatedHotels = updatedHotels.filter(hotel =>
+  //       hotel.name.toLowerCase().includes(search.toLowerCase()) ||
+  //       hotel.city.toLowerCase().includes(search.toLowerCase())
+  //     );
+  //   }
 
-    if (search.trim() !== '') {
+  //   if (filter === 'bestReviews') {
+  //     updatedHotels.sort((a, b) => b.averageRating - a.averageRating);
+  //   } else if (filter === 'popular') {
+  //     updatedHotels.sort((a, b) => b.popularityScore - a.popularityScore);
+  //   } else if (filter === 'nearby' && location) {
+  //     updatedHotels = updatedHotels.map(hotel => ({
+  //       ...hotel,
+  //       distance: calculateDistance(location.latitude, location.longitude, hotel.location.latitude, hotel.location.longitude)
+  //     }));
+  //     updatedHotels.sort((a, b) => a.distance - b.distance);
+  //   }
+
+  //   setFilteredHotels(updatedHotels);
+  // };
+  const filterAndSearchHotels = (searchText?: string) => {
+    let updatedHotels = [...hotels];
+    const keyword = (searchText ?? search).toLowerCase().trim();
+  
+    // סינון לפי מילות מפתח
+    if (keyword !== '') {
       updatedHotels = updatedHotels.filter(hotel =>
-        hotel.name.toLowerCase().includes(search.toLowerCase()) ||
-        hotel.city.toLowerCase().includes(search.toLowerCase())
+        hotel.name.toLowerCase().includes(keyword) ||
+        hotel.city.toLowerCase().includes(keyword)
       );
     }
-
+  
+    // מיון לפי פילטר
     if (filter === 'bestReviews') {
       updatedHotels.sort((a, b) => b.averageRating - a.averageRating);
     } else if (filter === 'popular') {
@@ -105,181 +240,77 @@ export const useUserFeed = (user: User) => {
     } else if (filter === 'nearby' && location) {
       updatedHotels = updatedHotels.map(hotel => ({
         ...hotel,
-        distance: calculateDistance(location.latitude, location.longitude, hotel.location.latitude, hotel.location.longitude)
+        distance: calculateDistance(
+          location.latitude,
+          location.longitude,
+          hotel.location.latitude,
+          hotel.location.longitude
+        )
       }));
       updatedHotels.sort((a, b) => a.distance - b.distance);
     }
-
+  
     setFilteredHotels(updatedHotels);
   };
-  const hotelsData: Hotel[] = [
-    {
-      id: '1',
-      name: 'Royal Hotel',
-      city: 'Jerusalem',
-      pictures: ['6.jpg'],
-      averageRating: 3,
-      popularityScore: 90,
-      location: {
-        latitude: 31.7683,  // ירושלים
-        longitude: 35.2137
-      }
-    },
-    {
-      id: '2',
-      name: 'Beach Resort',
-      city: 'Tel Aviv',
-      pictures: ['6.jpg'],
-      averageRating: 4.7,
-      popularityScore: 95,
-      location: {
-        latitude: 32.0853,  // תל אביב
-        longitude: 34.7818
-      }
-    },
-    {
-      id: '3',
-      name: 'Mountain Inn',
-      city: 'Haifa',
-      pictures: ['1.jpg'],
-      averageRating: 4.3,
-      popularityScore: 85,
-      location: {
-        latitude: 32.7940,  // חיפה
-        longitude: 34.9896
-      }
-    },
-    {
-      id: '4',
-      name: 'Luxury Tower',
-      city: 'Eilat',
-      pictures: ['1.jpg'],
-      averageRating: 4.9,
-      popularityScore: 98,
-      location: {
-        latitude: 29.5577,  // אילת
-        longitude: 34.9519
-      }
-    },
-    {
-      id: '5',
-      name: 'City Center Hotel',
-      city: 'Jerusalem',
-      pictures: ['2.jpg'],
-      averageRating: 4.2,
-      popularityScore: 80,
-      location: {
-        latitude: 31.7716,  // ירושלים (מרכז העיר)
-        longitude: 35.2170
-      }
-    },
-    {
-      id: '6',
-      name: 'Sunset Resort',
-      city: 'Tel Aviv',
-      pictures: ['2.jpg'],
-      averageRating: 4.6,
-      popularityScore: 92,
-      location: {
-        latitude: 32.0950,  // תל אביב (צפון)
-        longitude: 34.7800
-      }
-    },
-    {
-      id: '7',
-      name: 'Green Hills Lodge',
-      city: 'Tiberias',
-      pictures: ['3.jpg'],
-      averageRating: 4.1,
-      popularityScore: 78,
-      location: {
-        latitude: 32.7957,  // טבריה
-        longitude: 35.5315
-      }
-    },
-    {
-      id: '8',
-      name: 'Skyline Hotel',
-      city: 'Herzliya',
-      pictures: ['3.jpg'],
-      averageRating: 4.8,
-      popularityScore: 96,
-      location: {
-        latitude: 32.1630,  // הרצליה
-        longitude: 34.8426
-      }
-    },
-    {
-      id: '9',
-      name: 'Desert Oasis',
-      city: 'Mitzpe Ramon',
-      pictures: ['4.jpg'],
-      averageRating: 4.4,
-      popularityScore: 87,
-      location: {
-        latitude: 30.5954,  // מצפה רמון
-        longitude: 34.8024
-      }
-    },
-    {
-      id: '10',
-      name: 'The Grand Palace',
-      city: 'Ashdod',
-      pictures: ['5.jpg'],
-      averageRating: 4,
-      popularityScore: 91,
-      location: {
-        latitude: 31.8010,  // אשדוד
-        longitude: 34.6435
-      }
-    },
-    {
-      id: '11',
-      name: 'The Grand Palace',
-      city: 'Ashdod',
-      pictures: ['5.jpg'],
-      averageRating: 4.7,
-      popularityScore: 94,
-      location: {
-        latitude: 31.8010,  // אשדוד
-        longitude: 34.6435
-      }
-    },
-    {
-      id: '12',
-      name: 'The Grand Palace',
-      city: 'Ashdod',
-      pictures: ['5.jpg'],
-      averageRating: 5,
-      popularityScore: 93,
-      location: {
-        latitude: 31.8010,  // אשדוד
-        longitude: 34.6435
-      }
-    },
-  ];
   
-  // 📌 אפקטים
+  const onSearch = () => {
+    const trimmedSearch = search.trim().toLowerCase();
+  
+    // אם אין טקסט חיפוש - נחזור לתוצאה האחרונה
+    if (trimmedSearch === '') {
+      const last = lastSearch || '';
+      setSearch(last);
+      filterAndSearchHotels(last);
+      setNotFound(false);
+      return;
+    }
+  
+    const result = hotels.filter(hotel =>
+      hotel.name.toLowerCase().includes(trimmedSearch) ||
+      hotel.city.toLowerCase().includes(trimmedSearch)
+    );
+  
+    if (result.length === 0) {
+      // אין תוצאות - מציגים את התוצאות הקודמות או לפי מיקום
+      if (lastSearch) {
+        setFilteredHotels(
+          hotels.filter(hotel =>
+            hotel.city.toLowerCase().includes(lastSearch.toLowerCase()) ||
+            hotel.name.toLowerCase().includes(lastSearch.toLowerCase())
+          )
+        );
+      } else {
+        filterAndSearchHotels();
+      }
+      setNotFound(true);
+    } else {
+      setFilteredHotels(result);
+      setLastSearch(trimmedSearch);
+      setNotFound(false);
+    }
+  };
+  
+  
+  //  אפקטים
   useEffect(() => {
     getUserLocation();
-    fetchData();
+    fetchData(true);
   }, []);
 
   useEffect(() => {
     filterAndSearchHotels();
   }, [search, filter, hotels]);
-  //בשביל המוק דאטה מערך דמה 
-  useEffect(() => {
-    setHotels(hotelsData);
-  }, []); 
+ 
 
   return {
-    search, setSearch,
+    search, setSearch,onSearch,notFound,
     location,
     address,
     filter, setFilter,
     lovedHotels, setLovedHotels,
     hotels,
-    filteredHotels
+    filteredHotels,
+    loadMoreHotels,
+    loading
   };
 };

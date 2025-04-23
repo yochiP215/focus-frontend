@@ -1,11 +1,17 @@
 import axios from 'axios';
 
-const API_URL = 'https://yourapi.com'; 
-
-export const fetchHotels = async ( latitude?: number, longitude?: number) => {
+const API_URL = 'http://localhost:3001'; 
+//בשביל הדמה 
+export const fetchHotels = async (
+  offset = 0,
+  limit = 10 
+) => {
   try {
     const response = await axios.get(`${API_URL}/hotels`, {
-      params: { latitude, longitude }
+      params: {
+        _start: offset,
+        _limit: limit,
+      }
     });
     return response.data;
   } catch (error) {
@@ -14,6 +20,35 @@ export const fetchHotels = async ( latitude?: number, longitude?: number) => {
   }
 };
 
+// export const fetchHotels = async ( latitude?: number, longitude?: number) => {
+//   try {
+//     const response = await axios.get(`${API_URL}/hotels`, {
+//       params: { latitude, longitude }
+//     });
+//     return response.data;
+//   } catch (error) {
+//     console.error('Error fetching hotels:', error);
+//     throw error;
+//   }
+// };
+
+//בשביל האמיתי עם השרת 
+// export const fetchHotels = async (
+//   latitude?: number,
+//   longitude?: number,
+//   offset = 0,
+//   limit = 10
+// ) => {
+//   try {
+//     const response = await axios.get(`${API_URL}/hotels`, {
+//       params: { latitude, longitude, offset, limit }
+//     });
+//     return response.data;
+//   } catch (error) {
+//     console.error('Error fetching hotels:', error);
+//     throw error;
+//   }
+// };
 export const fetchLovedHotels = async (userId: string) => {
   try {
     const response = await axios.get(`${API_URL}/users/${userId}/loved-hotels`);
