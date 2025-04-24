@@ -45,7 +45,7 @@ const UpdateDetails: React.FC = () => {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 address: data.address,
-                imageUrl: image,  // הוספת ה-URL של התמונה לעדכון
+                imageUrl: image, 
 
             };
             const result = await updateUserDetails(uid, updatedDetails);
@@ -62,18 +62,11 @@ const UpdateDetails: React.FC = () => {
     };
     const uploadImageToFirebase = async (fileUri: string) => {
         const storage = getStorage();
-        const fileName = fileUri.split('/').pop(); // הפילוח לפי ה־`/` בשביל לקבל את שם הקובץ
+        const fileName = fileUri.split('/').pop(); 
         const storageRef = ref(storage, `profileImages/${fileName}`);
-
-        // קריאת הקובץ
         const fileBlob = await fetch(fileUri).then(res => res.blob());
 
-       
-
-        // העלאת הקובץ ל־Firebase
         await uploadBytes(storageRef, fileBlob);
-
-        // קבלת ה־URL של התמונה
         const downloadURL = await getDownloadURL(storageRef);
         return downloadURL;
     };
@@ -108,13 +101,13 @@ const UpdateDetails: React.FC = () => {
                         <ProfilePictureUploader onClose={async (imageUri) => {
                             if (imageUri) {
                                 try {
-                                    const newImageUrl = await uploadImageToFirebase(imageUri);  // העלאת התמונה ולקיחת ה-URL
-                                    setImage(newImageUrl); // עדכון ה-state עם ה-URL של התמונה החדשה
+                                    const newImageUrl = await uploadImageToFirebase(imageUri); 
+                                    setImage(newImageUrl); 
                                 } catch (error) {
                                     Alert.alert('Error', 'Something went wrong while uploading the image');
                                 }
                             }
-                            setModalVisible(false);  // סגירת המודל
+                            setModalVisible(false);  
                         }} />
                     </View>
                 </View>

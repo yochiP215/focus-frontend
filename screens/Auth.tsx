@@ -215,16 +215,16 @@ const Auth: React.FC = () => {
                     <Button
                         title="I verified my email"
                         onPress={async () => {
-                            await pendingVerificationUser.reload(); // טוען מחדש את המשתמש
+                            await pendingVerificationUser.reload(); 
                             if (pendingVerificationUser.emailVerified) {
-                                // const userDetails = await getUser(pendingVerificationUser.uid);
-                                // navigation.navigate('UpdateDetails', {
-                                //     userDetails: {
-                                //         firstName: userDetails.firstName || '',
-                                //         lastName: userDetails.lastName || '',
-                                //         address: userDetails.address || '',
-                                //     }
-                                // });
+                                const userDetails = await getUser(pendingVerificationUser.uid);
+                                navigation.navigate('UpdateDetails', {
+                                    userDetails: {
+                                        firstName: userDetails.firstName || '',
+                                        lastName: userDetails.lastName || '',
+                                        address: userDetails.address || '',
+                                    }
+                                });
                                    navigation.navigate('UpdateDetails', {
                                     userDetails: {
                                         firstName:  '',
