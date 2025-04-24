@@ -6,6 +6,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../app/_layout'
 import { auth } from '../firebase/firebase'
 import { getUser } from '../api/AuthService'
+import { getAuth } from 'firebase/auth';
 import { fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
 
 
@@ -30,9 +31,10 @@ const Auth: React.FC = () => {
 
     const password = watch('password');
     const navigation = useNavigation<RootStackNavigationProp>();
-
+    const auth = getAuth();
+    const user = auth.currentUser;
     const handleEmailChange = async (email: string) => {
-        
+
         try {
             const exists = await fetchSignInMethodsForEmail(auth, email);
             exists.length > 0 ? setEmailExists(true) : setEmailExists(false);
@@ -49,7 +51,11 @@ const Auth: React.FC = () => {
                 try {
                     const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
                     if (userCredential.user) {
-                        navigation.navigate('UserFeed');
+                        navigation.navigate('UserFeed', {
+                            user:{
+                                uid: user?.uid || '',
+                            }
+                        });
                     }
                 } catch (error: any) {
                     if (error.code === 'auth/wrong-password') {
@@ -75,7 +81,7 @@ const Auth: React.FC = () => {
                                 firstName: userDetails.firstName || '',
                                 lastName: userDetails.lastName || '',
                                 address: userDetails.address || '',
-                                imageUrl: userDetails.imageUrl, 
+                                imageUrl: userDetails.imageUrl,
                             }
                         });
                     } catch (error: any) {
@@ -215,7 +221,7 @@ const Auth: React.FC = () => {
                     <Button
                         title="I verified my email"
                         onPress={async () => {
-                            await pendingVerificationUser.reload(); 
+                            await pendingVerificationUser.reload();
                             if (pendingVerificationUser.emailVerified) {
                                 const userDetails = await getUser(pendingVerificationUser.uid);
                                 navigation.navigate('UpdateDetails', {
@@ -225,11 +231,11 @@ const Auth: React.FC = () => {
                                         address: userDetails.address || '',
                                     }
                                 });
-                                   navigation.navigate('UpdateDetails', {
+                                navigation.navigate('UpdateDetails', {
                                     userDetails: {
-                                        firstName:  '',
+                                        firstName: '',
                                         lastName: '',
-                                        address:  '',
+                                        address: '',
                                     }
                                 });
                             } else {

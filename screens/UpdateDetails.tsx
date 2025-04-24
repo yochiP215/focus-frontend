@@ -51,7 +51,11 @@ const UpdateDetails: React.FC = () => {
             const result = await updateUserDetails(uid, updatedDetails);
             if (result.success) {
                 Alert.alert('Success', 'Your details have been updated successfully');
-                navigation.navigate('UserFeed');
+                navigation.navigate('UserFeed', {
+                    user:{
+                        uid: user?.uid || '',
+                    }
+                });
             } else {
                 Alert.alert('Error', 'There was an issue updating your details');
 

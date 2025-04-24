@@ -7,7 +7,11 @@ import UpdateDetails from '../screens/UpdateDetails';
 
 export type RootStackParamList = {
   Auth: undefined;
-  UserFeed: undefined;
+  UserFeed: {
+    user:{
+      uid?:string;
+    }
+  };
   UpdateDetails: { 
       userDetails: { 
           firstName?: string; 
