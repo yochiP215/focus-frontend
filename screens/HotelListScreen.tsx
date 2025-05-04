@@ -11,12 +11,9 @@ type Props = {
 
 const HotelListScreen: React.FC<Props> = ({ route }) => {
     const query = route.params?.query;
-
-    // if (!query) {
-    //     return <Text>לא נמצאו תוצאות</Text>;  // הצג הודעה אם ה-query לא קיים
-    // }
     return (
         <View>
+            <Text>HotelListScreen</Text>
             <Text>תוצאות עבור: {query}</Text>
         </View>
     );
