@@ -6,7 +6,7 @@ export const requestLocationPermission = async (): Promise<boolean> => {
   const { status } = await Location.requestForegroundPermissionsAsync();
 
   if (status === 'granted') {
-    console.log('✔️ Location permission granted');
+    console.log('Location permission granted');
     return true;
   } else {
     Alert.alert(
