@@ -4,7 +4,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../app/_layout'
-import { auth } from '../firebase/firebase'
+
 import { getUser } from '../api/AuthService'
 import { getAuth } from 'firebase/auth';
 import { fetchSignInMethodsForEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
@@ -39,8 +39,6 @@ const Auth: React.FC = () => {
             const exists = await fetchSignInMethodsForEmail(auth, email);
             exists.length > 0 ? setEmailExists(true) : setEmailExists(false);
             console.log(exists);
-
-
         } catch (error) {
             Alert.alert('Error', 'Failed to check email');
         }
@@ -52,8 +50,9 @@ const Auth: React.FC = () => {
                     const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
                     if (userCredential.user) {
                         navigation.navigate('UserFeed', {
-                            user:{
-                                uid: user?.uid || '',
+                            user: {
+                                // uid: user?.uid || '',
+                                uid: userCredential.user.uid,
                             }
                         });
                     }
@@ -71,19 +70,19 @@ const Auth: React.FC = () => {
                     try {
                         const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
                         const user = userCredential.user;
-                        const userDetails = await getUser(user.uid);
+                        // const userDetails = await getUser(user.uid);
 
                         await sendEmailVerification(user);
                         Alert.alert("Check your email", "We sent a verification email. Please verify your email before continuing.");
                         setPendingVerificationUser(user);
-                        navigation.navigate('UpdateDetails', {
-                            userDetails: {
-                                firstName: userDetails.firstName || '',
-                                lastName: userDetails.lastName || '',
-                                address: userDetails.address || '',
-                                imageUrl: userDetails.imageUrl,
-                            }
-                        });
+                        // navigation.navigate('UpdateDetails', {
+                        //     userDetails: {
+                        //         firstName: userDetails.firstName || '',
+                        //         lastName: userDetails.lastName || '',
+                        //         address: userDetails.address || '',
+                        //         imageUrl: userDetails.imageUrl,
+                        //     }
+                        // });
                     } catch (error: any) {
                         console.error('שגיאת הרשמה או getUser:', error);
                         Alert.alert('error', error.message);
@@ -223,19 +222,19 @@ const Auth: React.FC = () => {
                         onPress={async () => {
                             await pendingVerificationUser.reload();
                             if (pendingVerificationUser.emailVerified) {
-                                const userDetails = await getUser(pendingVerificationUser.uid);
+                                // const userDetails = await getUser(pendingVerificationUser.uid);
+                                // navigation.navigate('UpdateDetails', {
+                                //     userDetails: {
+                                //         firstName: userDetails.firstName || '',
+                                //         lastName: userDetails.lastName || '',
+                                //         address: userDetails.address || '',
+                                //     }
+                                // });
                                 navigation.navigate('UpdateDetails', {
                                     userDetails: {
-                                        firstName: userDetails.firstName || '',
-                                        lastName: userDetails.lastName || '',
-                                        address: userDetails.address || '',
-                                    }
-                                });
-                                navigation.navigate('UpdateDetails', {
-                                    userDetails: {
-                                        firstName: '',
-                                        lastName: '',
-                                        address: '',
+                                        firstName: 'david',
+                                        lastName: 'cohen',
+                                        address: '123 address',
                                     }
                                 });
                             } else {
