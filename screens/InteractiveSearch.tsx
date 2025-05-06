@@ -10,6 +10,7 @@ import { useRoute, RouteProp } from '@react-navigation/native';
 import { getSearches } from '../api/ApiService'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getHotelList } from '../api/ApiService';
+import { Ionicons } from '@expo/vector-icons';
 
 type NavigationType = NativeStackNavigationProp<RootStackParamList, 'InteractiveSearch'>;
 
@@ -23,13 +24,15 @@ const InteractiveSearch: React.FC = () => {
         return ["result 1", "result 2", "result 3"];
     };
     const handleResultPress = async (search: string) => {
+        setSearchText(search);
         await saveSearchToHistory(search);
         try {
             await saveSearchToHistory(search);
             const hotelList = await getHotelList(search);
 
             if (Array.isArray(hotelList) && hotelList.length === 1) {
-                navigation.navigate('HotelScreen', { hotel: hotelList[0] }); 
+
+                navigation.navigate('HotelScreen', { hotel: hotelList[0] });
             } else if (Array.isArray(hotelList) && hotelList.length > 1) {
                 navigation.navigate('HotelListScreen', { query: search, hotels: hotelList });
             } else {
@@ -70,6 +73,9 @@ const InteractiveSearch: React.FC = () => {
 
     return (
         <View style={styles.container}>
+            <TouchableOpacity>
+                <Ionicons name="search" size={20} color="#555" />
+            </TouchableOpacity>
             <Text style={styles.header}>InteractiveSearches</Text>
             <TextInput
                 style={styles.input}
@@ -110,7 +116,7 @@ const styles = StyleSheet.create({
     },
     searchResultsContainer: {
         position: 'absolute',
-        top: 130,
+        top: 150,
         left: 0,
         right: 0,
         backgroundColor: '#fff',
