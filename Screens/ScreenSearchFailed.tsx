@@ -1,24 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, Text, FlatList, TouchableOpacity } from 'react-native';
-import { StackNavigationProp } from '@react-navigation/stack';
 import { useWindowDimensions } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-
+import { Router } from 'expo-router';
+import HotelListScreen from '@/Screens/HotelListScreen';
 import { Hotel } from '../types/Hotel';
 import PreviousHotelItem from '../components/PreviousHotelItem';
+import { useRouter } from 'expo-router';
 
 interface ScreenSearchFailedProps {
-    navigation: StackNavigationProp<any, any>;
     route: { params?: { lastSearchTerm?: string } };
 }
 
-const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ navigation, route }) => {
+const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
     const { lastSearchTerm } = route.params || {};
     const [previousSearchesHotels, setPreviousSearchesHotels] = useState<Hotel[]>([]);
     const [hasSearchHistory, setHasSearchHistory] = useState(false);
     const [showPreviousSearches, setShowPreviousSearches] = useState(false);
     const { width } = useWindowDimensions();
-
+    const router = useRouter();
     const itemWidth = (width - 60) / 2;
 
     useEffect(() => {
@@ -52,7 +52,9 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ navigation, rou
 
     return (
         <View style={styles.container}>
-            <Text style={styles.notFoundMessage}>No Hotels Found</Text>
+            <Text style={styles.notFoundMessage}>
+                {lastSearchTerm ? `No Hotels Found for "${lastSearchTerm}"` : 'No Hotels Found'}
+            </Text>
 
             {hasSearchHistory && (
                 <TouchableOpacity style={styles.recentSearchesHeader} onPress={() => setShowPreviousSearches(!showPreviousSearches)}>
@@ -74,9 +76,10 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ navigation, rou
                         renderItem={({ item }) => (
                             <PreviousHotelItem
                                 item={item}
-                                width={itemWidth} 
+                                width={itemWidth}
                                 onToggleFavorite={handleFavoriteToggle}
-                                onPress={() => navigation.navigate('HotelDetailsScreen', { hotel: item })}
+                                onPress={() =>
+                                    router.push(`./app/reviews/${item.id}`)}
                             />
                         )}
                         horizontal
@@ -86,7 +89,9 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ navigation, rou
                 </View>
             )}
 
-            <TouchableOpacity style={styles.goBackButton} onPress={() => navigation.navigate('HotelListScreen')}>
+            <TouchableOpacity style={styles.goBackButton} onPress={() =>
+                router.push(`./HotelListScreen`)
+            }>
                 <Text style={styles.goBackText}>Back to Home</Text>
             </TouchableOpacity>
         </View>
