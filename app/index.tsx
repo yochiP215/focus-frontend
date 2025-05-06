@@ -1,8 +1,8 @@
 import React from 'react';
 import HotelListScreen from '@/Screens/HotelListScreen';
 
-const index = () => {
-
-  return <HotelListScreen cityName={"Tel Aviv"} />;
-};
-export default index;
+export default function Index() {
+  return (
+    <HotelListScreen city="Tel Aviv" country="Israel" />
+  );
+}

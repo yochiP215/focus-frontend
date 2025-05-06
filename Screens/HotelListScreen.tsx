@@ -1,63 +1,129 @@
-import React, { useState, useMemo } from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, FlatList, Text, StyleSheet } from 'react-native';
+
+import Loader from '@/components/Loader';
+import HotelItem from '@/components/HotelItem';
 import { useRouter } from 'expo-router';
-import HotelDetailsScreen from '@/app/reviews/[hotelId]';
-import HotelItem from './HotelItem';
-import { Hotel } from '@/types/Hotel';
+import type { Hotel } from '@/types/Hotel';
 
-
-interface Props {
-    cityName: String;
-
+interface HotelListScreenProps {
+    city?: string;
+    country?: string;
+    hotels?: Hotel[];
 }
 
-// type RootStackParamList = {
-//     HotelListScreen: { cityName: string };
-//     // HotelDetailsScreen: { hotelId: string };
-// };
-const hotelsData: Hotel[] = [
-    { id: 'prev1', name: 'Central Boutique Hotel', city: 'Tel Aviv', imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnRI_NRcWgdF8NgTMZXs-LL3ZWXEXW3NcnQL-h2RIx8ynnVfeKUeP-lefag2XvwiWeUUE&usqp=CAU', rating: 4.5, isFavorite: false },
-    { id: 'prev2', name: 'Luxury View Suites', city: 'Jerusalem', imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3Jxa9mTIFh3HmT7J23VSStNPpodCXwgQCfI9nJsNKdEFVt7A5FHEUAS-BvOhSkDw3ua0S&s', rating: 4.8, isFavorite: false },
-    { id: 'prev3', name: 'Cozy Beach Resort', city: 'Eilat', imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnRI_NRcWgdF8NgTMZXs-LL3ZWXEXW3NcnQL-h2RIx8ynnVfeKUeP-lefag2XvwiWeUUE&usqp=CAU', rating: 4.0, isFavorite: false },
-    { id: 'prev4', name: 'Another Hotel', city: 'Haifa', imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3Jxa9mTIFh3HmT7J23VSStNPpodCXwgQCfI9nJsNKdEFVt7A5FHEUAS-BvOhSkDw3ua0S&s', rating: 3.9, isFavorite: false },
-    { id: 'prev5', name: 'Yet Another Place', city: 'Tel Aviv', imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnRI_NRcWgdF8NgTMZXs-LL3ZWXEXW3NcnQL-h2RIx8ynnVfeKUeP-lefag2XvwiWeUUE&usqp=CAU', rating: 4.1, isFavorite: false },
-];
-
-const HotelListScreen: React.FC<Props> = ({ cityName }) => {
-
-
-    const [hotels, setHotels] = useState<Hotel[]>(hotelsData);
+const HotelListScreen: React.FC<HotelListScreenProps> = ({ city, country, hotels: propHotels }) => {
+    const [hotels, setHotels] = useState<Hotel[]>([]);
+    const [loading, setLoading] = useState(false);
     const router = useRouter();
 
-    const filteredHotels = useMemo(
-        () => hotels.filter((hotel) => hotel.city.toLowerCase() === cityName.toLowerCase()),
-        [hotels, cityName]
-    );
+    const fetchHotels = async () => {
+        setLoading(true);
 
-    const handleFavoriteChange = (hotelId: string, newIsFavorite: boolean) => {
-        setHotels((prev) =>
-            prev.map((hotel) =>
-                hotel.id === hotelId ? { ...hotel, isFavorite: newIsFavorite } : hotel
+        // -------------------------------
+        //  Temporary static hotels
+        const TEMP_HOTELS: Hotel[] = [
+            {
+                id: '1',
+                name: 'Sea View Hotel',
+                city: 'Tel Aviv',
+                country: 'Israel',
+                rating: 4.5,
+                imageUrl: 'https://example.1',
+                isFavorite: false,
+            },
+            {
+                id: '2',
+                name: 'Desert Inn',
+                city: 'Eilat',
+                country: 'Israel',
+                rating: 3.8,
+                imageUrl: 'https://example.2',
+                isFavorite: true,
+            },
+            {
+                id: '3',
+                name: 'City Center Hotel',
+                city: 'Jerusalem',
+                country: 'Israel',
+                rating: 4.2,
+                imageUrl: 'https://example.3',
+                isFavorite: false,
+            },
+        ];
+        setHotels(TEMP_HOTELS);
+
+        // -------------------------------
+        //  Future API call
+        /*
+        try {
+            const response = await fetch(`/hotels?city=${city}&country=${country}`);
+            if (!response.ok) {
+                throw new Error('Failed to fetch hotels');
+            }
+            const data = await response.json();
+            setHotels(data.hotels);
+        } catch (error) {
+            console.error('Server error:', error);
+        }
+        */
+
+        setLoading(false);
+    };
+
+    useEffect(() => {
+        if (propHotels && propHotels.length > 0) {
+            setHotels(propHotels);
+        } else {
+            fetchHotels();
+        }
+    }, [propHotels, city, country]);
+
+    const handleFavoriteChange = (hotelId: string, isFavorite: boolean) => {
+        setHotels(prevHotels =>
+            prevHotels.map(h =>
+                h.id === hotelId ? { ...h, isFavorite } : h
             )
         );
+
+        // Future submission to server (currently only simulated in console)
+        /*
+        fetch(`/api/users/updateLovedHotels/USER_ID/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                hotelId,
+                action: isFavorite ? 'add' : 'delete',
+            }),
+        });
+        */
     };
+
+    const handleHotelPress = (hotelId: string) => {
+        router.push(`/reviews/${hotelId}`);
+    };
+
+    if (loading) {
+        return <Loader />;
+    }
 
     return (
         <View style={styles.container}>
-            <FlatList
-                data={filteredHotels}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
-                    <HotelItem
-                        hotel={item}
-                        onFavoriteChange={handleFavoriteChange}
-                        onPress={() => 
-                            router.push(`./app/reviews/${item.id}`)}
-                    />
-                )}
-
-                contentContainerStyle={styles.listContent}
-            />
+            {hotels.length === 0 ? (
+                <Text style={styles.noResults}>Looking for hotels...</Text>
+            ) : (
+                <FlatList
+                    data={hotels}
+                    keyExtractor={item => item.id}
+                    renderItem={({ item }) => (
+                        <HotelItem
+                            hotel={item}
+                            onFavoriteChange={handleFavoriteChange}
+                            onPress={() => handleHotelPress(item.id)}
+                        />
+                    )}
+                />
+            )}
         </View>
     );
 };
@@ -65,11 +131,13 @@ const HotelListScreen: React.FC<Props> = ({ cityName }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f9f9f9',
         padding: 16,
+        backgroundColor: '#F2F2F2',
     },
-    listContent: {
-        paddingBottom: 20,
+    noResults: {
+        textAlign: 'center',
+        marginTop: 20,
+        color: 'gray',
     },
 });
 
