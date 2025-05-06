@@ -5,20 +5,22 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-nativ
 import debounce from 'lodash.debounce';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../app/_layout';
 import { useRoute, RouteProp } from '@react-navigation/native';
 import { getSearches } from '../api/ApiService'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getHotelList } from '../api/ApiService';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import HotelListScreen from './HotelListScreen'
 
-type NavigationType = NativeStackNavigationProp<RootStackParamList, 'InteractiveSearch'>;
+
 
 const InteractiveSearch: React.FC = () => {
     const SEARCH_HISTORY_KEY = 'search_history';
     const navigation = useNavigation<NavigationType>();
     const [searchText, setSearchText] = useState('');
     const [searchResults, setSearchResults] = useState<string[]>([]);
+    const router = useRouter();
 
     const getSearches = async (search: string) => {
         return ["result 1", "result 2", "result 3"];
@@ -32,9 +34,17 @@ const InteractiveSearch: React.FC = () => {
 
             if (Array.isArray(hotelList) && hotelList.length === 1) {
 
-                navigation.navigate('HotelScreen', { hotel: hotelList[0] });
+                router.push({
+                    pathname: './HotelScreen/[id]',
+                    params: { id: hotelList[0].id },
+                });               
+                
             } else if (Array.isArray(hotelList) && hotelList.length > 1) {
-                navigation.navigate('HotelListScreen', { query: search, hotels: hotelList });
+            
+                router.push({
+                    pathname: './HotelListScreen',
+                    params: { query: search },
+                })
             } else {
                 console.warn("No hotels found.");
             }
