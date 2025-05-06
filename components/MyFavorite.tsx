@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import HotelList from '../components/HotelList';
+// import Hotel from 'types/hotel';
 interface Hotel {
     id: string;
     name: string;
@@ -14,15 +15,18 @@ interface Props {
   hotels: Hotel[];
   lovedHotels: string[];
   setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
+ 
+
+
 }
 
-const MyFavorite: React.FC<Props> = ({ hotels, lovedHotels, setLovedHotels }) => {
+const MyFavorite: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels}) => {
   const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>My Favorite Hotels</Text>
-      <HotelList hotels={favoriteHotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} />
+      <HotelList hotels={favoriteHotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels}   />
     </View>
   );
 };

@@ -1,10 +1,8 @@
 //גרסא מסודרת 
 import React from 'react';
 import { View, FlatList, StyleSheet,ActivityIndicator } from 'react-native';
-import { toggleLoveHotel } from '../services/hotelService';
-import { useNavigation } from '@react-navigation/native';
 import HotelItem from './HotelItem';
-
+// import Hotel from 'types/hotel';
 interface Hotel {
     id: string;
     name: string;
@@ -12,6 +10,10 @@ interface Hotel {
     pictures: string[];
     averageRating: number;
     popularityScore: number;
+    location: {
+        latitude: number;
+        longitude: number;
+    };
   }
   
 interface Props {
@@ -34,9 +36,9 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndR
         renderItem={({ item }) => (
           <HotelItem
             hotel={item}
+            lovedHotels={lovedHotels}
             setLovedHotels={setLovedHotels}
             isLoved={lovedHotels.includes(item.id)}
-           
           />
         )}
         onEndReached={onEndReached}

@@ -3,6 +3,9 @@ import { useState, useEffect } from 'react';
 import Geolocation from 'react-native-geolocation-service';
 import updateLocationOnServer from '../services/locationService';
 import { fetchHotels, fetchLovedHotels } from '../services/hotelService';
+import * as Location from 'expo-location';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+// import Hotel from 'types/hotel';
 
 interface Location {
   latitude: number;
@@ -22,7 +25,7 @@ interface Hotel {
 interface User {
   id: string;
 }
-const PAGE_SIZE = 2;
+const PAGE_SIZE = 5;
 export const useUserFeed = (user: User) => {
   const [search, setSearch] = useState<string>('');
   const [location, setLocation] = useState<Location | null>(null);
@@ -30,12 +33,12 @@ export const useUserFeed = (user: User) => {
   const [filter, setFilter] = useState<string>('bestReviews');
   const [lovedHotels, setLovedHotels] = useState<string[]>([]);
   const [hotels, setHotels] = useState<Hotel[]>([]);
-  const [filteredHotels, setFilteredHotels] = useState<Hotel[]>([]);
   const [notFound, setNotFound] = useState(false);
   const [lastSearch, setLastSearch] = useState<string>('');
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   //  פונקציה לקבלת מיקום משתמש
   // const getUserLocation = () => {
   //   Geolocation.getCurrentPosition(
@@ -49,58 +52,44 @@ export const useUserFeed = (user: User) => {
   //     { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
   //   );
   // };
-  const getUserLocation = () => {
-    Geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        console.log('📍 מיקום נוכחי שהתקבל:', latitude, longitude);
   
-        setLocation({ latitude, longitude });
-  
-        // במידה ורוצה לבדוק כתובת אנושית לפי הקואורדינטות
-        getAddressFromCoordinates(latitude, longitude);
-  
-        // עדכון לשרת (אם צריך)
-        updateLocationOnServer(latitude, longitude);
-      },
-      (error) => {
-        console.error('❌ שגיאה בקבלת מיקום:', error);
-        alert('לא הצלחנו לקבל את המיקום. ודאי ש-GPS מופעל והרשאות פתוחות');
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0, // מחייב מיקום חדש לגמרי
-      }
-    );
-  };
-  
-
-  //  המרת קואורדינטות לכתובת
-  const getAddressFromCoordinates = async (latitude: number, longitude: number) => {
-    const apiKey = 'YOUR_GOOGLE_MAPS_API_KEY';
-    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`;
-
+//בשביל האימולטור
+  const getUserLocation = async () => {
     try {
-      const response = await fetch(url);
-      const data = await response.json();
-      if (data.results && data.results.length > 0) {
-        setAddress(data.results[0].formatted_address);
+      // בקשת הרשאות
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        alert('לא אושרה גישה למיקום. ודאי שהרשאות פתוחות');
+        return;
       }
+      const location = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Highest,
+      });
+      const { latitude, longitude } = location.coords;
+      const timestamp = new Date(location.timestamp);
+      console.log(' זמן קבלת המיקום:', timestamp.toLocaleString());
+      console.log('מיקום נוכחי שהתקבל:', latitude, longitude);
+      setLocation({ latitude, longitude });
+      // getAddressFromCoordinates(latitude, longitude);
+      updateLocationOnServer(latitude, longitude);
     } catch (error) {
-      console.error('Error fetching address:', error);
+      console.error(' שגיאה בקבלת מיקום:', error);
+      alert('לא הצלחנו לקבל את המיקום. ודאי ש-GPS פעיל ויש הרשאות');
     }
   };
+  //  המרת קואורדינטות לכתובת
+  // const getAddressFromCoordinates = async (latitude: number, longitude: number) => {
+  //   const apiKey = 'YOUR_GOOGLE_MAPS_API_KEY';
+  //   const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`;
 
-  //  הבאת נתונים מהשרת
-  // const fetchData = async () => {
   //   try {
-  //     // const fetchedHotels = await fetchHotels(location?.latitude, location?.longitude);
-  //     // setHotels(fetchedHotels);
-  //     const fetchedLovedHotels = await fetchLovedHotels(user.id);
-  //     setLovedHotels(fetchedLovedHotels);
+  //     const response = await fetch(url);
+  //     const data = await response.json();
+  //     if (data.results && data.results.length > 0) {
+  //       setAddress(data.results[0].formatted_address);
+  //     }
   //   } catch (error) {
-  //     console.error('Error fetching data:', error);
+  //     console.error('Error fetching address:', error);
   //   }
   // };
   
@@ -127,9 +116,6 @@ export const useUserFeed = (user: User) => {
   //     } else {
   //       setOffset(prev => prev + PAGE_SIZE);
   //     }
-  
-  //     const fetchedLovedHotels = await fetchLovedHotels(user.id);
-  //     setLovedHotels(fetchedLovedHotels);
   //   } catch (error) {
   //     console.error('Error fetching data:', error);
   //   } finally {
@@ -141,44 +127,51 @@ export const useUserFeed = (user: User) => {
   //     fetchData();
   //   }
   // };
+  //שליפת מלונות אהובים
+  const loadLovedHotels = async () => {
+    try {
+      if (user) {
+        // משתמש מחובר – בקשת המלונות האהובים מהשרת
+        const fetchedLovedHotels = await fetchLovedHotels(user.id);
+            setLovedHotels(fetchedLovedHotels);
+      } else {
+        const stored = await AsyncStorage.getItem('lovedHotels');
+        setLovedHotels(stored ? JSON.parse(stored) : []);
+      }
+    } catch (error) {
+      console.error('Failed to load loved hotels:', error);
+    }
+  };
 //בשביל הדמה
 const fetchData = async (reset = false) => {
   try {
     setLoading(true);
-
     const currentOffset = reset ? 0 : offset;
-
     const fetchedHotels = await fetchHotels(
       currentOffset,
       PAGE_SIZE
     );
-
     if (reset) {
       setHotels(fetchedHotels);
     } else {
       setHotels(prev => [...prev, ...fetchedHotels]);
     }
-
-
     if (fetchedHotels.length < PAGE_SIZE) {
       setHasMore(false);
     } else {
       setOffset(prev => prev + PAGE_SIZE);
     }
-
     const fetchedLovedHotels = await fetchLovedHotels(user.id);
     setLovedHotels(fetchedLovedHotels);
-    
   } catch (error) {
     console.error('Error fetching data:', error);
   } finally {
     setLoading(false);
   }
 };
-
+//בשביל הגלילה 
 const loadMoreHotels = () => {
   if (hasMore && !loading) {
-    console.log('🔁 Loading more hotels...');
     fetchData();
   }
 };
@@ -196,110 +189,58 @@ const loadMoreHotels = () => {
 
   const toRadians = (degree: number): number => degree * (Math.PI / 180);
 
-  // לפני הזכוכית סינון ומיון
-  // const filterAndSearchHotels = () => {
-  //   let updatedHotels = [...hotels];
-  //   if (search.trim() !== '') {
-  //     updatedHotels = updatedHotels.filter(hotel =>
-  //       hotel.name.toLowerCase().includes(search.toLowerCase()) ||
-  //       hotel.city.toLowerCase().includes(search.toLowerCase())
-  //     );
-  //   }
-
-  //   if (filter === 'bestReviews') {
-  //     updatedHotels.sort((a, b) => b.averageRating - a.averageRating);
-  //   } else if (filter === 'popular') {
-  //     updatedHotels.sort((a, b) => b.popularityScore - a.popularityScore);
-  //   } else if (filter === 'nearby' && location) {
-  //     updatedHotels = updatedHotels.map(hotel => ({
-  //       ...hotel,
-  //       distance: calculateDistance(location.latitude, location.longitude, hotel.location.latitude, hotel.location.longitude)
-  //     }));
-  //     updatedHotels.sort((a, b) => a.distance - b.distance);
-  //   }
-
-  //   setFilteredHotels(updatedHotels);
-  // };
-  const filterAndSearchHotels = (searchText?: string) => {
+  const filterAndSearchHotels = () => {
     let updatedHotels = [...hotels];
-    const keyword = (searchText ?? search).toLowerCase().trim();
-  
-    // סינון לפי מילות מפתח
-    if (keyword !== '') {
-      updatedHotels = updatedHotels.filter(hotel =>
-        hotel.name.toLowerCase().includes(keyword) ||
-        hotel.city.toLowerCase().includes(keyword)
-      );
-    }
-  
     // מיון לפי פילטר
     if (filter === 'bestReviews') {
       updatedHotels.sort((a, b) => b.averageRating - a.averageRating);
     } else if (filter === 'popular') {
       updatedHotels.sort((a, b) => b.popularityScore - a.popularityScore);
     } else if (filter === 'nearby' && location) {
-      updatedHotels = updatedHotels.map(hotel => ({
-        ...hotel,
-        distance: calculateDistance(
-          location.latitude,
-          location.longitude,
-          hotel.location.latitude,
-          hotel.location.longitude
-        )
-      }));
-      updatedHotels.sort((a, b) => a.distance - b.distance);
+      updatedHotels.sort((a, b) => {
+        const distA = calculateDistance(location.latitude, location.longitude, a.location.latitude, a.location.longitude);
+        const distB = calculateDistance(location.latitude, location.longitude, b.location.latitude, b.location.longitude);
+        return distA - distB;
+      });
     }
-  
-    setFilteredHotels(updatedHotels);
+    setHotels(updatedHotels);
   };
+  
+  
+
   
   const onSearch = () => {
     const trimmedSearch = search.trim().toLowerCase();
-  
-    // אם אין טקסט חיפוש - נחזור לתוצאה האחרונה
+    // אם אין טקסט חיפוש - נחזור לתוצאה האחרונה או נציג היסטוריה
     if (trimmedSearch === '') {
-      const last = lastSearch || '';
-      setSearch(last);
-      filterAndSearchHotels(last);
-      setNotFound(false);
+      setShowHistory(true); 
       return;
     }
-  
     const result = hotels.filter(hotel =>
       hotel.name.toLowerCase().includes(trimmedSearch) ||
       hotel.city.toLowerCase().includes(trimmedSearch)
     );
-  
     if (result.length === 0) {
-      // אין תוצאות - מציגים את התוצאות הקודמות או לפי מיקום
-      if (lastSearch) {
-        setFilteredHotels(
-          hotels.filter(hotel =>
-            hotel.city.toLowerCase().includes(lastSearch.toLowerCase()) ||
-            hotel.name.toLowerCase().includes(lastSearch.toLowerCase())
-          )
-        );
-      } else {
-        filterAndSearchHotels();
-      }
       setNotFound(true);
     } else {
-      setFilteredHotels(result);
-      setLastSearch(trimmedSearch);
       setNotFound(false);
+      setShowHistory(false);
+      setHotels(result);
     }
   };
+  
   
   
   //  אפקטים
   useEffect(() => {
     getUserLocation();
     fetchData(true);
+    loadLovedHotels();
   }, []);
 
   useEffect(() => {
     filterAndSearchHotels();
-  }, [search, filter, hotels]);
+  }, [ filter]);
  
 
   return {
@@ -309,8 +250,41 @@ const loadMoreHotels = () => {
     filter, setFilter,
     lovedHotels, setLovedHotels,
     hotels,
-    filteredHotels,
     loadMoreHotels,
-    loading
+    loading,
+    setShowHistory,showHistory
   };
 };
+
+
+  // const onSearch = () => {
+  //   const trimmedSearch = search.trim().toLowerCase();
+  //   // אם אין טקסט חיפוש - נחזור לתוצאה האחרונה
+  //   if (trimmedSearch === '') {
+  //     setNotFound(true);   
+  //     return;
+  //   }
+    
+  //   const result = hotels.filter(hotel =>
+  //     hotel.name.toLowerCase().includes(trimmedSearch) ||
+  //     hotel.city.toLowerCase().includes(trimmedSearch)
+  //   );
+  
+  //   if (result.length === 0) {
+  //     if (lastSearch) {
+  //       setFilteredHotels(
+  //         hotels.filter(hotel =>
+  //           hotel.city.toLowerCase().includes(lastSearch.toLowerCase()) ||
+  //           hotel.name.toLowerCase().includes(lastSearch.toLowerCase())
+  //         )
+  //       );
+  //     } else {
+  //       filterAndSearchHotels();
+  //     }
+  //     setNotFound(true);
+  //   } else {
+  //     setFilteredHotels(result);
+  //     setLastSearch(trimmedSearch);
+  //     setNotFound(false);
+  //   }
+  // };
