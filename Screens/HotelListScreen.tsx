@@ -1,19 +1,20 @@
 import React, { useState, useMemo } from 'react';
 import { View, FlatList, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import type { StackNavigationProp } from '@react-navigation/stack';
-
+import { useRouter } from 'expo-router';
+import HotelDetailsScreen from '@/app/reviews/[hotelId]';
 import HotelItem from './HotelItem';
 import { Hotel } from '@/types/Hotel';
 
-interface HotelListScreenProps {
-    cityName: string;
+
+interface Props {
+    cityName: String;
+
 }
 
-type RootStackParamList = {
-    HotelListScreen: { cityName: string };
-    HotelDetailsScreen: { hotelId: string };
-};
+// type RootStackParamList = {
+//     HotelListScreen: { cityName: string };
+//     // HotelDetailsScreen: { hotelId: string };
+// };
 const hotelsData: Hotel[] = [
     { id: 'prev1', name: 'Central Boutique Hotel', city: 'Tel Aviv', imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnRI_NRcWgdF8NgTMZXs-LL3ZWXEXW3NcnQL-h2RIx8ynnVfeKUeP-lefag2XvwiWeUUE&usqp=CAU', rating: 4.5, isFavorite: false },
     { id: 'prev2', name: 'Luxury View Suites', city: 'Jerusalem', imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3Jxa9mTIFh3HmT7J23VSStNPpodCXwgQCfI9nJsNKdEFVt7A5FHEUAS-BvOhSkDw3ua0S&s', rating: 4.8, isFavorite: false },
@@ -22,11 +23,11 @@ const hotelsData: Hotel[] = [
     { id: 'prev5', name: 'Yet Another Place', city: 'Tel Aviv', imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnRI_NRcWgdF8NgTMZXs-LL3ZWXEXW3NcnQL-h2RIx8ynnVfeKUeP-lefag2XvwiWeUUE&usqp=CAU', rating: 4.1, isFavorite: false },
 ];
 
-const HotelListScreen: React.FC<{ route: any }> = ({ route }) => {
-    const { cityName } = route.params;
-    const [hotels, setHotels] = useState<Hotel[]>(hotelsData);
-    const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+const HotelListScreen: React.FC<Props> = ({ cityName }) => {
 
+
+    const [hotels, setHotels] = useState<Hotel[]>(hotelsData);
+    const router = useRouter();
 
     const filteredHotels = useMemo(
         () => hotels.filter((hotel) => hotel.city.toLowerCase() === cityName.toLowerCase()),
@@ -50,11 +51,11 @@ const HotelListScreen: React.FC<{ route: any }> = ({ route }) => {
                     <HotelItem
                         hotel={item}
                         onFavoriteChange={handleFavoriteChange}
-                        onPress={() =>
-                            navigation.navigate('HotelDetailsScreen', { hotelId: item.id })
-                        }
+                        onPress={() => 
+                            router.push(`./app/reviews/${item.id}`)}
                     />
                 )}
+
                 contentContainerStyle={styles.listContent}
             />
         </View>
