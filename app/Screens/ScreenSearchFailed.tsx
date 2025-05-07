@@ -2,10 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { useWindowDimensions } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { Router } from 'expo-router';
-import HotelListScreen from '@/Screens/HotelListScreen';
-import { Hotel } from '../types/Hotel';
-import PreviousHotelItem from '../components/PreviousHotelItem';
+import { Hotel } from '../../types/Hotel';
+import PreviousHotelItem from '../../components/PreviousHotelItem';
 import { useRouter } from 'expo-router';
 
 interface ScreenSearchFailedProps {
@@ -25,6 +23,7 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
         const fetchPreviousSearches = async () => {
             const searchTerm = lastSearchTerm || 'all';
             console.log(`(Simulation) Checking for previous search hotels (including: ${searchTerm})`);
+
             setTimeout(() => {
                 setHasSearchHistory(true);
                 const mockPreviousHotels: Hotel[] = [
@@ -57,8 +56,13 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
             </Text>
 
             {hasSearchHistory && (
-                <TouchableOpacity style={styles.recentSearchesHeader} onPress={() => setShowPreviousSearches(!showPreviousSearches)}>
-                    <Text style={styles.recentSearchesTitle}>Looking for something else? Try your recent searches</Text>
+                <TouchableOpacity
+                    style={styles.recentSearchesHeader}
+                    onPress={() => setShowPreviousSearches(!showPreviousSearches)}
+                >
+                    <Text style={styles.recentSearchesTitle}>
+                        Looking for something else? Try your recent searches
+                    </Text>
                     <FontAwesome
                         name={showPreviousSearches ? 'chevron-up' : 'chevron-down'}
                         size={16}
@@ -78,8 +82,7 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
                                 item={item}
                                 width={itemWidth}
                                 onToggleFavorite={handleFavoriteToggle}
-                                onPress={() =>
-                                    router.push(`./app/reviews/${item.id}`)}
+                                onPress={() => router.push(`/reviews/${item.id}`)}
                             />
                         )}
                         horizontal
@@ -90,7 +93,7 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
             )}
 
             <TouchableOpacity style={styles.goBackButton} onPress={() =>
-                router.push(`./HotelListScreen`)
+                router.push('/Screens/HotelListScreen')
             }>
                 <Text style={styles.goBackText}>Back to Home</Text>
             </TouchableOpacity>
@@ -153,4 +156,5 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
 });
+
 export default ScreenSearchFailed;

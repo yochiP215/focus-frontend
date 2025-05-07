@@ -1,5 +1,5 @@
 import React from 'react';
-import ScreenSearchFailed from '@/Screens/ScreenSearchFailed';
+import ScreenSearchFailed from '@/app/Screens/ScreenSearchFailed';
 
 const index = () => {
     return <ScreenSearchFailed route={{}} />;
