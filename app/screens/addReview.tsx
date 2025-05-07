@@ -3,11 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
-import { RootStackParamList } from '../app/_layout';
-import { StackNavigationProp } from '@react-navigation/stack';
 import Slider from '@react-native-community/slider';
-import { getUser, addReviewToHotel } from '../api/apiService';
+import { getUser} from '../../api/apiService';
 import ImagePickerComponent from './ImagePickerComponent';
+import { useLocalSearchParams } from 'expo-router';
 
 
 
@@ -17,11 +16,7 @@ type FormData = {
     ratingText: string;
 };
 
-type AddReviewProps = {
-    route: { params: { user: { uid?: string } } };
-    navigation: StackNavigationProp<RootStackParamList, 'AddReview'>;
-};
-const AddReview = ({ route }: AddReviewProps) => {
+const AddReview = () => {
     const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
         defaultValues: {
             rating: 1,
@@ -34,7 +29,7 @@ const AddReview = ({ route }: AddReviewProps) => {
 
     const ratingValue = watch('rating') ?? 0;
 
-    const { uid } = route.params?.user ?? {};
+    const { uid } = useLocalSearchParams(); 
 
     const onSubmit = async (data: FormData) => {
         const review = {
@@ -45,7 +40,7 @@ const AddReview = ({ route }: AddReviewProps) => {
         };
 
         try {
-            await addReviewToHotel(data.hotelName, review);
+            // await addReviewToHotel(data.hotelName, review);
             Alert.alert('Success', 'Review added successfully!');
         } catch (error) {
             console.error(error);
@@ -67,8 +62,11 @@ const AddReview = ({ route }: AddReviewProps) => {
         if (uid) {
             const fetchUser = async () => {
                 try {
-                    const user = await getUser(uid);
-                    setCUser(user);
+                    if (typeof uid === 'string') {
+                        const user = await getUser(uid);
+                        setCUser(user);
+                    }
+                   
                 } catch (error) {
                     console.error('Error fetching user data:', error);
                 }
@@ -123,9 +121,6 @@ const AddReview = ({ route }: AddReviewProps) => {
                 render={({ field: { value, onChange }, fieldState: { error } }) => (
                     <>
                         <Text style={styles.dateText}>your rating for hotel</Text>
-                        <Text style={styles.sliderValue}>
-                            {Number.isInteger(value) ? value : value?.toFixed(1)}
-                        </Text>
                         <Slider
                             style={{ width: '100%', height: 40 }}
                             minimumValue={1}
