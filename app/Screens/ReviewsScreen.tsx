@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
-import { useDataLoader } from '../hooks/useDataLoader';
-import Loader from '../components/Loader';
+import { useDataLoader } from '@/hooks/useDataLoader';
+import Loader from '@/components/Loader';
 
 // A dummy function that returns reviews after 2 seconds.
 //  The function is temporary for a dummy server.

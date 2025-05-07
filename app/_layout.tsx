@@ -1,7 +1,7 @@
 import React from "react";
 import { createStackNavigator } from '@react-navigation/stack';
 
-import ReviewsScreen from "@/Screens/ReviewsScreen";
+import ReviewsScreen from "@/app/Screens/ReviewsScreen";
 
 type RootStackParamList = {
   ReviewsScreen: undefined;
