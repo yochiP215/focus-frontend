@@ -17,4 +17,4 @@ const style = StyleSheet.create({
     },
 });
 
-export default SignUp;;
+export default SignUp;

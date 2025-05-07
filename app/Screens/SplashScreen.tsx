@@ -1,20 +1,12 @@
 import React, { useEffect } from "react";
 import { View, StyleSheet, Image } from 'react-native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { StackNavigationProp } from "@react-navigation/stack";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 
 const SplashScreen = () => {
-  type RootStackParamList = {
-    OnboardingScreen: undefined;
-    SignUp: undefined;
 
-  };
-
-  type AuthNavigationProp = StackNavigationProp<RootStackParamList, "OnboardingScreen">;
-
-  const navigation = useNavigation<AuthNavigationProp>();
-  const imageSource = require('../assets/FocusSplash.png');
+  const router = useRouter();
+  const imageSource = require('../../assets/FocusSplash.png');
 
   useEffect(() => {
     const timerSplash = setTimeout(() => {
@@ -29,9 +21,9 @@ const SplashScreen = () => {
       const isFirstTime = await AsyncStorage.getItem("isFirstTimeUser");
       if (isFirstTime === null) {
         await AsyncStorage.setItem("isFirstTimeUser", "false");
-        navigation.navigate("OnboardingScreen");
+        router.push('/Screens/OnboardingScreen');
       } else {
-        navigation.navigate("SignUp");
+        router.replace('/Screens/SignUp');
       }
     }
     catch (error) {

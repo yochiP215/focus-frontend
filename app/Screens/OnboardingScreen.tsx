@@ -1,33 +1,17 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
-import { useNavigation, useNavigationContainerRef } from "expo-router";
-import { StackNavigationProp } from "@react-navigation/stack";
-
-import SignUp from './SignUp';
+import { useRouter } from 'expo-router';
 
 const OnboardingScreen: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
-
-
-  type RootStackParamList = {
-    Onboarding: undefined;
-    Auth: undefined;
-  };
-
-  type AuthNavigationProp = StackNavigationProp<RootStackParamList, "Auth">;
-  const navigation = useNavigation<AuthNavigationProp>();
-  const navigationRef = useNavigationContainerRef();
-  console.log(navigation);
-
+  const router = useRouter();
 
   const handleNext = () => {
-    setCurrentPage(currentPage + 1);
+    setCurrentPage((prevPage) => prevPage + 1);
   };
 
-
-
   const handleSignUpNavigation = () => {
-    navigation.navigate('Auth');
+    router.push('/Screens/Auth');
   };
 
   const renderPage = () => {
@@ -38,7 +22,7 @@ const OnboardingScreen: React.FC = () => {
             <TouchableOpacity style={styles.skipButton} onPress={handleSignUpNavigation}>
               <Text style={styles.skipButtonText}>Skip</Text>
             </TouchableOpacity>
-            <Image source={require('../assets/Rate.png')} style={styles.image} />
+            <Image source={require('../../assets/images/Rate.png')} style={styles.image} />
             <Text style={styles.title}>Rate Hotels</Text>
             <Text style={styles.text}>The text of the first tutorial screen will be written here.</Text>
             <TouchableOpacity style={styles.button} onPress={handleNext}>
@@ -52,7 +36,7 @@ const OnboardingScreen: React.FC = () => {
             <TouchableOpacity style={styles.skipButton} onPress={handleSignUpNavigation}>
               <Text style={styles.skipButtonText}>Skip</Text>
             </TouchableOpacity>
-            <Image source={require('../assets/See.png')} style={styles.image} />
+            <Image source={require('../../assets/images/See.png')} style={styles.image} />
             <Text style={styles.title}>See Review</Text>
             <Text style={styles.text}>The text of the second tutorial screen will be written here.</Text>
             <TouchableOpacity style={styles.button} onPress={handleNext}>
@@ -63,7 +47,7 @@ const OnboardingScreen: React.FC = () => {
       case 3:
         return (
           <View style={styles.page}>
-            <Image source={require('../assets/Travel.png')} style={styles.image} />
+            <Image source={require('../../assets/images/Travel.png')} style={styles.image} />
             <Text style={styles.title}>Travel Safely</Text>
             <Text style={styles.text}>The text of the third tutorial screen will be written here.</Text>
             <TouchableOpacity style={styles.button} onPress={handleSignUpNavigation}>
@@ -84,8 +68,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor:'white',
-
+    backgroundColor: 'white',
   },
   page: {
     flex: 1,
@@ -101,11 +84,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     marginBottom: 20,
+    textAlign: 'center',
+    paddingHorizontal: 20,
   },
   image: {
     width: 200,
     height: 300,
     marginBottom: 20,
+    resizeMode: 'contain',
   },
   button: {
     backgroundColor: '#ADD8E6',
@@ -122,9 +108,8 @@ const styles = StyleSheet.create({
   },
   skipButton: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    padding: 10,
+    top: 40,
+    left: 20,
   },
   skipButtonText: {
     color: '#00BFFF',
