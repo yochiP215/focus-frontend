@@ -9,24 +9,28 @@ interface Hotel {
     pictures: string[];
     averageRating: number;
     popularityScore: number;
+    location: {
+        latitude: number;
+        longitude: number;
+    };
   }
   
 interface Props {
   hotels: Hotel[];
   lovedHotels: string[];
   setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
- 
-
-
+  onEndReached: () => void;
+  loading: boolean;
 }
 
-const MyFavorite: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels}) => {
+const MyFavorite: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndReached,loading}) => {
   const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
-
+  console.log('favoriteHotels', favoriteHotels);
   return (
+    
     <View style={styles.container}>
       <Text style={styles.header}>My Favorite Hotels</Text>
-      <HotelList hotels={favoriteHotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels}   />
+      <HotelList hotels={favoriteHotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={onEndReached} loading={loading}   />
     </View>
   );
 };

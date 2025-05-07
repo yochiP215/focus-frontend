@@ -39,6 +39,7 @@ export const useUserFeed = (user: User) => {
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [allHotels, setAllHotels] = useState<Hotel[]>([]); // כל המלונות המקוריים
   //  פונקציה לקבלת מיקום משתמש
   // const getUserLocation = () => {
   //   Geolocation.getCurrentPosition(
@@ -161,8 +162,6 @@ const fetchData = async (reset = false) => {
     } else {
       setOffset(prev => prev + PAGE_SIZE);
     }
-    const fetchedLovedHotels = await fetchLovedHotels(user.id);
-    setLovedHotels(fetchedLovedHotels);
   } catch (error) {
     console.error('Error fetching data:', error);
   } finally {
@@ -211,23 +210,28 @@ const loadMoreHotels = () => {
   
   const onSearch = () => {
     const trimmedSearch = search.trim().toLowerCase();
+    
     // אם אין טקסט חיפוש - נחזור לתוצאה האחרונה או נציג היסטוריה
     if (trimmedSearch === '') {
       setShowHistory(true); 
       return;
     }
+  
+    // אם יש חיפוש, נבצע את הפילטר
     const result = hotels.filter(hotel =>
       hotel.name.toLowerCase().includes(trimmedSearch) ||
       hotel.city.toLowerCase().includes(trimmedSearch)
     );
+  
     if (result.length === 0) {
       setNotFound(true);
     } else {
       setNotFound(false);
       setShowHistory(false);
-      setHotels(result);
+      setHotels(result); // מחליף את כל התוצאות בתוצאות החדשות
     }
   };
+  
   
   
   
@@ -288,3 +292,6 @@ const loadMoreHotels = () => {
   //     setNotFound(false);
   //   }
   // };
+
+
+

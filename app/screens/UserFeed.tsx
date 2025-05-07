@@ -2,11 +2,11 @@ import React from 'react';
 import { View, Text, StyleSheet,Image,Pressable,Keyboard,TouchableWithoutFeedback } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 // import ProfileImage from '../components/ProfileImage';
-import MyFavorite from '../components/MyFavorite';
-import SearchBar from '../components/SearchBar';
-import HotelList from '../components/HotelList';
-import FilterBar from '../components/FilterBar';
-import { useUserFeed } from '../hooks/useUserFeed';
+import MyFavorite from '../../components/MyFavorite';
+import SearchBar from '../../components/SearchBar';
+import HotelList from '../../components/HotelList';
+import FilterBar from '../../components/FilterBar';
+import { useUserFeed } from '../../hooks/useUserFeed';
 import { useRouter } from 'expo-router';
 
 interface User {
@@ -20,6 +20,7 @@ interface Props {
 }
 
 const UserFeed: React.FC<Props> = ({ user }) => {
+  console.log('UserFeed Rendered');
   const {
     search, setSearch,onSearch,notFound,
     location,
@@ -40,7 +41,7 @@ const UserFeed: React.FC<Props> = ({ user }) => {
     <View style={styles.container}>
       {/* <ProfileImage /> */}
       <View style={styles.imageWrapper}>
-        <Image source={require('../assets/images/profil4.jpg')} style={styles.image} />  
+        <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />  
                 <Pressable style={styles.plusButton}
                  onPress={() => router.push(`../components/AddReview`)}>
             <Ionicons name="add" size={20} color="white" />
@@ -53,8 +54,6 @@ const UserFeed: React.FC<Props> = ({ user }) => {
       </View>
       <Text style={styles.header}>Hi, {user.userName}!{'\n'}What are you looking for?</Text>
       <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} />
-      {/* <SearchBar/> */}
-     
       { notFound  && (
         <Text style={{ paddingHorizontal: 15, color: 'gray', fontWeight: '600', marginBottom: 10 }}>
           Your recent searches
@@ -63,7 +62,7 @@ const UserFeed: React.FC<Props> = ({ user }) => {
       )}
        <FilterBar filter={filter} setFilter={setFilter} />
       <HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
-      <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} />
+      <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading}/>
     </View>
     </TouchableWithoutFeedback>
   );
