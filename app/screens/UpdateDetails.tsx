@@ -7,38 +7,33 @@ import { useForm, Controller } from 'react-hook-form';
 import { Ionicons } from '@expo/vector-icons';
 import { Modal } from 'react-native';
 import { RouteProp, useRoute } from '@react-navigation/native';
-import { RootStackParamList } from '../app/_layout'
-import { updateUserDetails } from '../api/AuthService'
+import { updateUserDetails } from '../../api/AuthService'
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import ProfilePictureUploader from '../components/ProfilePictureUploader';
-// import { getAuth } from 'firebase/auth';
-import { auth } from '../firebase/firebase'
+import ProfilePictureUploader from '../../components/ProfilePictureUploader';
+import app from '../firebase/firebase'
 import UserFeed from './UserFeed';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import * as FileSystem from 'expo-file-system';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { getAuth} from 'firebase/auth';
 
-
-
-
-type RootStackNavigationProp = StackNavigationProp<RootStackParamList>;
-type UpdateDetailsRouteProp = RouteProp<RootStackParamList, 'UpdateDetails'>;
 
 const UpdateDetails: React.FC = () => {
-    const route = useRoute<UpdateDetailsRouteProp>();
-    const { userDetails } = route.params;
-    const navigation = useNavigation<RootStackNavigationProp>();
-    const [image, setImage] = useState<string | null>(userDetails.imageUrl ?? null);
+    const router = useRouter();
+    const { firstName, lastName, address, imageUrl } = useLocalSearchParams();
+    const [image, setImage] = useState<string | null>(imageUrl as string ?? null);
     const [modalVisible, setModalVisible] = useState(false);
     const { control, handleSubmit, formState: { errors } } = useForm({
+        
         defaultValues: {
-            firstName: userDetails.firstName,
-            lastName: userDetails.lastName,
-            address: userDetails.address,
-            imageUrl: userDetails.imageUrl, 
+            firstName: firstName as string ?? '',
+            lastName: lastName as string ?? '',
+            address: address as string ?? '',
+            imageUrl: imageUrl as string ?? '',
         },
     });
-    // const auth = getAuth();
+    const auth = getAuth(app);
     const user = auth.currentUser;
     const onSubmit = async (data: any) => {
         try {
@@ -47,22 +42,24 @@ const UpdateDetails: React.FC = () => {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 address: data.address,
-                imageUrl: image, 
+                imageUrl: image,
 
             };
-            navigation.navigate('UserFeed',{
-                user:{
-                                uid: user?.uid || '',
-                            }
-            })
+            router.push({
+                pathname: './UserFeed',
+                params: {
+                    uid: user?.uid || '',
+                }
+            });
             // const result = await updateUserDetails(uid, updatedDetails);
             // if (result.success) {
             //     Alert.alert('Success', 'Your details have been updated successfully');
-            //     navigation.navigate('UserFeed', {
-            //         user:{
-            //             uid: user?.uid || '',
-            //         }
-            //     });
+            // router.push({
+            //     pathname: './UserFeed',
+            //     params: {
+            //       uid: user?.uid || '',
+            //     }
+            //   });
             // } else {
             //     Alert.alert('Error', 'There was an issue updating your details');
 
@@ -73,7 +70,7 @@ const UpdateDetails: React.FC = () => {
     };
     const uploadImageToFirebase = async (fileUri: string) => {
         const storage = getStorage();
-        const fileName = fileUri.split('/').pop(); 
+        const fileName = fileUri.split('/').pop();
         const storageRef = ref(storage, `profileImages/${fileName}`);
         const fileBlob = await fetch(fileUri).then(res => res.blob());
 
@@ -97,7 +94,7 @@ const UpdateDetails: React.FC = () => {
                     source={
                         image
                             ? { uri: image }
-                            : require('../assets/images/profile.jpg')
+                            : require('../../assets/images/profile.jpg')
                     }
                     style={styles.profileImage}
                 />
@@ -112,13 +109,13 @@ const UpdateDetails: React.FC = () => {
                         <ProfilePictureUploader onClose={async (imageUri) => {
                             if (imageUri) {
                                 try {
-                                    const newImageUrl = await uploadImageToFirebase(imageUri); 
-                                    setImage(newImageUrl); 
+                                    const newImageUrl = await uploadImageToFirebase(imageUri);
+                                    setImage(newImageUrl);
                                 } catch (error) {
                                     Alert.alert('Error', 'Something went wrong while uploading the image');
                                 }
                             }
-                            setModalVisible(false);  
+                            setModalVisible(false);
                         }} />
                     </View>
                 </View>

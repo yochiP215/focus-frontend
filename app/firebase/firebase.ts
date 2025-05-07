@@ -10,7 +10,6 @@ export const firebaseConfig = {
     appId: "1:718430083304:web:11df40342e2488448c515d",
     measurementId: "G-2QLMVJ6KFJ"
 };
-// const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+
 const app=initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-// export { app };
+export default app;
