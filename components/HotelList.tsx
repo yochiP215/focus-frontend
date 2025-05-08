@@ -2,19 +2,9 @@
 import React from 'react';
 import { View, FlatList, StyleSheet,ActivityIndicator } from 'react-native';
 import HotelItem from './HotelItem';
-// import Hotel from 'types/hotel';
-interface Hotel {
-    id: string;
-    name: string;
-    city: string;
-    pictures: string[];
-    averageRating: number;
-    popularityScore: number;
-    location: {
-        latitude: number;
-        longitude: number;
-    };
-  }
+import {Hotel} from '../types/Hotel';
+import HotelItemCarusale from './HotelItemCarusale';
+
   
 interface Props {
   hotels: Hotel[];
@@ -34,7 +24,7 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndR
         keyExtractor={item => item.id}
         showsHorizontalScrollIndicator={false}
         renderItem={({ item }) => (
-          <HotelItem
+          <HotelItemCarusale
             hotel={item}
             lovedHotels={lovedHotels}
             setLovedHotels={setLovedHotels}

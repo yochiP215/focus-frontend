@@ -10,6 +10,7 @@ import { useUserFeed } from '../../hooks/useUserFeed';
 import { useRouter } from 'expo-router';
 import { useLocalSearchParams } from 'expo-router';
 import { User } from '../../types/User';
+import { Hotel } from '../../types/Hotel';
 
 
 interface Props {

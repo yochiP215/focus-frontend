@@ -5,21 +5,11 @@ import updateLocationOnServer from '../services/locationService';
 import { fetchHotels, fetchLovedHotels } from '../services/hotelService';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// import Hotel from 'types/hotel';
+import {Hotel} from '../types/Hotel';
 
 interface Location {
   latitude: number;
   longitude: number;
-}
-
-interface Hotel {
-  id: string;
-  name: string;
-  city: string;
-  pictures: string[];
-  averageRating: number;
-  popularityScore: number;
-  location: Location;
 }
 
 interface User {

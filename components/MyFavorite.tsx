@@ -1,19 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import HotelList from '../components/HotelList';
-// import Hotel from 'types/hotel';
-interface Hotel {
-    id: string;
-    name: string;
-    city: string;
-    pictures: string[];
-    averageRating: number;
-    popularityScore: number;
-    location: {
-        latitude: number;
-        longitude: number;
-    };
-  }
+import {Hotel} from '../types/Hotel';
+
   
 interface Props {
   hotels: Hotel[];

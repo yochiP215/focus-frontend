@@ -1,132 +1,102 @@
-import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import { useRouter } from 'expo-router'; 
-import { toggleLoveHotel } from '../services/hotelService';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useState } from 'react';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { FontAwesome } from '@expo/vector-icons';
+import { Hotel } from '@/types/Hotel';
 
-// import Hotel from 'types/hotel';
-
-
-interface Hotel {
-  id: string;
-  name: string;
-  city: string;
-  pictures: string[];
-  averageRating: number;
-  popularityScore: number;
-  location: {
-    latitude: number;
-    longitude: number;
-};
-}
-
-interface Props {
-  isLoved: boolean;
+interface HotelItemProps {
   hotel: Hotel;
-  lovedHotels : string[];
-  setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
+  onFavoriteChange: (hotelId: string, isFavorite: boolean) => void;
+  onPress: () => void;
 }
 
-const HotelItem: React.FC<Props> = ({ hotel, setLovedHotels, isLoved,lovedHotels }) => {
-  const router = useRouter();  
+const renderRatingStars = (rating: number): JSX.Element[] => {
+  const fullStars = Math.floor(rating);
+  const hasHalfStar = rating - fullStars >= 0.5;
+  const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+  const stars = [];
 
+  for (let i = 0; i < fullStars; i++) {
+    stars.push(<FontAwesome key={`full-${i}`} name="star" size={16} color="#FFC107" />);
+  }
+  if (hasHalfStar) {
+    stars.push(<FontAwesome key="half" name="star-half-o" size={16} color="#FFC107" />);
+  }
+  for (let i = 0; i < emptyStars; i++) {
+    stars.push(<FontAwesome key={`empty-${i}`} name="star-o" size={16} color="#FFC107" />);
+  }
+  return stars;
+};
 
-    
-    const handleToggleLoveHotel = async () => {
-      const updatedLovedHotels = isLoved
-        ? lovedHotels.filter((id) => id !== hotel.id)
-        : [...lovedHotels, hotel.id];
-      // try {
-      //   if (userId) {
-      //     // משתמש מחובר – עדכון בשרת
-      //     await toggleLoveHotel(userId, hotel.id, isLoved ? 'remove' : 'add');
-      //   } else {
-      //     await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
-      //   }
-      // } catch (error) {
-      //   console.error('Failed to toggle loved hotel:', error);
-      // }
-      setLovedHotels(updatedLovedHotels);
-  };
+const HotelItem: React.FC<HotelItemProps> = ({ hotel, onFavoriteChange, onPress }) => {
+  const [isFavorite, setIsFavorite] = useState(hotel.isFavorite);
 
-  const navigateToHotelReview = (hotelId: string, hotelName: string) => {
-    router.push(`/reviews/${hotelId}?name=${hotelName}`);
+  const toggleFavorite = () => {
+    const newIsFavorite = !isFavorite;
+    setIsFavorite(newIsFavorite);
+    onFavoriteChange(hotel.id, newIsFavorite);
+    console.log(`(simulation) Sender to server: /api/users/updatLovedHotels/USER_ID/`);
+    console.log(`(simulation) Request body: { hotelId: ${hotel.id}, action: ${newIsFavorite ? 'add' : 'delete'} }`);
   };
 
   return (
-    <View style={styles.hotelItem}>
-      <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id,hotel.name)}>
-        <Image
-          source={{ uri: hotel.pictures[0] }}
-          style={styles.hotelImage}
+    <TouchableOpacity onPress={onPress} style={styles.hotelItem}>
+      <Image source={{ uri: hotel.imageUrl }} style={styles.hotelImage} />
+      <View style={styles.hotelInfo}>
+        <Text style={styles.hotelName}>{hotel.name}</Text>
+        <Text style={styles.hotelCity}>{hotel.city}</Text>
+        <View style={styles.ratingContainer}>{renderRatingStars(hotel.rating)}</View>
+      </View>
+      <TouchableOpacity style={styles.favoriteButton} onPress={toggleFavorite}>
+        <FontAwesome
+          name={isFavorite ? 'heart' : 'heart-o'}
+          size={24}
+          color={isFavorite ? 'red' : 'gray'}
         />
       </TouchableOpacity>
-      <TouchableOpacity onPress={handleToggleLoveHotel} style={{
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    borderColor: 'gray',
-  }}>
-        <Icon name="heart" size={20} color={isLoved ? 'red' : 'white'} />
-      </TouchableOpacity>
-
-      <View style={styles.hotelInfo}>
-        <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id, hotel.name)}>
-          <Text style={styles.hotelName}>{hotel.name}</Text>
-          <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id,hotel.name)}>
-          <Text style={styles.hotelCity}>{hotel.city}</Text>
-        </TouchableOpacity>
-        </TouchableOpacity>
-        {/* להוריד זה בשביל המיון */}
-        <Text style={styles.hotelScore}>Popularity: {hotel.popularityScore}</Text>
-          <Text style={styles.hotelScore}>Location: {hotel.location.latitude}, {hotel.location.longitude}</Text>
-          <Text style={styles.hotelRating}>{hotel.averageRating}⭐</Text>
-      </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   hotelItem: {
-    width: 180,
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    marginRight: 15,
+    flexDirection: 'row',
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 16,
+    marginBottom: 12,
+    alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 2,
   },
   hotelImage: {
-    width: '100%',
-    height: 120,
-    borderTopLeftRadius: 15,
-    borderTopRightRadius: 15,
+    width: 90,
+    height: 90,
+    borderRadius: 8,
+    marginRight: 16,
   },
   hotelInfo: {
-    padding: 10,
+    flex: 1,
   },
   hotelName: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#333',
+    marginBottom: 4,
   },
   hotelCity: {
     fontSize: 14,
-    color: '#777',
+    color: 'gray',
+    marginBottom: 4,
   },
-  hotelRating: {
-    fontSize: 14,
-    color: '#444',
-    fontWeight: 'bold',
+  ratingContainer: {
+    flexDirection: 'row',
   },
-  hotelScore: {
-    fontSize: 12,
-    color: '#888',
+  favoriteButton: {
+    padding: 8,
   },
-  
 });
 
 export default HotelItem;
