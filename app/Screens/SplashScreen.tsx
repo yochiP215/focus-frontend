@@ -23,7 +23,10 @@ const SplashScreen = () => {
         await AsyncStorage.setItem("isFirstTimeUser", "false");
         router.push('/Screens/OnboardingScreen');
       } else {
-        router.replace('/Screens/SignUp');
+        router.push({
+          pathname: '/Screens/UserFeed',
+          params: { id: '123', userName: 'dan' },
+        });
       }
     }
     catch (error) {

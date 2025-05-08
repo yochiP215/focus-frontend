@@ -1,0 +1,107 @@
+import React from 'react';
+import { View, Text, StyleSheet, Image, Pressable, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+// import ProfileImage from '../components/ProfileImage';
+import MyFavorite from '../../components/MyFavorite';
+import SearchBar from '../../components/SearchBar';
+import HotelList from '../../components/HotelList';
+import FilterBar from '../../components/FilterBar';
+import { useUserFeed } from '../../hooks/useUserFeed';
+import { useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { User } from '../../types/User';
+
+
+interface Props {
+    user: User;
+
+}
+
+const UserFeed: React.FC<Props> = ({ }) => {
+    const user: User = {
+        id: 'abc123',
+        userName: 'Dani',
+    };
+    console.log('UserFeed Rendered');
+    const {
+        search, setSearch, onSearch, notFound,
+        location,
+        address,
+        filter, setFilter,
+        lovedHotels, setLovedHotels,
+        hotels,
+        // filteredHotels,
+        loadMoreHotels,
+        loading,
+        setShowHistory, showHistory
+
+    } = useUserFeed(user);// קריאה להוק של USERFEED
+    const router = useRouter();
+
+    return (
+        <TouchableWithoutFeedback onPress={() => setShowHistory(false)}>
+            <View style={styles.container}>
+                {/* <ProfileImage /> */}
+                <View style={styles.imageWrapper}>
+                    <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
+                    <Pressable style={styles.plusButton}
+                        onPress={() => router.push(`../components/AddReview`)}>
+                        <Ionicons name="add" size={20} color="white" />
+                    </Pressable>
+                </View>
+                <View style={styles.view}>
+                    <Ionicons name="location-sharp" size={24} color="black" />
+                    <Text style={styles.address}>{address || location?.latitude}</Text>
+                    <Text style={styles.address}>{address || location?.longitude}</Text>
+                </View>
+                <Text style={styles.header}>Hi, {user.userName}!{'\n'}What are you looking for?</Text>
+                <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} />
+                {notFound && (
+                    <Text style={{ paddingHorizontal: 15, color: 'gray', fontWeight: '600', marginBottom: 10 }}>
+                        Your recent searches
+                    </Text>
+                    // <ScreenSearchFailed navigation={navigation} route={lastSearchTerm ? { params: { lastSearchTerm: lastSearchTerm } } : {}} />
+                )}
+                <FilterBar filter={filter} setFilter={setFilter} />
+                <HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
+                <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
+            </View>
+        </TouchableWithoutFeedback>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: { flex: 1, padding: 16 },
+    header: { fontSize: 18, marginBottom: 16, fontWeight: 'bold' },
+    address: { fontSize: 16, marginBottom: 16 },
+    view: { flexDirection: 'row' }
+    , imageWrapper: {
+        position: "absolute",
+        top: 20,
+        right: 20,
+        width: 70,
+        height: 70,
+    },
+    image: {
+        width: "100%",
+        height: "100%",
+        borderRadius: 80,
+
+    },
+    plusButton: {
+        position: "absolute",
+        bottom: 0,
+        right: 0,
+        backgroundColor: "#007AFF",
+        width: 30,
+        height: 30,
+        borderRadius: 15,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 0,
+        borderColor: "transparent",
+    },
+
+});
+
+export default UserFeed;

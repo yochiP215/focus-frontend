@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
+import { User } from '../../types/User';
+
+interface Props {
+  user: User;
+
+}
 
 const OnboardingScreen: React.FC = () => {
+
   const [currentPage, setCurrentPage] = useState(1);
   const router = useRouter();
 
@@ -11,7 +18,7 @@ const OnboardingScreen: React.FC = () => {
   };
 
   const handleSignUpNavigation = () => {
-    router.push('/Screens/Auth');
+    router.push('/Screens/UserFeed');
   };
 
   const renderPage = () => {
