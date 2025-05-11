@@ -6,12 +6,12 @@ import { Hotel } from '../../types/Hotel';
 import PreviousHotelItem from '../../components/PreviousHotelItem';
 import { useRouter } from 'expo-router';
 
-interface ScreenSearchFailedProps {
-    route: { params?: { lastSearchTerm?: string } };
-}
+// interface ScreenSearchFailedProps {
+//     route: { params?: { lastSearchTerm?: string } };
+// }
 
-const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
-    const { lastSearchTerm } = route.params || {};
+const ScreenSearchFailed: React.FC = ({  }) => {
+    // const { lastSearchTerm } = route.params || {};
     const [previousSearchesHotels, setPreviousSearchesHotels] = useState<Hotel[]>([]);
     const [hasSearchHistory, setHasSearchHistory] = useState(false);
     const [showPreviousSearches, setShowPreviousSearches] = useState(false);
@@ -21,8 +21,8 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
 
     useEffect(() => {
         const fetchPreviousSearches = async () => {
-            const searchTerm = lastSearchTerm || 'all';
-            console.log(`(Simulation) Checking for previous search hotels (including: ${searchTerm})`);
+            // const searchTerm = lastSearchTerm || 'all';
+            console.log(`(Simulation) Checking for previous search hotels`);
 
             setTimeout(() => {
                 setHasSearchHistory(true);
@@ -80,7 +80,7 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
         };
 
         fetchPreviousSearches();
-    }, [lastSearchTerm]);
+    }, []);
 
     const handleFavoriteToggle = (hotelId: string, newIsFavorite: boolean) => {
         setPreviousSearchesHotels((prev) =>
@@ -96,7 +96,7 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
     return (
         <View style={styles.container}>
             <Text style={styles.notFoundMessage}>
-                {lastSearchTerm ? `No Hotels Found for "${lastSearchTerm}"` : 'No Hotels Found'}
+                {"No Hotels Found for your search, No Hotels Found"}
             </Text>
 
             {hasSearchHistory && (
@@ -135,12 +135,6 @@ const ScreenSearchFailed: React.FC<ScreenSearchFailedProps> = ({ route }) => {
                     />
                 </View>
             )}
-
-            <TouchableOpacity style={styles.goBackButton} onPress={() =>
-                router.push('/Screens/HotelListScreen')
-            }>
-                <Text style={styles.goBackText}>Back to Home</Text>
-            </TouchableOpacity>
         </View>
     );
 };
@@ -153,7 +147,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     notFoundMessage: {
-        fontSize: 24,
+        fontSize: 18,
         fontWeight: '600',
         color: '#1a1a1a',
         marginBottom: 20,
@@ -167,7 +161,7 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     recentSearchesTitle: {
-        fontSize: 15,
+        fontSize: 10,
         color: '#666',
         textAlign: 'center',
     },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, Pressable, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 // import ProfileImage from '../components/ProfileImage';
 import MyFavorite from '../../components/MyFavorite';
@@ -13,6 +13,7 @@ import { User } from '../../types/User';
 import { Hotel } from '../../types/Hotel';
 import ErrorScreen from './ErrorScreen'
 import ScreenSearchFailed from '../Screens/ScreenSearchFailed';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 interface Props {
@@ -49,10 +50,18 @@ const UserFeed: React.FC<Props> = ({ }) => {
                 {/* <ProfileImage /> */}
                 <View style={styles.imageWrapper}>
                     <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
-                    <Pressable style={styles.plusButton}
-                        onPress={() => router.push(`../components/AddReview`)}>
+                    <TouchableOpacity style={styles.plusButton}
+                        onPress={() => {
+                            const user = AsyncStorage.getItem("userIn");
+                            if (!user)
+                                router.push(`../Screens/AddReview`);
+                            else {
+                                router.push(`../Screens/AddReview`)
+                            }
+                        }}>
+
                         <Ionicons name="add" size={20} color="white" />
-                    </Pressable>
+                    </TouchableOpacity>
                 </View>
                 <View style={styles.view}>
                     <Ionicons name="location-sharp" size={24} color="black" />
@@ -62,10 +71,10 @@ const UserFeed: React.FC<Props> = ({ }) => {
                 <Text style={styles.header}>Hi, {user.userName}!{'\n'}What are you looking for?</Text>
                 <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} searchResults={searchResults} />
                 {notFound && (
-                    <Text style={{ paddingHorizontal: 15, color: 'gray', fontWeight: '600', marginBottom: 10 }}>
-                        Your recent searches
-                    </Text>
-                    // <ScreenSearchFailed route={lastSearchTerm ? { params: { lastSearchTerm } } : {}} />
+                    // <Text style={{ paddingHorizontal: 15, color: 'gray', fontWeight: '600', marginBottom: 10 }}>
+                    //     Your recent searches
+                    // </Text>
+                    <ScreenSearchFailed />
                 )}
                 {showError &&
                     <ErrorScreen title={"error search"} description={"empty search, please enter your search"} />
@@ -90,6 +99,7 @@ const styles = StyleSheet.create({
         right: 20,
         width: 70,
         height: 70,
+        zIndex: 999,
     },
     image: {
         width: "100%",

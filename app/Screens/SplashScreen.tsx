@@ -4,18 +4,17 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from 'expo-router';
 
 const SplashScreen = () => {
-
   const router = useRouter();
   const imageSource = require('../../assets/FocusSplash.png');
 
   useEffect(() => {
     const timerSplash = setTimeout(() => {
       checkFirstTimeUser();
+      AsyncStorage.setItem("user", "false");
     }, 4000);
-
     return () => clearTimeout(timerSplash);
   }, []);
-
+  
   const checkFirstTimeUser = async () => {
     try {
       const isFirstTime = await AsyncStorage.getItem("isFirstTimeUser");
