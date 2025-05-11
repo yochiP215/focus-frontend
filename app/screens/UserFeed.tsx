@@ -12,6 +12,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { User } from '../../types/User';
 import { Hotel } from '../../types/Hotel';
 import ErrorScreen from './ErrorScreen'
+import ScreenSearchFailed from '../Screens/ScreenSearchFailed';
 
 
 interface Props {
@@ -59,15 +60,15 @@ const UserFeed: React.FC<Props> = ({ }) => {
                     <Text style={styles.address}>{address || location?.longitude}</Text>
                 </View>
                 <Text style={styles.header}>Hi, {user.userName}!{'\n'}What are you looking for?</Text>
-                <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} searchResults={searchResults}/>
+                <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} searchResults={searchResults} />
                 {notFound && (
                     <Text style={{ paddingHorizontal: 15, color: 'gray', fontWeight: '600', marginBottom: 10 }}>
                         Your recent searches
                     </Text>
-                    // <ScreenSearchFailed navigation={navigation} route={lastSearchTerm ? { params: { lastSearchTerm: lastSearchTerm } } : {}} />
+                    // <ScreenSearchFailed route={lastSearchTerm ? { params: { lastSearchTerm } } : {}} />
                 )}
-                {showError&&
-                <ErrorScreen title={"error search"} description={"empty search, please enter your search"}/>
+                {showError &&
+                    <ErrorScreen title={"error search"} description={"empty search, please enter your search"} />
                 }
                 <FilterBar filter={filter} setFilter={setFilter} />
 

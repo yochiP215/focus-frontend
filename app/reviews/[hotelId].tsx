@@ -22,8 +22,6 @@ type User = {
 };
 
 const HotelReviews = () => {
-  
-  
   const mockReviews: Review[] = [
     {
       id: "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
@@ -254,4 +252,3 @@ const styles = StyleSheet.create({
 });
 
 export default HotelReviews;
-

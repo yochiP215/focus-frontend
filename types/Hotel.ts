@@ -1,4 +1,5 @@
 export interface Hotel {
+
   id: string;
   name: string;
   city: string;
@@ -14,4 +15,7 @@ export interface Hotel {
     longitude: number;
   };
 }
+
+
+
 
