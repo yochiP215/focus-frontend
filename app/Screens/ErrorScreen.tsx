@@ -14,7 +14,7 @@ const ErrorScreen: React.FC<ErrorScreenProps> = ({
   description,
   imageSource,
   onRetry,
-  buttonText ,
+  buttonText,
 }) => {
   return (
     <View style={styles.container}>

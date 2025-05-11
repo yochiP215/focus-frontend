@@ -5,28 +5,39 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 interface Props {
-    search: string;
-    setSearch: (value: string) => void;
-    onSearch: () => void;
-    showHistory: boolean;
-    setShowHistory: (value: boolean) => void;
-  }
-  const SearchBar: React.FC<Props> = ({ search, setSearch ,onSearch,showHistory,setShowHistory}) => {
-  const [searchHistory, setSearchHistory] = useState<{ name: string; location: string }[]>([]); 
-    const insertDemoHistory = async () => {
-      const demoData = [
-        { name: 'Sofia', location: 'Bulgaria' },
-        { name: 'Sharm El Sheikh', location: 'South Sinai, Egypt' },
-        { name: 'Seville', location: 'Andalucía, Spain' },
-        { name: 'Singapore', location: 'Singapore' },
+  search: string;
+  setSearch: (value: string) => void;
+  onSearch: () => void;
+  showHistory: boolean;
+  setShowHistory: (value: boolean) => void;
+  searchResults: string[];
+}
+const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, setShowHistory, searchResults }) => {
+  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const insertDemoHistory = async () => {
+    const demoData = [
+      'Sofia  Bulgaria',
+      'Sharm El  Sheikh South Sinai, Egypt',
+      'Seville  Andalucía, Spain',
+      'Singapore  Singapore',
+    ];
+    await AsyncStorage.setItem('hotelSearchHistory', JSON.stringify(demoData));
+  };
 
-      ];
-      await AsyncStorage.setItem('hotelSearchHistory', JSON.stringify(demoData));
-    };
- 
-    useEffect(() => {
-      loadSearchHistory();
-    }, []);
+  useEffect(() => {
+    loadSearchHistory();
+  }, []);
+  const saveSearchToHistory = async () => {
+    try {
+      const existing = await AsyncStorage.getItem("hotelSearchHistory");
+      const history: string[] = existing ? JSON.parse(existing) : [];
+      const updated = [search, ...history.filter(item => item !== search)].slice(0, 10);
+      await AsyncStorage.setItem("hotelSearchHistory", JSON.stringify(updated));
+    } catch (error) {
+      console.error('Error saving search history:', error);
+    }
+  };
 
   const loadSearchHistory = async () => {
     insertDemoHistory();
@@ -41,41 +52,65 @@ interface Props {
       console.error('Failed to load history', error);
     }
   };
-  const renderHistoryItem = ({ item }: { item: { name: string; location: string } }) => (
+  const handleFocus = () => {
+    if (search === '') {
+      setShowHistory(true);
+    }
+
+  };
+  const renderHistoryItem = ({ item }: { item: string }) => (
     <TouchableOpacity
-    onPress={() => {
-      setSearch(item.name);   // מעדכן את השדה
-      setShowHistory(false); // סוגר את ההצעות
-    }}
-  >
-    <View style={styles.historyItem}>
-      <Ionicons name="location-outline" size={20} color="#000" style={{ marginRight: 10 }} />
-      <View>
-        <Text style={styles.historyTitle}>{item.name}</Text>
-        <Text style={styles.historySubtitle}>{item.location}</Text>
+      onPress={() => {
+        setSearch(item);   // מעדכן את השדה
+        setShowHistory(false); // סוגר את ההצעות
+        setShowSearchResults(false);
+      }}
+    >
+      <View style={styles.historyItem}>
+        <Ionicons name="location-outline" size={20} color="#000" style={{ marginRight: 10 }} />
+        <View>
+          <Text style={styles.historyTitle}>{item}</Text>
+          {/* <Text style={styles.historySubtitle}>{item.location}</Text> */}
+        </View>
       </View>
-    </View>
-  </TouchableOpacity>
+    </TouchableOpacity>
   );
+  const handelPress = () => {
+    setShowHistory(false);
+    setShowSearchResults(false); // תציג את התוצאות מהשרת
+    saveSearchToHistory();
+    onSearch();
+  };
+
 
   return (
-    
-    <View style={styles.container}>
-      <View style={styles.inputWrapper}>
-        <TextInput
-          style={styles.input}
-          placeholder="Type a hotel or a city"
-          placeholderTextColor="#A0A0A0"
-          value={search}
-          onChangeText={setSearch}
-        />
-        <TouchableOpacity style={styles.iconButton} onPress={onSearch }>
-          <Ionicons name="search" size={20} color="#555" />
-        </TouchableOpacity>
-      </View>
 
-      {showHistory && (
-        
+    <View style={styles.container}>
+      <TouchableWithoutFeedback onPress={() => { }}>
+        <View style={styles.inputWrapper}>
+          <TextInput
+            style={styles.input}
+            placeholder="Type a hotel or a city"
+            placeholderTextColor="#A0A0A0"
+            value={search}
+            onChangeText={(text) => {
+              setSearch(text);
+              if (text !== '') {
+                setShowHistory(false);
+                setShowSearchResults(true); // סגור את ההיסטוריה ברגע שמקלידים
+              }
+            }}
+            onFocus={() => { handleFocus() }}
+          />
+
+          <TouchableOpacity style={styles.iconButton} onPress={handelPress} >
+            <Ionicons name="search" size={20} color="#555" />
+          </TouchableOpacity>
+        </View>
+      </TouchableWithoutFeedback>
+
+      {
+        showHistory && (
           <View style={styles.historyContainer}>
             {searchHistory.length === 0 ? (
               <Text style={styles.noHistoryText}>No recent searches</Text>
@@ -87,9 +122,18 @@ interface Props {
               />
             )}
           </View>
-          
-      )}
-    </View>
+        )
+      }
+      {
+        showSearchResults && (
+          <FlatList
+            data={searchResults}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={renderHistoryItem}
+          />
+        )
+      }
+    </View >
   );
 };
 
