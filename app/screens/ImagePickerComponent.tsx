@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { requestCameraPermission } from '../../utils/cameraPermission';
+
 
 type Props = {
   onImagesSelected?: (uris: string[]) => void;

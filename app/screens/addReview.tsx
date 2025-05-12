@@ -10,6 +10,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 
 
+
 type FormData = {
     hotelName: string;
     rating: number;
