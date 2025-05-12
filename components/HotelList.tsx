@@ -4,6 +4,8 @@ import { View, FlatList, StyleSheet,ActivityIndicator } from 'react-native';
 import HotelItem from './HotelItem';
 import {Hotel} from '../types/Hotel';
 import HotelItemCarusale from './HotelItemCarusale';
+import { useDataLoader } from '../hooks/useDataLoader';
+import Loader from './Loader';
 
   
 interface Props {
@@ -35,7 +37,7 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndR
         onEndReachedThreshold={0.3}
         ListFooterComponent={
           loading ? (
-            <ActivityIndicator size="small" color="#888" style={styles.loader} />
+            <Loader />
           ) : null
         }
       />

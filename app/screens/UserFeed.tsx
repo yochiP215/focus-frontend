@@ -14,6 +14,8 @@ import { Hotel } from '../../types/Hotel';
 import ErrorScreen from './ErrorScreen'
 import ScreenSearchFailed from '../Screens/ScreenSearchFailed';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useDataLoader } from '../../hooks/useDataLoader';
+import Loader from '../../components/Loader';
 
 
 interface Props {

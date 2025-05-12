@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { getUser } from '../../api/AuthService'
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import app from '../firebase/firebase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type FormData = {
     email: string;
@@ -54,7 +55,7 @@ const Auth: React.FC = () => {
             if (userCredential.user) {
                 console.log('Login successful. User UID:', userCredential.user.uid);
                 Alert.alert('Success', 'Logged in successfully!');
-                console.log("go to updateDetails");
+                AsyncStorage.setItem("user", "true");
                 router.push({
                     pathname: '../Screens/UserFeed',
                     params: { uid: userCredential.user.uid },
@@ -78,6 +79,7 @@ const Auth: React.FC = () => {
                     if (newUserCredential.user) {
                         console.log('Registration successful. User UID:', newUserCredential.user.uid);
                         Alert.alert("Verification Email Sent", "Please check your email to verify your account.");
+                        AsyncStorage.setItem("user", "true");
                         // router.push({
                         //     pathname: '/screens/UpdateDetails',
                         //     params: {

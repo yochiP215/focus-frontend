@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, View, StyleSheet } from 'react-native';
 

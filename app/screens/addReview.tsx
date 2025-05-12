@@ -6,7 +6,7 @@ import { useForm, Controller } from 'react-hook-form';
 import Slider from '@react-native-community/slider';
 import { getUser} from '../../api/apiService';
 import ImagePickerComponent from './ImagePickerComponent';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 
 
@@ -42,6 +42,7 @@ const AddReview = () => {
         try {
             // await addReviewToHotel(data.hotelName, review);
             Alert.alert('Success', 'Review added successfully!');
+            router.push('../Screens/UserFeed');
         } catch (error) {
             console.error(error);
             Alert.alert('Error', 'Something went wrong while submitting the review.');
