@@ -135,8 +135,10 @@ export const useUserFeed = (user: User) => {
     try {
       if (user) {
         // משתמש מחובר – בקשת המלונות האהובים מהשרת
-        const fetchedLovedHotels = await fetchLovedHotels(user.id);
-        setLovedHotels(fetchedLovedHotels);
+        // const fetchedLovedHotels = await fetchLovedHotels(user.id);
+        // setLovedHotels(fetchedLovedHotels);
+        const stored = await AsyncStorage.getItem('lovedHotels');
+        setLovedHotels(stored ? JSON.parse(stored) : []);
       } else {
         const stored = await AsyncStorage.getItem('lovedHotels');
         setLovedHotels(stored ? JSON.parse(stored) : []);
@@ -266,54 +268,54 @@ export const useUserFeed = (user: User) => {
     setSearch(search);
     try {
       const hotelList: Hotel[] = [
-                  // {
-                  //     id: '1',
-                  //     name: 'Sea View Hotel',
-                  //     city: 'Tel Aviv',
-                  //     country: 'Israel',
-                  //     rating: 4.5,
-                  //     imageUrl: 'https://example.1',
-                  //     isFavorite: false,
-                  //     pictures:[],
-                  //     averageRating: 9,
-                  //     popularityScore: 8,
-                  //     location: {
-                  //       latitude: 1.2,
-                  //       longitude: 1.5,
-                  //     }
-                  // },  
-                  // {
-                  //     id: '2',
-                  //     name: 'Desert Inn',
-                  //     city: 'Eilat',
-                  //     country: 'Israel',
-                  //     rating: 3.8,
-                  //     imageUrl: 'https://example.2',
-                  //     isFavorite: true,
-                  //     pictures:[],
-                  //     averageRating: 9,
-                  //     popularityScore: 8,
-                  //     location: {
-                  //       latitude: 1.2,
-                  //       longitude: 1.5,
-                  //     }
-                  // },
-                  // {
-                  //     id: '3',
-                  //     name: 'City Center Hotel',
-                  //     city: 'Jerusalem',
-                  //     country: 'Israel',
-                  //     rating: 4.2,
-                  //     imageUrl: 'https://example.3',
-                  //     isFavorite: false,
-                  //     pictures:[],
-                  //     averageRating: 9,
-                  //     popularityScore: 8,
-                  //     location: {
-                  //       latitude: 1.2,
-                  //       longitude: 1.5,
-                  //     }
-                  // },
+                  {
+                      id: '1',
+                      name: 'Sea View Hotel',
+                      city: 'Tel Aviv',
+                      country: 'Israel',
+                      rating: 4.5,
+                      imageUrl: 'https://example.1',
+                      isFavorite: false,
+                      pictures:[],
+                      averageRating: 9,
+                      popularityScore: 8,
+                      location: {
+                        latitude: 1.2,
+                        longitude: 1.5,
+                      }
+                  },  
+                  {
+                      id: '2',
+                      name: 'Desert Inn',
+                      city: 'Eilat',
+                      country: 'Israel',
+                      rating: 3.8,
+                      imageUrl: 'https://example.2',
+                      isFavorite: true,
+                      pictures:[],
+                      averageRating: 9,
+                      popularityScore: 8,
+                      location: {
+                        latitude: 1.2,
+                        longitude: 1.5,
+                      }
+                  },
+                  {
+                      id: '3',
+                      name: 'City Center Hotel',
+                      city: 'Jerusalem',
+                      country: 'Israel',
+                      rating: 4.2,
+                      imageUrl: 'https://example.3',
+                      isFavorite: false,
+                      pictures:[],
+                      averageRating: 9,
+                      popularityScore: 8,
+                      location: {
+                        latitude: 1.2,
+                        longitude: 1.5,
+                      }
+                  },
               ];
       // const hotelList = await getHotelList(search);
       if (Array.isArray(hotelList) && hotelList.length === 1) {

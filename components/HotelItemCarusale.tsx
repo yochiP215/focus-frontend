@@ -31,12 +31,14 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved,lov
       //     // משתמש מחובר – עדכון בשרת
       //     await toggleLoveHotel(userId, hotel.id, isLoved ? 'remove' : 'add');
       //   } else {
-      //     await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
+          await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
       //   }
       // } catch (error) {
       //   console.error('Failed to toggle loved hotel:', error);
       // }
       setLovedHotels(updatedLovedHotels);
+      
+
   };
 
   const navigateToHotelReview = (hotelId: string, hotelName: string) => {
