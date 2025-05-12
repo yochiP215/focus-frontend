@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import Slider from '@react-native-community/slider';
-import { getUser} from '../../api/apiService';
+import { getUser} from '../../api/ApiService';
 import ImagePickerComponent from './ImagePickerComponent';
 import { router, useLocalSearchParams } from 'expo-router';
 
