@@ -49,16 +49,22 @@ const UserFeed: React.FC<Props> = ({ }) => {
             <View style={styles.container}>
                 {/* <ProfileImage /> */}
                 <View style={styles.imageWrapper}>
-                    <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
-                    <TouchableOpacity style={styles.plusButton}
-                        onPress={() => {
-                            const user = AsyncStorage.getItem("userIn");
-                            if (!user)
+                    <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
+                        router.push(`../Screens/UpdateDetails`)
+                    }>
+                        <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.plusButton}
+                        onPress={async () => {
+                            const user = await AsyncStorage.getItem("user");
+                            if (user === "false" || user === null) {
+                                router.push(`../Screens/Auth`);
+                            } else {
                                 router.push(`../Screens/AddReview`);
-                            else {
-                                router.push(`../Screens/AddReview`)
                             }
-                        }}>
+                        }}
+                    >
 
                         <Ionicons name="add" size={20} color="white" />
                     </TouchableOpacity>
@@ -124,3 +130,4 @@ const styles = StyleSheet.create({
 });
 
 export default UserFeed;
+

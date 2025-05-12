@@ -86,9 +86,15 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
+<<<<<<< HEAD
     namespace 'com.noa.focus'
     defaultConfig {
         applicationId 'com.noa.focus'
+=======
+    namespace 'com.anonymous.focusFrontend'
+    defaultConfig {
+        applicationId 'com.anonymous.focusFrontend'
+>>>>>>> origin/Auth-UpdateDetails
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
