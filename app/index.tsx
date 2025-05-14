@@ -1,8 +1,8 @@
 import React from 'react';
-import SplashScreen from './Screens/SplashScreen';
+import SettingsScreen from './Screens/SettingsScreen';
 
 const index = () => {
-  return <SplashScreen />;
+  return <SettingsScreen />
 };
 export default index;
 
