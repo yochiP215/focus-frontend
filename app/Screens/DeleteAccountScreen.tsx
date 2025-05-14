@@ -3,22 +3,28 @@ import { View, Text, StyleSheet, Pressable, Modal, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getAuth } from 'firebase/auth'; // Firebase auth import
 
 interface DeleteAccountScreenProps { }
 
 const DeleteAccountScreen: React.FC<DeleteAccountScreenProps> = () => {
   const router = useRouter();
   const [isConfirmationVisible, setIsConfirmationVisible] = useState<boolean>(false);
-  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [uid, setUid] = useState<string | null>(null);
 
-  // useEffect(() => {
-  //   const loadToken = async () => {
-  //     const token = await AsyncStorage.getItem('authToken');
-  //     setAuthToken(token);
-  //   };
+  useEffect(() => {
+    const loadUid = async () => {
+      const auth = getAuth();
+      const user = auth.currentUser;
+      if (user) {
+        setUid(user.uid); // Get the UID from Firebase auth
+      } else {
+        Alert.alert('Error', 'User is not authenticated.');
+      }
+    };
 
-  //   loadToken();
-  // }, []);
+    loadUid();
+  }, []);
 
   const handleGoBack = () => {
     router.back();
@@ -33,16 +39,16 @@ const DeleteAccountScreen: React.FC<DeleteAccountScreenProps> = () => {
   };
 
   const handleConfirmDelete = async () => {
-    // if (!authToken) {
-    //   Alert.alert('Error', 'Please try again later.');
-    //   return;
-    // }
+    if (!uid) {
+      Alert.alert('Error', 'Please try again later.');
+      return;
+    }
 
     try {
       const response = await fetch('/api/user/deleteUser', {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${authToken}`,
+          'Authorization': `Bearer ${uid}`, // Use UID as the Bearer token
         },
       });
 
