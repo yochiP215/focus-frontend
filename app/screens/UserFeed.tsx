@@ -52,7 +52,7 @@ const UserFeed: React.FC<Props> = ({ }) => {
                 {/* <ProfileImage /> */}
                 <View style={styles.imageWrapper}>
                     <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
-                        router.push(`../Screens/UpdateDetails`)
+                        router.push(`../../Screens/ChangePasswordScreen`)
                     }>
                         <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
                     </TouchableOpacity>
@@ -61,9 +61,9 @@ const UserFeed: React.FC<Props> = ({ }) => {
                         onPress={async () => {
                             const user = await AsyncStorage.getItem("user");
                             if (user === "false" || user === null) {
-                                router.push(`../Screens/NotFoundScreen`);
+                                router.push(`../Screens/Auth`);
                             } else {
-                                router.push(`../Screens/AddReview`);
+                                router.push(`../Screens/addReview`);
                             }
                         }}
                     >
