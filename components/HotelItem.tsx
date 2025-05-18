@@ -33,9 +33,9 @@ const HotelItem: React.FC<HotelItemProps> = ({ hotel, onFavoriteChange, onPress 
   const toggleFavorite = () => {
     const newIsFavorite = !isFavorite;
     setIsFavorite(newIsFavorite);
-    onFavoriteChange(hotel.id, newIsFavorite);
-    console.log(`(simulation) Sender to server: /api/users/updatLovedHotels/USER_ID/`);
-    console.log(`(simulation) Request body: { hotelId: ${hotel.id}, action: ${newIsFavorite ? 'add' : 'delete'} }`);
+    onFavoriteChange(hotel.id, isFavorite);
+    // console.log(`(simulation) Sender to server: /api/users/updatLovedHotels/USER_ID/`);
+    // console.log(`(simulation) Request body: { hotelId: ${hotel.id}, action: ${newIsFavorite ? 'add' : 'delete'} }`);
   };
 
   return (

@@ -81,13 +81,14 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved,lov
 const styles = StyleSheet.create({
   hotelItem: {
     width: 180,
+    height: 230,
     backgroundColor: '#fff',
     borderRadius: 15,
     marginRight: 15,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height:2 },
     shadowOpacity: 0.1,
-    shadowRadius: 5,
+    shadowRadius: 2,
     elevation: 3,
   },
   hotelImage: {
