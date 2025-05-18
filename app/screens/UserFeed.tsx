@@ -61,7 +61,7 @@ const UserFeed: React.FC<Props> = ({ }) => {
                         onPress={async () => {
                             const user = await AsyncStorage.getItem("user");
                             if (user === "false" || user === null) {
-                                router.push(`../Screens/Auth`);
+                                router.push(`../Screens/NotFoundScreen`);
                             } else {
                                 router.push(`../Screens/AddReview`);
                             }
