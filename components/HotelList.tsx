@@ -15,11 +15,12 @@ interface Props {
   setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
   onEndReached: () => void;
   loading: boolean;
+  keyPrefix?: string;
   // userId: string;
 }
 
 
-const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndReached,loading  }) => {
+const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndReached,loading ,keyPrefix }) => {
   useEffect(() => {
     if (!hotels || hotels.length === 0) {
       setError('No found results');
@@ -41,7 +42,8 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndR
       <FlatList
         data={hotels}
         horizontal
-        keyExtractor={(item) => item.id}
+        // keyExtractor={(item) => item.id}
+        keyExtractor={(item, index) => `${keyPrefix}-${item.id}-${index}`}
         showsHorizontalScrollIndicator={false}
         renderItem={({ item }) => (
           <HotelItemCarusale

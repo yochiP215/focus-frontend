@@ -77,7 +77,7 @@
         "name": "Green Hills Lodge",
         "city": "Tiberias",
         "pictures": ["https://images.unsplash.com/photo-1559599189-0c3a1b8f3b4e"],
-        "averageRating": 4.1,
+        "averageRating":5,
         "popularityScore": 78,
         "location": {
           "latitude": 32.7957,
@@ -101,7 +101,7 @@
         "name": "Desert Oasis",
         "city": "Mitzpe Ramon",
         "pictures": ["https://images.unsplash.com/photo-1600585154340-be6161a56a0c"],
-        "averageRating": 4.4,
+        "averageRating": 5,
         "popularityScore": 87,
         "location": {
           "latitude": 30.5954,

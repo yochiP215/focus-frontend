@@ -49,7 +49,7 @@ const UserFeed: React.FC<Props> = ({ }) => {
 
     return (
         <TouchableWithoutFeedback onPress={() => setShowHistory(false)}>
-             <ScrollView contentContainerStyle={styles.scrollContainer} >
+            <ScrollView contentContainerStyle={styles.scrollContainer} >
                 <View style={styles.imageWrapper}>
                     <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
                         router.push(`../Screens/UpdateDetails`)
@@ -82,25 +82,38 @@ const UserFeed: React.FC<Props> = ({ }) => {
                     <ScreenSearchFailed />
                 )}
                 {showError &&
-                    <ErrorScreen  description={"empty search, please enter your search"} />
+                    <ErrorScreen description={"empty search, please enter your search"} />
                 }
                 <FilterBar filter={filter} setFilter={setFilter} />
 
                 <HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
-                {lovedHotels.length > 0 && 
-                <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
-            }
-                <HotelListScreen lovedHotels={lovedHotels} setLovedHotels={setLovedHotels}/>
-                </ScrollView>
+                {lovedHotels.length > 0 &&
+                    <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
+                }
+                <TouchableOpacity
+                    onPress={() => {
+                        router.push({
+                            pathname: '../Screens/LovedHotels',
+                            params: {
+                                hotels: JSON.stringify(hotels),
+                                lovedHotels: JSON.stringify(lovedHotels),
+                            },
+                        });
+                    }}
+                >
+                    <Ionicons name="heart" size={20} color="red" />
+                </TouchableOpacity>
+                <HotelListScreen lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} />
+            </ScrollView>
         </TouchableWithoutFeedback>
     );
 };
 
 const styles = StyleSheet.create({
-    container:{
-     flex: 1,
-      padding: 16,
-      
+    container: {
+        flex: 1,
+        padding: 16,
+
     },
     scrollContainer: {
         flexGrow: 1,
