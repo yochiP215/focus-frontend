@@ -2,6 +2,16 @@ import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const API_URL = "https://api/reviews"; 
 import { Comment } from '../types/Review';
+export  const fetchReviewsHotels = async () => {
+  try {
+    const response = await axios.get(API_URL);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching reviews:', error);
+    throw error;
+  }
+};
+
 export  const fetchReviewsByHotelId = async (hotelId: string) => {
   try {
     const response = await axios.get(API_URL, {
