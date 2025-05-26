@@ -1,5 +1,4 @@
 export interface Hotel {
-
   id: string;
   name: string;
   city: string;
@@ -7,7 +6,7 @@ export interface Hotel {
   imageUrl: string;
   pictures: string[];
   rating: number;
-  averageRating: number;
+  reviews: any;
   popularityScore: number;
   isFavorite: boolean;
   location: {
@@ -15,7 +14,3 @@ export interface Hotel {
     longitude: number;
   };
 }
-
-
-
-

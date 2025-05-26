@@ -173,7 +173,7 @@ const HotelReviews = () => {
         );
       }
     }
-  
+
     return <View style={{ flexDirection: 'row' }}>{stars}</View>;
   };
   return (
