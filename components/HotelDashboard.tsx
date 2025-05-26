@@ -16,7 +16,7 @@ import { getAuth } from 'firebase/auth';
 import app from '@/app/firebase/firebase';
 import { getHotelById } from '@/api/hotelService';
 import { Hotel } from '@/types/Hotel';
-import HotelReviews from '@/app/reviews/[hotelId]';
+import HotelReviews from '../components/HotelReviews';
 import Loader from './Loader';
 
 type Props = {
@@ -26,7 +26,7 @@ type Props = {
 
 const HotelDashboard = ({ hotelId }: Props) => {
   const [hotelData, setHotelData] = useState<Hotel | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const [showReviews, setShowReviews] = useState<boolean>(false);
@@ -38,23 +38,77 @@ const HotelDashboard = ({ hotelId }: Props) => {
 
     const fetchHotelData = async () => {
       try {
-        setIsLoading(true);
+        setLoading(true);
         setError(null);
-
         const data = await getHotelById(hotelId);
         setHotelData(data);
       } catch (err: any) {
         console.error("Failed to fetch hotel data:", err);
         setError(err.message || 'Failed to load hotel data.');
       } finally {
-        setIsLoading(false);
+        setLoading(false);
       }
     };
     fetchHotelData();
 
   }, [hotelId]);
-
-
+//זמני עד שיהיה API אמיתי
+  useEffect(() => {
+  setLoading(true);
+  setError(null);
+  if(reviewsJson.length === 0){
+    setError("No reviews found");
+  }
+  setLoading(false);
+}, []);
+  const reviewsJson: string = JSON.stringify([
+    {
+      "id": "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
+      "hotelId": "1",
+      "userId": "1",
+      "rating": 3,
+      "text": "The hotel was amazing with a beautiful view of the beach.",
+      "timestamp": "2025-05-14T09:30:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+        "https://images.unsplash.com/photo-1501117716987-c8e1ecb210d9"
+      ]
+    },
+    {
+      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
+      "hotelId": "1",
+      "userId": "2",
+      "rating": 3.5,
+      "text": "Good service but the rooms were a bit small.",
+      "timestamp": "2025-05-13T14:45:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
+      ]
+    },
+    {
+      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
+      "hotelId": "1",
+      "userId": "3",
+      "rating": 3.5,
+      "text": "Good service but the rooms were a bit small.",
+      "timestamp": "2025-04-13T14:45:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
+      ]
+    },
+    {
+      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
+      "hotelId": "1",
+      "userId": "4",
+      "rating": 3.5,
+      "text": "Good service but the rooms were a bit small.",
+      "timestamp": "2025-05-11T14:45:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
+      ]
+    },
+  ]);
+//
 
   const handleNavigate = () => {
     const location = hotelData?.location;
@@ -106,7 +160,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
     console.log('navigate to AddReview with:', hotelId, uid);
   };
 
-  if (isLoading) {
+  if (loading) {
     return <Loader />;
   }
 
@@ -118,6 +172,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
     return <Text>Hotel not found.</Text>;
   }
 
+  
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.headerRow}>
@@ -197,11 +252,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
 
       {(
         <View style={{ marginTop: 30, height: 400 }}>
-          <HotelReviews
-            hotelId={hotelId}
-            filterRating={selectedRating}
-            reviews={JSON.stringify(hotelData.reviews)}
-          />
+          <HotelReviews reviews={JSON.parse(reviewsJson)} loading={loading} error={error} filterRating={selectedRating}/>
         </View>
       )}
     </ScrollView>

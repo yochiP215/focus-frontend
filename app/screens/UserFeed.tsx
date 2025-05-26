@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback, ScrollView } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 // import ProfileImage from '../components/ProfileImage';
 import MyFavorite from '../../components/MyFavorite';
@@ -16,6 +16,7 @@ import ScreenSearchFailed from '../Screens/ScreenSearchFailed';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDataLoader } from '../../hooks/useDataLoader';
 import Loader from '../../components/Loader';
+import HotelListScreen from './HotelListScreen';
 
 
 interface Props {
@@ -27,6 +28,8 @@ const UserFeed: React.FC<Props> = ({ }) => {
     const user: User = {
         id: 'abc123',
         userName: 'Dani',
+        profilePic:"😉",
+        country:"israel"
     };
     console.log('UserFeed Rendered');
     const {
@@ -48,12 +51,11 @@ const UserFeed: React.FC<Props> = ({ }) => {
 
     return (
         <TouchableWithoutFeedback onPress={() => setShowHistory(false)}>
-            <View style={styles.container}>
-                {/* <ProfileImage /> */}
+            <ScrollView contentContainerStyle={styles.scrollContainer} >
                 <View style={styles.imageWrapper}>
                     <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
-                        router.push(`../../Screens/UpdateDetails`)
- }>
+                        router.push(`../Screens/UpdateDetails`)
+                    }>
                         <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -63,7 +65,7 @@ const UserFeed: React.FC<Props> = ({ }) => {
                             if (user === "false" || user === null) {
                                 router.push(`../Screens/Auth`);
                             } else {
-                                router.push(`../Screens/addReview`);
+                                router.push(`../Screens/AddReview`);
                             }
                         }}
                     >
@@ -79,25 +81,46 @@ const UserFeed: React.FC<Props> = ({ }) => {
                 <Text style={styles.header}>Hi, {user.userName}!{'\n'}What are you looking for?</Text>
                 <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} searchResults={searchResults} />
                 {notFound && (
-                    // <Text style={{ paddingHorizontal: 15, color: 'gray', fontWeight: '600', marginBottom: 10 }}>
-                    //     Your recent searches
-                    // </Text>
                     <ScreenSearchFailed />
                 )}
                 {showError &&
-                    <ErrorScreen title={"error search"} description={"empty search, please enter your search"} />
+                    <ErrorScreen description={"empty search, please enter your search"} />
                 }
                 <FilterBar filter={filter} setFilter={setFilter} />
 
                 <HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
-                <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
-            </View>
+                {lovedHotels.length > 0 &&
+                    <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
+                }
+                <TouchableOpacity
+                    onPress={() => {
+                        router.push({
+                            pathname: '../Screens/LovedHotels',
+                            params: {
+                                hotels: JSON.stringify(hotels),
+                                lovedHotels: JSON.stringify(lovedHotels),
+                            },
+                        });
+                    }}
+                >
+                    <Ionicons name="heart" size={20} color="red" />
+                </TouchableOpacity>
+                <HotelListScreen lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} />
+            </ScrollView>
         </TouchableWithoutFeedback>
     );
 };
 
 const styles = StyleSheet.create({
-    container: { flex: 1, padding: 16 },
+    container: {
+        flex: 1,
+        padding: 16,
+
+    },
+    scrollContainer: {
+        flexGrow: 1,
+        padding: 16,
+    },
     header: { fontSize: 18, marginBottom: 16, fontWeight: 'bold' },
     address: { fontSize: 16, marginBottom: 16 },
     view: { flexDirection: 'row' }
@@ -132,4 +155,3 @@ const styles = StyleSheet.create({
 });
 
 export default UserFeed;
-

@@ -1,254 +1,448 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, ActivityIndicator, StyleSheet, Pressable, Image } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { fetchReviewsByHotelId } from '@/services/reviewService';
-import { fetchUserByHotelId } from '@/services/userServise';
-import Icon from 'react-native-vector-icons/FontAwesome';
+// import React, { useEffect, useState } from 'react';
+// import { View, Text, FlatList, ActivityIndicator, StyleSheet, Pressable, Image } from 'react-native';
+// import { useLocalSearchParams } from 'expo-router';
+// import { fetchReviewsByHotelId } from '@/services/reviewService';
+// import { fetchUserByHotelId } from '@/services/userServise';
+// import Icon from 'react-native-vector-icons/FontAwesome';
+// import { useRouter } from 'expo-router';
+// import Loader from '@/components/Loader';
+// import HotelReviews from '@/components/HotelReviews';
+// const DasBord = () => {
+//   const [loading, setLoading] = useState(true);
+//   const [error, setError] = useState<string | null>(null);
+//   // const router = useRouter();
+//   // const { hotelId,name: hotelName } = useLocalSearchParams(); // מקבל את ה-hotelId מה-URL
+//   // const [reviews, setReviews] = useState<Review[]>([]);
+//   // const [users, setUsers] = useState<Record<string, User>>({});
+
+//   //לאמיתי
+//   //   useEffect(() => {
+//   //     console.log(' hotelId:', hotelId);
+//   //טעינת הביקורות
+//   //     const loadReviews = async () => {
+//   //       try {
+//   //         const data = await fetchReviewsByHotelId( Array.isArray(hotelId) ? hotelId[0] : hotelId);
+//   //         console.log(' hotelId:', hotelId);
+//   //         setReviews(data);
+//   //       } catch (error) {
+//   //         console.error('Failed to load reviews:', error);
+//   //       } finally {
+//   //         setLoading(false);
+//   //       }
+//   //     };
+//   //טעינת המשתמשים
+//   //  const loadUsersFromReviews = async (reviewData: Review[]): Promise<Record<string, User>> => {
+//   //     const uniqueUserIds = [...new Set(reviewData.map(r => r.userId))];
+//   //     const usersMap: Record<string, User> = {};
+//   //     await Promise.all(
+//   //       uniqueUserIds.map(async (userId) => {
+//   //         try {
+//   //           const user = await fetchUserByHotelId(userId);
+//   //           usersMap[userId] = user;
+//   //         } catch (err) {
+//   //           console.error(`Error loading user ${userId}`, err);
+//   //         }
+//   //       })
+//   //     );
+
+//   //     setUsers(usersMap) ;
+//   //   };
+
+//   //     loadReviews();
+//   //loadUsersFromReviews();
+//   //   }, [hotelId]);
+
+
+//   // if (loading) {
+//   //   return <Loader/>
+//   // }
+
+  
+// };
+
+// const styles = StyleSheet.create({
+  
+// });
+
+// export default DasBord;
+
+
+
+
+//הקוד // של ה- HotelDashboard
+import React, { useState, useEffect } from 'react';
+import {View,Text,Image,FlatList,StyleSheet,ScrollView,TouchableOpacity,Linking,Alert} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-type Review = {
-  id: string;
+import { getAuth } from 'firebase/auth';
+import app from '@/app/firebase/firebase';
+import { getHotelById } from '@/api/hotelService';
+import { Hotel } from '@/types/Hotel';
+import HotelReviews from '@/components/HotelReviews';
+import Loader from '@/components/Loader';
+
+type Props = {
   hotelId: string;
-  userId: string;
-  rating: number;
-  text: string;
-  timestamp: string;
-  pictures: string[];
 };
 
-type User = {
-  userId: string;
-  userName: string;
-  profilePic: string;
-};
 
-const HotelReviews = () => {
-  const mockReviews: Review[] = [
+const HotelDashboard = ({ hotelId }: Props) => {
+  const [hotelData, setHotelData] = useState<Hotel | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedRating, setSelectedRating] = useState<number | null>(null);
+  const [showReviews, setShowReviews] = useState<boolean>(false);
+  const router = useRouter();
+
+
+
+  useEffect(() => {
+
+    const fetchHotelData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await getHotelById(hotelId);
+        setHotelData(data);
+      } catch (err: any) {
+        console.error("Failed to fetch hotel data:", err);
+        setError(err.message || 'Failed to load hotel data.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchHotelData();
+
+  }, [hotelId]);
+//זמני עד שיהיה API אמיתי
+  useEffect(() => {
+  setLoading(true);
+  setError(null);
+  if(reviewsJson.length === 0){
+    setError("No reviews found");
+  }
+  setLoading(false);
+}, []);
+  const reviewsJson: string = JSON.stringify([
     {
-      id: "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
-      hotelId: "1",
-      userId: "1",
-      rating: 3.67,
-      text: "Perfect for a weekend getaway.",
-      timestamp: "2024-09-07T12:25:11.147576",
-      pictures: [
-        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c',
-        'https://images.unsplash.com/photo-1501117716987-c8e1ecb210d9'
+      "id": "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
+      "hotelId": "1",
+      "userId": "1",
+      "rating": 3,
+      "text": "The hotel was amazing with a beautiful view of the beach.",
+      "timestamp": "2025-05-14T09:30:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+        "https://images.unsplash.com/photo-1501117716987-c8e1ecb210d9"
       ]
     },
     {
-      id: "e1607cfc-91eb-48a3-a027-91aee4033187",
-      hotelId: "1",
-      userId: "2",
-      rating: 4.3,
-      text: "The room was clean and the view was fantastic.",
-      timestamp: "2024-09-28T12:25:11.147725",
-      pictures: [
-        'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b'
+      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
+      "hotelId": "1",
+      "userId": "2",
+      "rating": 3.5,
+      "text": "Good service but the rooms were a bit small.",
+      "timestamp": "2025-05-13T14:45:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
       ]
     },
     {
-      id: "7b96905c-1f49-4921-bf00-dd692325e83b",
-      hotelId: "3",
-      userId: "3",
-      rating: 4.6,
-      text: "Too noisy at night but otherwise okay.",
-      timestamp: "2024-11-09T12:25:11.148059",
-      pictures: [
-        'https://images.unsplash.com/photo-1600585153759-6fe3b79a4c3b',
-        'https://images.unsplash.com/photo-1604014237744-066bc78f2221',
-        'https://images.unsplash.com/photo-1560347876-aeef00ee58a1'
+      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
+      "hotelId": "1",
+      "userId": "3",
+      "rating": 3.5,
+      "text": "Good service but the rooms were a bit small.",
+      "timestamp": "2025-04-13T14:45:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
       ]
+    },
+    {
+      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
+      "hotelId": "1",
+      "userId": "4",
+      "rating": 3.5,
+      "text": "Good service but the rooms were a bit small.",
+      "timestamp": "2025-05-11T14:45:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
+      ]
+    },
+  ]);
+//
+
+  const handleNavigate = () => {
+    const location = hotelData?.location;
+    if (location?.latitude && location?.longitude) {
+      const { latitude, longitude } = location;
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}&travelmode=driving`;
+      Linking.openURL(url)
+        .catch(err => console.error("Failed to open URL:", err));
+    } else {
+      console.warn("Location data is missing");
     }
-  ];
-
-  const mockUsers: Record<string, User> = {
-    '1': {
-      userId: '1',
-      userName: 'דניאל לוי',
-      profilePic: 'https://randomuser.me/api/portraits/men/31.jpg',
-    },
-    '2': {
-      userId: '2',
-      userName: 'שרה כהן',
-      profilePic: 'https://randomuser.me/api/portraits/women/44.jpg',
-    },
-    '3': {
-      userId: '3',
-      userName: 'יוסי מזרחי',
-      profilePic: 'https://randomuser.me/api/portraits/men/77.jpg',
-
-    },
-    '4': {
-      userId: '4',
-      userName: 'רות בן-דוד',
-      profilePic: 'https://randomuser.me/api/portraits/women/12.jpg',
-    },
   };
 
 
-  const router = useRouter();
-  const { hotelId,name: hotelName } = useLocalSearchParams(); // מקבל את ה-hotelId מה-URL
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [users, setUsers] = useState<Record<string, User>>({});
-  //לאמיתי
-  //   useEffect(() => {
-  //     console.log(' hotelId:', hotelId);
-  //טעינת הביקורות
-  //     const loadReviews = async () => {
-  //       try {
-  //         const data = await fetchReviewsByHotelId( Array.isArray(hotelId) ? hotelId[0] : hotelId);
-  //         console.log(' hotelId:', hotelId);
-  //         setReviews(data);
-  //       } catch (error) {
-  //         console.error('Failed to load reviews:', error);
-  //       } finally {
-  //         setLoading(false);
-  //       }
-  //     };
-  //טעינת המשתמשים
-  //  const loadUsersFromReviews = async (reviewData: Review[]): Promise<Record<string, User>> => {
-  //     const uniqueUserIds = [...new Set(reviewData.map(r => r.userId))];
-  //     const usersMap: Record<string, User> = {};
-  //     await Promise.all(
-  //       uniqueUserIds.map(async (userId) => {
-  //         try {
-  //           const user = await fetchUserByHotelId(userId);
-  //           usersMap[userId] = user;
-  //         } catch (err) {
-  //           console.error(`Error loading user ${userId}`, err);
-  //         }
-  //       })
-  //     );
+  const handleStarPress = (rating: number) => {
+    if (selectedRating === rating && showReviews) {
+      setSelectedRating(null);
+      setShowReviews(false);
+    } else {
+      setSelectedRating(rating);
+      setShowReviews(true);
+    }
+  };
 
-  //     setUsers(usersMap) ;
-  //   };
+  const onAddReview = () => {
+    const auth = getAuth(app);
+    const uid = auth.currentUser?.uid;
 
-  //     loadReviews();
-  //loadUsersFromReviews();
-  //   }, [hotelId]);
+    if (!uid) {
+      Alert.alert(
+        'Login Required',
+        'To add a review, you need to be logged in. Would you like to log in now?',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+          },
+          {
+            text: 'Log In',
+            onPress: () => router.push('/Screens/SignUp'),
+          },
+        ],
+        { cancelable: true }
+      );
+      return;
+    }
 
-  //לדמה
-  useEffect(() => {
-    console.log('Using mock reviews for hotelId:', hotelId);
-    const filtered = mockReviews.filter(
-      (review) => review.hotelId === (Array.isArray(hotelId) ? hotelId[0] : hotelId)
-    );
-    setReviews(filtered);
-    setLoading(false);
-  }, [hotelId]);
-
+    router.push(`/screens/AddReview?hotelId=${hotelId}&uid=${uid}`);
+    console.log('navigate to AddReview with:', hotelId, uid);
+  };
 
   if (loading) {
-    return <ActivityIndicator size="large" style={styles.loader} />;
+    return <Loader />;
   }
 
-  const formatDateTime = (timestamp: string) => {
-    const date = new Date(timestamp);
-    const time = date.toLocaleTimeString('he-IL', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    const formattedDate = date.toLocaleDateString('he-IL');
-    return `${time}, ${formattedDate}`;
-  };
-  const renderStars = (rating: number) => {
-    const stars = [];
-    const validRating = Math.min(5, Math.max(0, rating));
-    const fullStars = Math.floor(validRating);
-    const hasHalfStar = validRating % 1 > 0; 
-    for (let i = 0; i < 5; i++) {
-      if (i < fullStars) {
-        stars.push(
-          <Icon key={i} name="star" size={16} color="gold" />
-        );
-      } else if (i === fullStars && hasHalfStar) {
-        stars.push(
-          <Icon key={i} name="star-half-full" size={16} color="gold" />
-        );
-      } else {
-        stars.push(
-          <Icon key={i} name="star-o" size={16} color="#ccc" />
-        );
-      }
-    }
+  if (error) {
+    return <Text>Error loading hotel data: {error}</Text>;
+  }
 
-    return <View style={{ flexDirection: 'row' }}>{stars}</View>;
-  };
+  if (!hotelData) {
+    return <Text>Hotel not found.</Text>;
+  }
+
+  
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>reviews from {hotelName}</Text>
-      <FlatList
-        data={reviews}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => {
-          //   const user = users[item.userId];
-          const user = mockUsers[item.userId];
-          return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>{hotelData.name}</Text>
+        <TouchableOpacity style={styles.navButton} onPress={handleNavigate}>
+          <Ionicons name="location-sharp" size={24} color="#54a0ff" />
+        </TouchableOpacity>
+      </View>
 
-            <View style={styles.reviewCard}>
-              {user && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-                  <Image
-                    source={{ uri: user.profilePic }}
-                    style={{ width: 40, height: 40, borderRadius: 20, marginRight: 10 }}
-                  />
-                  <Text style={styles.name}>{user.userName}</Text>
-                </View>
-              )}
-              <Text style={styles.name}>{hotelName}</Text>
-              <Text>{item.text}</Text>
-              <Text style={styles.rating}>{renderStars(item.rating)}</Text>
-              <Text style={styles.comment}>{formatDateTime(item.timestamp)}</Text>
-              {item.pictures.length > 0 && (
-                <FlatList
-                  data={item.pictures}
-                  keyExtractor={(uri, index) => `${item.id}-pic-${index}`}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.imageList}
-                  renderItem={({ item: uri }) => (
-                    <Image
-                      source={{ uri }}
-                      style={styles.reviewImage}
-                      resizeMode="cover"
-                    />
-                  )}
-                />
-              )}
+      <Image source={{ uri: hotelData.imageUrl }} style={styles.image} />
+      <Text style={styles.location}>
+        {hotelData.city}, {hotelData.country}
+      </Text>
 
+      <View style={styles.statsRowHorizontal}>
+        <View style={styles.statItemHorizontal}>
+          <Ionicons name="star" size={18} color="#ffc107" />
+          <Text style={styles.statText}>{hotelData.rating?.toFixed(1)}</Text>
+        </View>
+
+        <View style={styles.statItemHorizontal}>
+          <Ionicons name="chatbubble-ellipses-outline" size={18} color="#778ca3" />
+          <Text style={styles.statText}>{hotelData.reviews?.length} Reviews</Text>
+        </View>
+
+        <View style={styles.statItemHorizontal}>
+          <Ionicons name="heart" size={18} color="#e74c3c" />
+          <Text style={styles.statText}>
+            {hotelData.popularityScore} liked this hotel
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Photos</Text>
+        <FlatList
+          horizontal={false}
+          numColumns={hotelData.pictures?.length || 1}
+          data={hotelData.pictures}
+          renderItem={({ item }) => (
+            <View style={{ flex: 1, marginRight: 10, marginBottom: 10 }}>
+              <Image
+                source={{ uri: item }}
+                style={styles.dynamicImage}
+              />
             </View>
+          )}
+          keyExtractor={(item, index) => index.toString()}
+          scrollEnabled={false}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
+        />
+      </View>
 
+      <View style={styles.reviewButtons}>
+        <TouchableOpacity style={styles.addReviewButton} onPress={onAddReview}>
+          <Ionicons name="create-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
+          <Text style={styles.buttonText}>Add Review</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Star rating filter */}
+      <View style={styles.starsRow}>
+        {Array.from({ length: 5 }).map((_, index) => {
+          const isFilled = index < (selectedRating ?? 0);
+          return (
+            <TouchableOpacity key={index} onPress={() => handleStarPress(index + 1)}>
+              <Ionicons
+                name={isFilled ? 'star' : 'star-outline'}
+                size={26}
+                color={isFilled ? '#ffc107' : '#bdc3c7'}
+                style={{ marginHorizontal: 6 }}
+              />
+            </TouchableOpacity>
           );
-        }}
-      />
-      <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
-        <Text style={{ fontSize: 16 }}>← bake</Text>
-      </Pressable>
-    </View>
+        })}
+      </View>
+
+      {(
+        <View style={{ marginTop: 30, height: 400 }}>
+          <HotelReviews reviews={JSON.parse(reviewsJson)} loading={loading} error={error} filterRating={selectedRating}/>
+        </View>
+      )}
+    </ScrollView>
   );
 };
 
+export default HotelDashboard;
+
 const styles = StyleSheet.create({
-  loader: { flex: 1, justifyContent: 'center' },
-  container: { flex: 1, padding: 16 },
-  title: { fontSize: 20, fontWeight: 'bold', marginBottom: 12 },
-  reviewCard: { padding: 12, borderBottomWidth: 1, borderColor: '#ccc' },
-  name: { fontWeight: 'bold' },
-  rating: { color: 'green' },
-  comment: { marginTop: 4 },
-  imageList: {
-    marginTop: 10,
+  container: {
+    padding: 16,
+    backgroundColor: '#fff',
+    flexGrow: 1,
   },
-  reviewImage: {
-    width: 100,
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#2c3e50',
+    flex: 1,
+    flexWrap: 'wrap',
+  },
+  location: {
+    fontSize: 15,
+    color: '#7f8c8d',
+    marginTop: 6,
+    marginBottom: 20,
+    fontWeight: '500',
+  },
+  image: {
+    width: '100%',
+    height: 200,
+    borderRadius: 12,
+    marginBottom: 20,
+    backgroundColor: '#e0e0e0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  statsRowHorizontal: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 20,
+    paddingVertical: 12,
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  statItemHorizontal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  statText: {
+    fontSize: 16,
+    color: '#34495e',
+    fontWeight: '600',
+  },
+  section: {
+    marginBottom: 28,
+  },
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    marginBottom: 12,
+    color: '#2c3e50',
+  },
+  dynamicImage: {
     height: 100,
-    borderRadius: 8,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: '#ccc',
+    borderRadius: 10,
+    backgroundColor: '#e0e0e0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+    flex: 1,
+  },
+  navButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+  },
+  starsRow: {
+    marginTop: 24,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginBottom: 28,
+  },
+  reviewButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginBottom: 12,
+  },
+  addReviewButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#54a0ff',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    elevation: 3,
+    shadowColor: '#54a0ff',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 });
-
-export default HotelReviews;

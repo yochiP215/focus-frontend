@@ -1,31 +1,27 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
-
+import { Feather } from '@expo/vector-icons';
 interface ErrorScreenProps {
-  title: string;
   description?: string;
-  imageSource?: any; 
   onRetry?: () => void;
   buttonText?: string;
 }
 
 const ErrorScreen: React.FC<ErrorScreenProps> = ({
-  title,
   description,
-  imageSource,
   onRetry,
   buttonText,
 }) => {
   return (
     <View style={styles.container}>
-      {/* {imageSource && <Image source={imageSource} style={styles.image} />} */}
-      {imageSource && <Text style={styles.image} >{imageSource}</Text>}
-      <Text style={styles.title}>{title}</Text>
+      <Feather name="alert-triangle" size={30} color="#e74c3c" />
+      <Text style={styles.title}>error</Text>
       {description && <Text style={styles.description}>{description}</Text>}
       {onRetry && (
         <TouchableOpacity style={styles.button} onPress={onRetry}>
           <Text style={styles.buttonText}>{buttonText}</Text>
         </TouchableOpacity>
+        
       )}
     </View>
   );
@@ -40,9 +36,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#fff',
+    
   },
   image: {
-    // width: 150,
+    // width: 100,
     // height: 150,
     marginBottom: 24,
     resizeMode: 'contain',

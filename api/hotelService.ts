@@ -4,7 +4,7 @@ const API_URL = "http://localhost:8080/focus/";
 
 
 const mockHotelData: Hotel = {
-    // Temporary data until the server is up and running
+  // Temporary data until the server is up and running
   id: '123',
   name: 'Luxury Example Hotel',
   location: { latitude: 32.08959, longitude: 34.77082 },
@@ -13,10 +13,10 @@ const mockHotelData: Hotel = {
   country: 'Israel',
   rating: 4.5,
   reviews: [
-    { id: 'r1', userId: 'u1', rating: 5, text: 'Wonderful hotel!' },
-    { id: 'r2', userId: 'u2', rating: 4, text: 'Very good stay.' },
-    { id: 'r3', userId: 'u3', rating: 3, text: 'It was okay.' },
-    { id: 'r4', userId: 'u4', rating: 5, text: 'Highly recommended!' },
+    'r1',
+    'r2',
+    'r3',
+    'r4',
   ],
   popularityScore: 150,
   pictures: [
@@ -42,10 +42,10 @@ export const getHotelById = async (hotelId: string): Promise<Hotel> => {
     // const data: Hotel = await response.json();
     // return data;
 
-    return mockHotelData; 
+    return mockHotelData;
 
   } catch (error: any) {
     console.error("API Error - getHotelById:", error);
-    throw error; 
+    throw error;
   }
 };

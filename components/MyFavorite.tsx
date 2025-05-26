@@ -14,9 +14,7 @@ interface Props {
 
 const MyFavorite: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndReached,loading}) => {
   const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
-  console.log('favoriteHotels', favoriteHotels);
   return (
-    
     <View style={styles.container}>
       <Text style={styles.header}>My Favorite Hotels</Text>
       <HotelList hotels={favoriteHotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={onEndReached} loading={loading}   />
@@ -26,8 +24,7 @@ const MyFavorite: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEnd
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    paddingVertical: 10,
+marginTop: 20,
   },
   header: {
     fontSize: 18,

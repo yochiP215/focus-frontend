@@ -6,11 +6,12 @@ export interface Hotel {
   imageUrl: string;
   pictures: string[];
   rating: number;
-  reviews: any;
+  reviews: string[];
   popularityScore: number;
   isFavorite: boolean;
   location: {
     latitude: number;
     longitude: number;
   };
+
 }
