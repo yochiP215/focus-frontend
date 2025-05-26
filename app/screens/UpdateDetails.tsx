@@ -16,7 +16,7 @@ import UserFeed from './UserFeed';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import * as FileSystem from 'expo-file-system';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { getAuth} from 'firebase/auth';
+import { getAuth } from 'firebase/auth';
 
 
 const UpdateDetails: React.FC = () => {
@@ -25,7 +25,7 @@ const UpdateDetails: React.FC = () => {
     const [image, setImage] = useState<string | null>(imageUrl as string ?? null);
     const [modalVisible, setModalVisible] = useState(false);
     const { control, handleSubmit, formState: { errors } } = useForm({
-        
+
         defaultValues: {
             firstName: firstName as string ?? '',
             lastName: lastName as string ?? '',
@@ -180,6 +180,10 @@ const UpdateDetails: React.FC = () => {
             <TouchableOpacity style={styles.nextButton} onPress={handleSubmit(onSubmit)}>
                 <Text style={styles.nextButtonText}>→   NEXT</Text>
             </TouchableOpacity>
+            <TouchableOpacity style={styles.nextButton} onPress={() => router.push('../../Screens/EmailVerification')}>
+                <Text style={styles.nextButtonText}>Email verification</Text>
+            </TouchableOpacity>
+
         </View>
     );
 };
