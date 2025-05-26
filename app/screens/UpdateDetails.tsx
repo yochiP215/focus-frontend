@@ -88,6 +88,9 @@ const UpdateDetails: React.FC = () => {
     }, []);
     return (
         <View style={styles.container}>
+            <TouchableOpacity onPress={() => {router.push('../../Screens/SettingsScreen')}}>
+                    <Ionicons name="settings" size={24} color="blue" />
+                </TouchableOpacity>
             <Text style={styles.title}>Enter your personal details</Text>
             <View style={styles.profileImageWrapper}>
                 <Image
