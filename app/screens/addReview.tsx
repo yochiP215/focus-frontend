@@ -127,7 +127,7 @@ const AddReview = () => {
                             style={{ width: '100%', height: 40 }}
                             minimumValue={1}
                             maximumValue={5}
-                            step={0.1}
+                            step={0.5}
                             value={value ?? 1}
                             onValueChange={onChange}
                             minimumTrackTintColor="#007AFF"

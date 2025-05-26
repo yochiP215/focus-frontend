@@ -53,7 +53,7 @@ const UserFeed: React.FC<Props> = ({ }) => {
                 <View style={styles.imageWrapper}>
                     <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
                         router.push(`../../Screens/UpdateDetails`)
-                    }>
+ }>
                         <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
                     </TouchableOpacity>
                     <TouchableOpacity
