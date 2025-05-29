@@ -57,11 +57,11 @@
 //   //   return <Loader/>
 //   // }
 
-  
+
 // };
 
 // const styles = StyleSheet.create({
-  
+
 // });
 
 // export default DasBord;
@@ -71,7 +71,7 @@
 
 //הקוד // של ה- HotelDashboard
 import React, { useState, useEffect } from 'react';
-import {View,Text,Image,FlatList,StyleSheet,ScrollView,TouchableOpacity,Linking,Alert} from 'react-native';
+import { View, Text, Image, FlatList, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { getAuth } from 'firebase/auth';
@@ -114,15 +114,15 @@ const HotelDashboard = ({ hotelId }: Props) => {
     fetchHotelData();
 
   }, [hotelId]);
-//זמני עד שיהיה API אמיתי
+  //זמני עד שיהיה API אמיתי
   useEffect(() => {
-  setLoading(true);
-  setError(null);
-  if(reviewsJson.length === 0){
-    setError("No reviews found");
-  }
-  setLoading(false);
-}, []);
+    setLoading(true);
+    setError(null);
+    if (reviewsJson.length === 0) {
+      setError("No reviews found");
+    }
+    setLoading(false);
+  }, []);
   const reviewsJson: string = JSON.stringify([
     {
       "id": "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
@@ -170,7 +170,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
       ]
     },
   ]);
-//
+  //
 
   const handleNavigate = () => {
     const location = hotelData?.location;
@@ -218,8 +218,14 @@ const HotelDashboard = ({ hotelId }: Props) => {
       return;
     }
 
-    router.push(`/screens/AddReview?hotelId=${hotelId}&uid=${uid}`);
-    console.log('navigate to AddReview with:', hotelId, uid);
+router.push({
+  pathname: "/screens/AddReview", 
+  params: {
+    hotelId: hotelId,
+    uid: uid,
+    hotelName: hotelData.name,
+  },
+});    console.log('navigate to AddReview with:', hotelId, uid);
   };
 
   if (loading) {
@@ -234,7 +240,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
     return <Text>Hotel not found.</Text>;
   }
 
-  
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.headerRow}>
@@ -314,7 +320,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
 
       {(
         <View style={{ marginTop: 30, height: 400 }}>
-          <HotelReviews reviews={JSON.parse(reviewsJson)} loading={loading} error={error} filterRating={selectedRating}/>
+          <HotelReviews reviews={JSON.parse(reviewsJson)} loading={loading} error={error} filterRating={selectedRating} />
         </View>
       )}
     </ScrollView>
