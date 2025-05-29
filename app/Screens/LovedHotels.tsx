@@ -21,8 +21,8 @@ const lovedHotels: React.FC = () => {
   }
 
   const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
-  const fiveStarHotels = favoriteHotels.filter(h => h.averageRating === 5);
-  const fourStarHotels = favoriteHotels.filter(h => h.averageRating === 4);
+  const fiveStarHotels = favoriteHotels.filter(h => h.rating === 5);
+  const fourStarHotels = favoriteHotels.filter(h => h.rating === 4);
   console.log("fourStarHotels", fourStarHotels);
   const telAvivHotels = favoriteHotels.filter(h => h.city === 'Tel Aviv');
 
@@ -37,7 +37,6 @@ const lovedHotels: React.FC = () => {
             lovedHotels={lovedHotels}
             setLovedHotels={() => {}}
             loading={false}
-            onEndReached={() => {}}
             keyPrefix="five"
           />
         </View>
@@ -50,7 +49,6 @@ const lovedHotels: React.FC = () => {
             lovedHotels={lovedHotels}
             setLovedHotels={() => {}}
             loading={false}
-            onEndReached={() => {}}
             keyPrefix="four"
           />
         </View>
@@ -63,7 +61,6 @@ const lovedHotels: React.FC = () => {
             lovedHotels={lovedHotels}
             setLovedHotels={() => {}}
             loading={false}
-            onEndReached={() => {}}
             keyPrefix="telaviv"
           />
         </View>

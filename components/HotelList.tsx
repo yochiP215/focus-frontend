@@ -1,26 +1,26 @@
-//גרסא מסודרת 
-import React from 'react';
-import { View, FlatList, StyleSheet,ActivityIndicator } from 'react-native';
-import HotelItem from './HotelItem';
-import {Hotel} from '../types/Hotel';
+import React, { useState, useEffect } from 'react';
+import { View, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import HotelItemCarusale from './HotelItemCarusale';
-import { useDataLoader } from '../hooks/useDataLoader';
+import { Hotel } from '../types/Hotel';
 import Loader from './Loader';
-import { useState, useEffect } from 'react';
 import ErrorScreen from '@/app/Screens/ErrorScreen';
-  
+import { useRouter } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+
 interface Props {
   hotels: Hotel[];
   lovedHotels: string[];
   setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
-  onEndReached: () => void;
   loading: boolean;
   keyPrefix?: string;
-  // userId: string;
+  type?: string;
 }
 
+const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels, loading, keyPrefix, type }) => {
+  const [showViewMore, setShowViewMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
-const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndReached,loading ,keyPrefix }) => {
   useEffect(() => {
     if (!hotels || hotels.length === 0) {
       setError('No found results');
@@ -28,21 +28,18 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndR
       setError(null);
     }
   }, [hotels]);
-  const [error, setError] = useState<string | null>(null);
-  
+
   if (loading) {
-    return (
-        <Loader />
-    );
+    return <Loader />;
   }
+
   return error ? (
-    <ErrorScreen description={error}/>
+    <ErrorScreen description={error} />
   ) : (
     <View style={styles.container}>
       <FlatList
         data={hotels}
         horizontal
-        // keyExtractor={(item) => item.id}
         keyExtractor={(item, index) => `${keyPrefix}-${item.id}-${index}`}
         showsHorizontalScrollIndicator={false}
         renderItem={({ item }) => (
@@ -53,20 +50,46 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndR
             isLoved={lovedHotels.includes(item.id)}
           />
         )}
-        onEndReached={onEndReached}
-        onEndReachedThreshold={0.3}
+        onEndReached={() => {
+          if (hotels.length >= 10) {
+            setShowViewMore(true);
+          }
+        }}
+        onEndReachedThreshold={1} 
+        ListFooterComponent={
+          showViewMore ? (
+            <TouchableOpacity
+              onPress={() => {
+                router.push({
+                  pathname: '/Screens/HotelListScreen',
+                  params: { type },
+                });
+              }}
+              style={styles.viewMoreButton}
+            >
+              <Feather name="arrow-right-circle" size={22} color="black" />
+            </TouchableOpacity>
+          ) : null
+        }
       />
     </View>
   );
-}  ;
+};
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     paddingTop: 10,
     paddingLeft: 10,
   },
- 
+  viewMoreButton: {
+    marginHorizontal: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 80,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    alignSelf: 'center',
+  },
 });
 
 export default HotelList;

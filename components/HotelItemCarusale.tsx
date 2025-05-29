@@ -1,43 +1,35 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import { useRouter } from 'expo-router'; 
+import { useRouter } from 'expo-router';
 import { toggleLoveHotel } from '../services/hotelService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import {Hotel} from '../types/Hotel';
-
-
-
-
+import { Hotel } from '../types/Hotel';
 interface Props {
   isLoved: boolean;
   hotel: Hotel;
-  lovedHotels : string[];
+  lovedHotels: string[];
   setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
-const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved,lovedHotels }) => {
-  const router = useRouter();  
+const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved, lovedHotels }) => {
+  const router = useRouter();
+  const handleToggleLoveHotel = async () => {
+    const updatedLovedHotels = isLoved
+      ? lovedHotels.filter((id) => id !== hotel.id)
+      : [...lovedHotels, hotel.id];
+    // try {
+    //   if (userId) {
+    //     // משתמש מחובר – עדכון בשרת
+    //     await toggleLoveHotel(userId, hotel.id, isLoved ? 'remove' : 'add');
+    //   } else {
+    await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
+    //   }
+    // } catch (error) {
+    //   console.error('Failed to toggle loved hotel:', error);
+    // }
+    setLovedHotels(updatedLovedHotels);
 
-
-    
-    const handleToggleLoveHotel = async () => {
-      const updatedLovedHotels = isLoved
-        ? lovedHotels.filter((id) => id !== hotel.id)
-        : [...lovedHotels, hotel.id];
-      // try {
-      //   if (userId) {
-      //     // משתמש מחובר – עדכון בשרת
-      //     await toggleLoveHotel(userId, hotel.id, isLoved ? 'remove' : 'add');
-      //   } else {
-          await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
-      //   }
-      // } catch (error) {
-      //   console.error('Failed to toggle loved hotel:', error);
-      // }
-      setLovedHotels(updatedLovedHotels);
-      
 
   };
 
@@ -47,32 +39,32 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved,lov
 
   return (
     <View style={styles.hotelItem}>
-      <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id,hotel.name)}>
+      <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id, hotel.name)}>
         <Image
           source={{ uri: hotel.pictures[0] }}
           style={styles.hotelImage}
         />
       </TouchableOpacity>
       <TouchableOpacity onPress={handleToggleLoveHotel} style={{
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    borderColor: 'gray',
-  }}>
+        position: 'absolute',
+        top: 10,
+        left: 10,
+        borderColor: 'gray',
+      }}>
         <Icon name="heart" size={20} color={isLoved ? 'red' : 'white'} />
       </TouchableOpacity>
 
       <View style={styles.hotelInfo}>
         <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id, hotel.name)}>
           <Text style={styles.hotelName}>{hotel.name}</Text>
-          <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id,hotel.name)}>
-          <Text style={styles.hotelCity}>{hotel.city}</Text>
-        </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id, hotel.name)}>
+            <Text style={styles.hotelCity}>{hotel.city}</Text>
+          </TouchableOpacity>
         </TouchableOpacity>
         {/* להוריד זה בשביל המיון */}
         <Text style={styles.hotelScore}>Popularity: {hotel.popularityScore}</Text>
-          <Text style={styles.hotelScore}>Location: {hotel.location.latitude}, {hotel.location.longitude}</Text>
-          <Text style={styles.hotelRating}>{hotel.averageRating}⭐</Text>
+        <Text style={styles.hotelScore}>Location: {hotel.location.latitude}, {hotel.location.longitude}</Text>
+        <Text style={styles.hotelRating}>{hotel.rating}⭐</Text>
       </View>
     </View>
   );
@@ -86,7 +78,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     marginRight: 15,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height:2 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 3,
@@ -118,7 +110,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#888',
   },
-  
+
 });
 
 export default HotelItemCarusale;

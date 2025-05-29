@@ -8,16 +8,16 @@ interface Props {
   hotels: Hotel[];
   lovedHotels: string[];
   setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
-  onEndReached: () => void;
+ 
   loading: boolean;
 }
 
-const MyFavorite: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,onEndReached,loading}) => {
+const MyFavorite: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,loading}) => {
   const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
   return (
     <View style={styles.container}>
       <Text style={styles.header}>My Favorite Hotels</Text>
-      <HotelList hotels={favoriteHotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={onEndReached} loading={loading}   />
+      <HotelList hotels={favoriteHotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} type={'favorite'}  />
     </View>
   );
 };

@@ -17,8 +17,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDataLoader } from '../../hooks/useDataLoader';
 import Loader from '../../components/Loader';
 import HotelListScreen from './HotelListScreen';
-
-
 interface Props {
     user: User;
 
@@ -40,8 +38,6 @@ const UserFeed: React.FC<Props> = ({ }) => {
         lovedHotels, setLovedHotels,
         hotels,
         searchResults,
-        // filteredHotels,
-        loadMoreHotels,
         loading,
         setShowHistory, showHistory,
         showError,
@@ -87,24 +83,10 @@ const UserFeed: React.FC<Props> = ({ }) => {
                     <ErrorScreen description={"empty search, please enter your search"} />
                 }
                 <FilterBar filter={filter} setFilter={setFilter} />
-
-                <HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
+                <HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels}  loading={loading} type={'all'}/>
                 {lovedHotels.length > 0 &&
-                    <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} onEndReached={loadMoreHotels} loading={loading} />
+                    <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels}  loading={loading} />
                 }
-                <TouchableOpacity
-                    onPress={() => {
-                        router.push({
-                            pathname: '../Screens/LovedHotels',
-                            params: {
-                                hotels: JSON.stringify(hotels),
-                                lovedHotels: JSON.stringify(lovedHotels),
-                            },
-                        });
-                    }}
-                >
-                    <Ionicons name="heart" size={20} color="red" />
-                </TouchableOpacity>
                 <HotelListScreen lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} />
             </ScrollView>
         </TouchableWithoutFeedback>

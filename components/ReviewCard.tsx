@@ -1,26 +1,31 @@
 import React, { useState } from 'react';
 import { View, Text, Image, FlatList, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import { Review, Comment } from '../types/Review';
+import { Review } from '../types/Review';
+import { Comment } from '../types/Comment';
 import { User } from '../types/User';
-import { addCommentToReview, saveCommentLocally, loadCommentsLocally } from '@/services/reviewService';
-
+import { addCommentToReview, saveCommentLocally, loadCommentsLocally, loadCommentsFromServer } from '@/services/commentService';
+import { fetchUserByUserId } from '@/services/userServise';
 interface Props {
     review: Review;
-    user: {
-        userId: string;
-        userName: string;
-        country: string;
-        profilePic: string;
-    };
-    //   user: User;
-    onAddComment: (reviewId: string, commentText: string) => void;
+    displayedReviews: Review[];
+    setDisplayedReviews: React.Dispatch<React.SetStateAction<Review[]>>;
 }
 
-const ReviewCard: React.FC<Props> = ({ review, user, onAddComment }) => {
+const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedReviews }) => {
     const [commentText, setCommentText] = useState('');
     const [showCommentInput, setShowCommentInput] = useState<string | null>(null);
     const [showComments, setShowComments] = useState<string | null>(null);
+    const [usersMap, setUsersMap] = useState<Record<string, User>>({});
+    const [commentsOffsetMap, setCommentsOffsetMap] = useState<Record<string, number>>({});
+
+    const mockUsers: Record<string, User> = {
+        '1': { id: '1', userName: 'Daniel levi', country: 'israel', profilePic: 'https://randomuser.me/api/portraits/men/31.jpg' },
+        '2': { id: '2', userName: 'sara choen', country: 'USA', profilePic: 'https://randomuser.me/api/portraits/women/44.jpg' },
+        '3': { id: '3', userName: 'yossi dan', country: 'germany', profilePic: 'https://randomuser.me/api/portraits/men/77.jpg' },
+        '4': { id: '4', userName: 'miriam gold', country: 'holland', profilePic: 'https://randomuser.me/api/portraits/women/12.jpg' }
+    };
+    const user = mockUsers[review.userId];
     const formatDateTime = (timestamp: string) => {
         const date = new Date(timestamp);
         const time = date.toLocaleTimeString('he-IL', {
@@ -47,35 +52,155 @@ const ReviewCard: React.FC<Props> = ({ review, user, onAddComment }) => {
         }
         return <View style={{ flexDirection: 'row' }}>{stars}</View>;
     };
-    const [displayedReviews, setDisplayedReviews] = useState<Review[]>([]);
+    //מקומי לוקאל סטוראג
+    const loadCommentsForReviews = async (reviewsToLoad: Review[]) => {
+        const reviewsWithComments = await Promise.all(
+            reviewsToLoad.map(async (review) => {
+                const comments = await loadCommentsLocally(review.id);
+                return { ...review, comments };
+            })
+        );
+        return reviewsWithComments;
+    };
+    //הוספת תגובה
     const handleAddComment = async (reviewId: string) => {
         if (!commentText.trim()) return;
-
         const newComment: Comment = {
-            id: Math.random().toString(), // מזהה זמני
-            userId: 'currentUser', // פה תשני ל-userId הנוכחי
+            id: Math.random().toString(),
+            userId: 'currentUser',
+            reviewId: reviewId,
             text: commentText,
             timestamp: new Date().toISOString(),
         };
-
         // שמירה בשרת
         // await addCommentToReview(reviewId, newComment);
-
         // שמירה מקומית
         await saveCommentLocally(reviewId, newComment);
-
         // עדכון התגובות מקומית
         setDisplayedReviews((prevReviews) =>
             prevReviews.map((review) =>
                 review.id === reviewId ? { ...review, comments: [...(review.comments || []), newComment] } : review
             )
         );
-
         setCommentText('');
         setShowCommentInput(null);
     };
 
+
+
+    const fetchUsersByIds = async (userIds: string[]) => {
+        try {
+            const usersMap: Record<string, any> = {};
+            const promises = userIds.map(async (userId) => {
+                const userData = await fetchUserByUserId(userId);
+                usersMap[userId] = userData;
+            });
+
+            await Promise.all(promises); // מחכים שכל הקריאות יסיימו
+
+            return usersMap;
+        } catch (error) {
+            console.error('Error fetching multiple users:', error);
+            throw error;
+        }
+    };
+    const COMMENTS_LIMIT = 5;
+    const loadInitialComments = async (reviewId: string) => {
+        const comments = await loadCommentsFromServer(reviewId, 0, COMMENTS_LIMIT);
+        const userIds = [...new Set(comments.map(c => c.userId))];
+        const newUsersMap = await fetchUsersByIds(userIds);
+      
+        // עדכון תגובות בתוך מערך הביקורות
+        setDisplayedReviews(prev =>
+          prev.map(r =>
+            r.id === reviewId ? { ...r, comments } : r
+          )
+        );
+      
+        // עדכון usersMap (גלובלי)
+        setUsersMap(prev => ({
+          ...prev,
+          ...newUsersMap,
+        }));
+      
+        // עדכון offset
+        setCommentsOffsetMap(prev => ({
+          ...prev,
+          [reviewId]: COMMENTS_LIMIT,
+        }));
+      };
+      
+    const loadMoreComments = async (reviewId: string) => {
+        const review = displayedReviews.find(r => r.id === reviewId);
+        if (!review) return;
+      
+        const currentOffset = commentsOffsetMap[reviewId] || 0;
+        const newComments = await loadCommentsFromServer(reviewId, currentOffset, COMMENTS_LIMIT);
+        if (newComments.length === 0) return;
+      
+        const userIds = [...new Set(newComments.map(c => c.userId))];
+        const newUsersMap = await fetchUsersByIds(userIds);
+      
+        // עדכון תגובות בתוך מערך הביקורות
+        setDisplayedReviews(prev =>
+          prev.map(r =>
+            r.id === reviewId
+              ? { ...r, comments: [...(r.comments || []), ...newComments] }
+              : r
+          )
+        );
+      
+        // עדכון usersMap (גלובלי)
+        setUsersMap(prev => ({
+          ...prev,
+          ...newUsersMap,
+        }));
+      
+        // עדכון offset
+        setCommentsOffsetMap(prev => ({
+          ...prev,
+          [reviewId]: currentOffset + COMMENTS_LIMIT,
+        }));
+      };
+      
+
+    const handleToggleComments = async (reviewId: string) => {
+        if (showComments === reviewId) {
+            setShowComments(null);
+        } else {
+            const review = displayedReviews.find(r => r.id === reviewId);
+            if (!review?.comments) {
+                await loadInitialComments(reviewId);
+            }
+            setShowComments(reviewId);
+        }
+    };
+
+    // const handleToggleComments = async (reviewId: string) => {
+    //     const reviewToToggle = displayedReviews.find(r => r.id === reviewId);
+    //     if (!reviewToToggle) return;
+    //     if (showComments === reviewId) {
+    //         setShowComments(null);
+    //     } else {
+    //         if (!reviewToToggle.comments || reviewToToggle.comments.length === 0) {
+    //             try {
+    //                 const comments = await loadCommentsFromServer(reviewId);
+    //                 setDisplayedReviews(prevReviews =>
+    //                     prevReviews.map(r =>
+    //                         r.id === reviewId ? { ...r, comments } : r
+    //                     )
+    //                 );
+    //             } catch (error) {
+    //                 console.error(`error loading comments${reviewId}:`, error);
+    //             }
+    //         }
+
+    //         setShowComments(reviewId);
+    //     }
+    // };
+
     return (
+
         <View style={styles.reviewCard}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Image source={{ uri: user.profilePic }} style={styles.profilePic} />
@@ -119,7 +244,7 @@ const ReviewCard: React.FC<Props> = ({ review, user, onAddComment }) => {
                     </TouchableOpacity>
                 </View>
             )}
-            <TouchableOpacity onPress={() => setShowComments(prev => prev === review.id ? null : review.id)}>
+            <TouchableOpacity onPress={() => handleToggleComments(review.id)}>
                 <Text style={styles.showCommentsText}>View all comments</Text>
             </TouchableOpacity>
             {showComments === review.id && <FlatList
@@ -128,13 +253,14 @@ const ReviewCard: React.FC<Props> = ({ review, user, onAddComment }) => {
                 renderItem={({ item: comment }) => (
                     <View style={styles.comment}>
                         <View style={styles.commentHeader}>
-                            <Text style={styles.userName}>{user.userName}</Text>
-                            {/* <Text style={styles.userName}>{currentuser.userName}</Text> */}
+                            <Text style={styles.userName}>{usersMap[comment.userId].userName}</Text>
                             <Text style={styles.timestamp}>{formatDateTime(comment.timestamp)}</Text>
                         </View>
                         <Text style={styles.commentText}>{comment.text}</Text>
                     </View>
                 )}
+                onEndReached={() => loadMoreComments(review.id)}
+                onEndReachedThreshold={0.5}
             />}
         </View>
     );

@@ -29,15 +29,11 @@ export const useUserFeed = (user: User) => {
   const [lovedHotels, setLovedHotels] = useState<string[]>([]);
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [notFound, setNotFound] = useState(false);
-  const [lastSearch, setLastSearch] = useState<string>('');
-  const [offset, setOffset] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showError, setShowError] = useState(false);
   const [searchResults, setSearchResults] = useState<string[]>([]);
-  const [allHotels, setAllHotels] = useState<Hotel[]>([]); // כל המלונות המקוריים
-  //  פונקציה לקבלת מיקום משתמש
+  const [rawHotels, setRawHotels] = useState<Hotel[]>([]);  //  פונקציה לקבלת מיקום משתמש
   // const getUserLocation = () => {
   //   Geolocation.getCurrentPosition(
   //     (position) => {
@@ -148,36 +144,74 @@ export const useUserFeed = (user: User) => {
     }
   };
   //בשביל הדמה
-  const fetchData = async (reset = false) => {
+  // const fetchData = async (reset = false) => {
+  //   try {
+  //     setLoading(true);
+  //     const currentOffset = reset ? 0 : offset;
+  //     const fetchedHotels = await fetchHotels(
+  //       currentOffset,
+  //       PAGE_SIZE
+  //     );
+  //     if (reset) {
+  //       setHotels(fetchedHotels);
+  //     } else {
+  //       setHotels(prev => [...prev, ...fetchedHotels]);
+  //     }
+  //     if (fetchedHotels.length < PAGE_SIZE) {
+  //       setHasMore(false);
+  //     } else {
+  //       setOffset(prev => prev + PAGE_SIZE);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching data:', error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+  // //בשביל הגלילה 
+  // const loadMoreHotels = () => {
+  //   if (hasMore && !loading) {
+  //     fetchData();
+  //   }
+  // };
+  const fetchData = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const currentOffset = reset ? 0 : offset;
-      const fetchedHotels = await fetchHotels(
-        currentOffset,
-        PAGE_SIZE
-      );
-      if (reset) {
-        setHotels(fetchedHotels);
-      } else {
-        setHotels(prev => [...prev, ...fetchedHotels]);
-      }
-      if (fetchedHotels.length < PAGE_SIZE) {
-        setHasMore(false);
-      } else {
-        setOffset(prev => prev + PAGE_SIZE);
-      }
+      const response = await fetchHotels(0, 10);
+      console.log("Fetched hotels:", response);
+      setRawHotels(response); // שימי לב - לא מכניסים ל-hotels ישירות
     } catch (error) {
-      console.error('Error fetching data:', error);
+      console.error('Error fetching hotels:', error);
     } finally {
       setLoading(false);
     }
   };
-  //בשביל הגלילה 
-  const loadMoreHotels = () => {
-    if (hasMore && !loading) {
-      fetchData();
+
+  const filterAndSearchHotels = () => {
+    let updatedHotels = [...rawHotels];
+    if (filter === 'bestReviews') {
+      updatedHotels.sort((a, b) => b.rating - a.rating);
+    } else if (filter === 'popular') {
+      updatedHotels.sort((a, b) => b.popularityScore - a.popularityScore);
+    } else if (filter === 'nearby' && location) {
+      updatedHotels.sort((a, b) => {
+        const distA = calculateDistance(location.latitude, location.longitude, a.location.latitude, a.location.longitude);
+        const distB = calculateDistance(location.latitude, location.longitude, b.location.latitude, b.location.longitude);
+        return distA - distB;
+      });
     }
+    setHotels(updatedHotels);
   };
+ 
+  useEffect(() => {
+    getUserLocation();
+    fetchData();
+    loadLovedHotels();
+  }, []);
+  
+  useEffect(() => {
+    filterAndSearchHotels();
+  }, [filter, rawHotels, location]);
 
   //  חישוב מרחק בין שתי נקודות
   const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -191,25 +225,6 @@ export const useUserFeed = (user: User) => {
   };
 
   const toRadians = (degree: number): number => degree * (Math.PI / 180);
-
-  const filterAndSearchHotels = () => {
-    let updatedHotels = [...hotels];
-    // מיון לפי פילטר
-    if (filter === 'bestReviews') {
-      updatedHotels.sort((a, b) => b.averageRating - a.averageRating);
-    } else if (filter === 'popular') {
-      updatedHotels.sort((a, b) => b.popularityScore - a.popularityScore);
-    } else if (filter === 'nearby' && location) {
-      updatedHotels.sort((a, b) => {
-        const distA = calculateDistance(location.latitude, location.longitude, a.location.latitude, a.location.longitude);
-        const distB = calculateDistance(location.latitude, location.longitude, b.location.latitude, b.location.longitude);
-        return distA - distB;
-      });
-    }
-    setHotels(updatedHotels);
-  };
-
-
 
 
   const onSearch = () => {
@@ -235,17 +250,7 @@ export const useUserFeed = (user: User) => {
     // }
   };
 
-  //  אפקטים
-  useEffect(() => {
-    getUserLocation();
-    fetchData(true);
-    loadLovedHotels();
-  }, []);
-
-  useEffect(() => {
-    filterAndSearchHotels();
-  }, [filter]);
-
+ 
   const debouncedSearch = useMemo(() =>
     debounce(async (text: string) => {
       if (text.trim() === '') {
@@ -268,55 +273,55 @@ export const useUserFeed = (user: User) => {
     setSearch(search);
     try {
       const hotelList: Hotel[] = [
-                  {
-                      id: '1',
-                      name: 'Sea View Hotel',
-                      city: 'Tel Aviv',
-                      country: 'Israel',
-                      rating: 4.5,
-                      imageUrl: 'https://example.1',
-                      isFavorite: false,
-                      pictures:[],
-                      averageRating: 9,
-                      popularityScore: 8,
-                      location: {
-                        latitude: 1.2,
-                        longitude: 1.5,
-                      }
-                  },  
-                  {
-                      id: '2',
-                      name: 'Desert Inn',
-                      city: 'Eilat',
-                      country: 'Israel',
-                      rating: 3.8,
-                      imageUrl: 'https://example.2',
-                      isFavorite: true,
-                      pictures:[],
-                      averageRating: 9,
-                      popularityScore: 8,
-                      location: {
-                        latitude: 1.2,
-                        longitude: 1.5,
-                      }
-                  },
-                  {
-                      id: '3',
-                      name: 'City Center Hotel',
-                      city: 'Jerusalem',
-                      country: 'Israel',
-                      rating: 4.2,
-                      imageUrl: 'https://example.3',
-                      isFavorite: false,
-                      pictures:[],
-                      averageRating: 9,
-                      popularityScore: 8,
-                      location: {
-                        latitude: 1.2,
-                        longitude: 1.5,
-                      }
-                  },
-              ];
+        {
+          id: '1',
+          name: 'Sea View Hotel',
+          city: 'Tel Aviv',
+          country: 'Israel',
+          rating: 4.5,
+          imageUrl: 'https://example.1',
+          isFavorite: false,
+          pictures: [],
+          popularityScore: 8,
+          location: {
+            latitude: 1.2,
+            longitude: 1.5,
+          },
+          reviews: [],
+        },
+        {
+          id: '2',
+          name: 'Desert Inn',
+          city: 'Eilat',
+          country: 'Israel',
+          rating: 3.8,
+          imageUrl: 'https://example.2',
+          isFavorite: true,
+          pictures: [],
+          popularityScore: 8,
+          location: {
+            latitude: 1.2,
+            longitude: 1.5,
+          },
+          reviews: [],
+        },
+        {
+          id: '3',
+          name: 'City Center Hotel',
+          city: 'Jerusalem',
+          country: 'Israel',
+          rating: 4.2,
+          imageUrl: 'https://example.3',
+          isFavorite: false,
+          pictures: [],
+          popularityScore: 8,
+          location: {
+            latitude: 1.2,
+            longitude: 1.5,
+          },
+          reviews: [],
+        },
+      ];
       // const hotelList = await getHotelList(search);
       if (Array.isArray(hotelList) && hotelList.length === 1) {
         router.push(`/reviews/${hotelList[0].id}`);
@@ -341,7 +346,6 @@ export const useUserFeed = (user: User) => {
     filter, setFilter,
     lovedHotels, setLovedHotels,
     hotels,
-    loadMoreHotels,
     loading,
     setShowHistory, showHistory,
     searchResults,

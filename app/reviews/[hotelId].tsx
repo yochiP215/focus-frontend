@@ -2,7 +2,7 @@
 // import { View, Text, FlatList, ActivityIndicator, StyleSheet, Pressable, Image } from 'react-native';
 // import { useLocalSearchParams } from 'expo-router';
 // import { fetchReviewsByHotelId } from '@/services/reviewService';
-// import { fetchUserByHotelId } from '@/services/userServise';
+// import { fetchUserByUserId } from '@/services/userServise';
 // import Icon from 'react-native-vector-icons/FontAwesome';
 // import { useRouter } from 'expo-router';
 // import Loader from '@/components/Loader';
@@ -37,7 +37,7 @@
 //   //     await Promise.all(
 //   //       uniqueUserIds.map(async (userId) => {
 //   //         try {
-//   //           const user = await fetchUserByHotelId(userId);
+//   //           const user = await fetchUserByUserId(userId);
 //   //           usersMap[userId] = user;
 //   //         } catch (err) {
 //   //           console.error(`Error loading user ${userId}`, err);
@@ -80,6 +80,7 @@ import { getHotelById } from '@/api/hotelService';
 import { Hotel } from '@/types/Hotel';
 import HotelReviews from '@/components/HotelReviews';
 import Loader from '@/components/Loader';
+import ErrorScreen from '../Screens/ErrorScreen';
 
 type Props = {
   hotelId: string;
@@ -125,10 +126,21 @@ const HotelDashboard = ({ hotelId }: Props) => {
 }, []);
   const reviewsJson: string = JSON.stringify([
     {
+      "id": "e1607cfc-91eb-2222-a027-91aee4033187",
+      "hotelId": "1",
+      "userId": "4",
+      "rating": 5,
+      "text": "Good service but the rooms were a bit small.",
+      "timestamp": "2025-05-11T14:45:00Z",
+      "pictures": [
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
+      ]
+    },
+    {
       "id": "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
       "hotelId": "1",
       "userId": "1",
-      "rating": 3,
+      "rating": 3.5,
       "text": "The hotel was amazing with a beautiful view of the beach.",
       "timestamp": "2025-05-14T09:30:00Z",
       "pictures": [
@@ -137,7 +149,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
       ]
     },
     {
-      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
+      "id": "e1607cfc-1111-48a3-a027-91aee4033187",
       "hotelId": "1",
       "userId": "2",
       "rating": 3.5,
@@ -151,24 +163,14 @@ const HotelDashboard = ({ hotelId }: Props) => {
       "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
       "hotelId": "1",
       "userId": "3",
-      "rating": 3.5,
+      "rating": 2,
       "text": "Good service but the rooms were a bit small.",
-      "timestamp": "2025-04-13T14:45:00Z",
+      "timestamp": "2025-06-13T14:45:00Z",
       "pictures": [
         "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
       ]
     },
-    {
-      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
-      "hotelId": "1",
-      "userId": "4",
-      "rating": 3.5,
-      "text": "Good service but the rooms were a bit small.",
-      "timestamp": "2025-05-11T14:45:00Z",
-      "pictures": [
-        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
-      ]
-    },
+   
   ]);
 //
 
@@ -227,7 +229,8 @@ const HotelDashboard = ({ hotelId }: Props) => {
   }
 
   if (error) {
-    return <Text>Error loading hotel data: {error}</Text>;
+    return <ErrorScreen description={error} />;
+
   }
 
   if (!hotelData) {
@@ -314,7 +317,15 @@ const HotelDashboard = ({ hotelId }: Props) => {
 
       {(
         <View style={{ marginTop: 30, height: 400 }}>
-          <HotelReviews reviews={JSON.parse(reviewsJson)} loading={loading} error={error} filterRating={selectedRating}/>
+          <HotelReviews  filterRating={selectedRating} hotelid={hotelId}/>
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <TouchableOpacity
+        style={styles.addReviewButton}
+        onPress={() => router.push('/Screens/AllReviews')}
+      >
+        <Text style={styles.buttonText}>View More</Text>
+      </TouchableOpacity>
+    </View>
         </View>
       )}
     </ScrollView>

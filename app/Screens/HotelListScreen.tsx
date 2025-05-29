@@ -37,13 +37,12 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({ city, country, hotels
                 imageUrl: 'https://example.1',
                 isFavorite: false,
                 pictures: [],
-                averageRating: 9,
                 popularityScore: 8,
                 location: {
                     latitude: 1.2,
                     longitude: 1.5,
                 },
-                // reviews: [],
+                reviews: [],
             },
             {
                 id: '57',
@@ -54,13 +53,12 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({ city, country, hotels
                 imageUrl: 'https://example.2',
                 isFavorite: false,
                 pictures: [],
-                averageRating: 9,
                 popularityScore: 8,
                 location: {
                     latitude: 1.2,
                     longitude: 1.5,
                 },
-                // reviews: []
+                reviews: []
             },
             {
                 id: '58',
@@ -71,13 +69,12 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({ city, country, hotels
                 imageUrl: 'https://example.3',
                 isFavorite: false,
                 pictures: [],
-                averageRating: 9,
                 popularityScore: 8,
                 location: {
                     latitude: 1.2,
                     longitude: 1.5,
                 },
-                // reviews:[]
+                reviews:[]
             },
             {
                 id: '59',
@@ -88,13 +85,12 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({ city, country, hotels
                 imageUrl: 'https://example.3',
                 isFavorite: false,
                 pictures: [],
-                averageRating: 9,
                 popularityScore: 8,
                 location: {
                     latitude: 1.2,
                     longitude: 1.5,
                 },
-                // reviews:[]
+                reviews:[]
             },
             {
                 id: '60',
@@ -105,13 +101,12 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({ city, country, hotels
                 imageUrl: 'https://example.3',
                 isFavorite: false,
                 pictures: [],
-                averageRating: 9,
                 popularityScore: 8,
                 location: {
                     latitude: 1.2,
                     longitude: 1.5,
                 },
-                // reviews:[]
+                reviews:[]
             },
         ];
         setHotels(TEMP_HOTELS);
@@ -196,9 +191,14 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({ city, country, hotels
 
     return (
         <View >
+                    <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
+                        More Hotels ...
+                    </Text>
+                  
             {error ? (
-                <ErrorScreen  description={error} />
+                <ErrorScreen description={error} />
             ) : (
+                
                 <FlatList
                     data={hotels}
                     keyExtractor={item => item.id}
