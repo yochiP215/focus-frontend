@@ -34,9 +34,9 @@ const Auth: React.FC = () => {
                 router.push({
                     pathname: '../Screens/UpdateDetails',
                     params: {
-                        firstName: 'david',
-                        lastName: 'levi',
-                        address: '123456789',
+                        firstName: '',
+                        lastName: '',
+                        address: '',
                     },
                 });
             } else {
@@ -69,7 +69,7 @@ const Auth: React.FC = () => {
                 }
             }
         } else {
-            // 👇 מצב הרשמה
+            // מצב הרשמה
             if (!confirmPassword || confirmPassword !== password) {
                 Alert.alert("Password Confirmation", "Please confirm your password to continue.");
                 return;
