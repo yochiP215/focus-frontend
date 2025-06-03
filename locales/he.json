@@ -1,0 +1,47 @@
+{
+    "welcome": "שלום, {{name}}!\n מה אתה מחפש?",
+    "emptySearch": "חיפוש ריק, אנא הזן את החיפוש שלך.",
+    "english": "אנגלית",
+    "hebrew": "עברית",
+    "search": {
+        "placeholder": "הקלד מלון או עיר",
+        "noRecentSearches": "אין חיפושים אחרונים"
+      },
+      "filter":{
+        "bestReviews": "ביקורות טובות",
+        "popular": "פופולרי",
+        "nearby": "קרוב"
+      },
+      "love":{
+        "title": "מלונות אהובים"
+        
+      },
+      "auth":{
+        "login": "התחבר",
+        "register": "הרשמה",
+        "logout": "התנתק",
+        "email": "אימייל",
+        "password": "סיסמא",
+        "confirmPassword": "אשר סיסמא",
+        "forgotPassword": "שכחת סיסמא?",
+        "resetPassword": "איפוס סיסמא",
+        "sendResetLink": "שלח קישור לאיפוס סיסמא",
+        "name": "שם",
+        "ph1":"הקלד את האימייל שלך",
+        "ph2":"הקלד את הסיסמא שלך",
+        "sent":"שלחנו לך אימייל אישור. לאחר שתאשר אותו, לחץ על הבא כדי להמשיך.",
+        "next":"הבא",
+        "signUp":"הרשמה"
+    },
+    "update":{
+        "title": "הכנס את הפרטים האישיים שלך",
+        "firstName": "שם פרטי",
+        "firstNameRequired": "יש להזין שם פרטי",
+        "lastName": "שם משפחה",
+        "lastNameRequired": "יש להזין שם משפחה",
+        "address": "כתובת",
+        "addressRequired": "יש להזין כתובת",
+        "errorUploadImage": "אירעה שגיאה בעת העלאת התמונה",
+        "errorUpdateDetails": "משהו השתבש, נסה שוב מאוחר יותר"
+      }
+      }

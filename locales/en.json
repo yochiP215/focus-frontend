@@ -1,0 +1,49 @@
+{
+    "welcome": "Hi, {{name}}!\n What are you looking for?",
+    "emptySearch": "Empty search, please enter your search.",
+    "english": "English",
+    "hebrew": "Hebrew",
+    "search": {
+        "placeholder": "Type a hotel or a city",
+        "noRecentSearches": "No recent searches"
+    },
+    "filter": {
+        "bestReviews": "Best Reviews",
+        "popular": "Popular",
+        "nearby": "Near"
+    },
+    "love": {
+        "title": "My Favorite Hotels"
+    },
+    "auth": {
+        "login": "Login",
+        "register": "Register",
+        "logout": "Logout",
+        "email": "Email",
+        "password": "Password",
+        "confirmPassword": "Confirm Password",
+       
+        "forgotPassword": "Forgot Password?",
+        "resetPassword": "Reset Password",
+        "sendResetLink": "Send Reset Link",
+        "name": "Name",
+        "ph1":"Enter your email",
+        "ph2":"Enter your password",
+        "ph3":"Confirm your password",
+        "sent":"We sent you a verification email. Once you've verified it, press Next to continue.",
+        "next":"Next",
+        "signUp":"Sign Up"
+
+    },
+    "update": {
+        "title": "Enter your personal details",
+        "firstName": "First Name",
+        "firstNameRequired": "First Name is required",
+        "lastName": "Last Name",
+        "lastNameRequired": "Last Name is required",
+        "address": "Address",
+        "addressRequired": "Address is required",
+        "errorUploadImage": "Something went wrong while uploading the image",
+        "errorUpdateDetails": "Something went wrong, please try again later"
+      }
+}
