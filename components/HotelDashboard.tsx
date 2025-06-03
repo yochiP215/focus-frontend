@@ -52,15 +52,15 @@ const HotelDashboard = ({ hotelId }: Props) => {
     fetchHotelData();
 
   }, [hotelId]);
-//זמני עד שיהיה API אמיתי
+  //זמני עד שיהיה API אמיתי
   useEffect(() => {
-  setLoading(true);
-  setError(null);
-  if(reviewsJson.length === 0){
-    setError("No reviews found");
-  }
-  setLoading(false);
-}, []);
+    setLoading(true);
+    setError(null);
+    if (reviewsJson.length === 0) {
+      setError("No reviews found");
+    }
+    setLoading(false);
+  }, []);
   const reviewsJson: string = JSON.stringify([
     {
       "id": "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
@@ -108,7 +108,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
       ]
     },
   ]);
-//
+  //
 
   const handleNavigate = () => {
     const location = hotelData?.location;
@@ -156,7 +156,15 @@ const HotelDashboard = ({ hotelId }: Props) => {
       return;
     }
 
-    router.push(`/screens/AddReview?hotelId=${hotelId}&uid=${uid}`);
+    // router.push(`../../Screens/AddReview?hotelId=${hotelId}&uid=${uid}`);
+    router.push({
+      pathname: "../../Screens/AddReview",
+      params: {
+        hotelId,
+        uid,
+      },
+    });
+
     console.log('navigate to AddReview with:', hotelId, uid);
   };
 
@@ -172,7 +180,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
     return <Text>Hotel not found.</Text>;
   }
 
-  
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.headerRow}>
@@ -252,7 +260,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
 
       {(
         <View style={{ marginTop: 30, height: 400 }}>
-          <HotelReviews reviews={JSON.parse(reviewsJson)} loading={loading} error={error} filterRating={selectedRating}/>
+          <HotelReviews reviews={JSON.parse(reviewsJson)} loading={loading} error={error} filterRating={selectedRating} />
         </View>
       )}
     </ScrollView>
