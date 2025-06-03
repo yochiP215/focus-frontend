@@ -1,13 +1,14 @@
 
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import Slider from '@react-native-community/slider';
 // import { getUser} from '../../api/ApiService';
 import ImagePickerComponent from './ImagePickerComponent';
 import { router, useLocalSearchParams } from 'expo-router';
-
+import debounce from 'lodash.debounce';
+import { getHotelNamesFromServer } from '../../api/searchesService';
 
 
 
@@ -16,21 +17,66 @@ type FormData = {
     rating: number;
     ratingText: string;
 };
+interface AddReviewProps {
+    hotelId?: string;
+    uid: string;
+    hotelName?: string;
+}
 
-const AddReview = () => {
+const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
     const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
         defaultValues: {
             rating: 1,
         }
     });
+    // במקום הייבוא של הפונקציה מהשרת
+    const getHotelNamesFromServer = async (query: string) => {
+        console.log('Searching for:', query);
+        const dummyHotels = [
+            'Hilton Tel Aviv',
+            'Dan Eilat',
+            'Ritz-Carlton Herzliya',
+            'David Intercontinental',
+            'Isrotel Dead Sea',
+            'King David Jerusalem'
+        ];
 
-    const [cUser, setCUser] = useState<any | null>(null);
+        return dummyHotels.filter(hotel =>
+            hotel.toLowerCase().includes(query.toLowerCase())
+        );
+    };
+
+    const [cUser, setCuser] = useState<any | null>(null);
     const [currentDate, setCurrentDate] = useState<string>('');
     const [imageUris, setImageUris] = useState<string[]>([]);
+    const [search, setSearch] = useState<string>(''); // טקסט ההקלדה
+    const [searchResults, setSearchResults] = useState<string[]>([]); // תוצאות החיפוש
+
 
     const ratingValue = watch('rating') ?? 0;
+    const isHotelPreselected = !!hotelId;//בדיקה האם זה קיים
+    // const { uid } = useLocalSearchParams();
+    const [hotelList, setHotelList] = useState<string[]>([]);
 
-    const { uid } = useLocalSearchParams(); 
+
+    const debouncedSearch = useMemo(() =>
+        debounce(async (text: string) => {
+            if (text.trim() === '') {
+                setSearchResults([]);
+                return;
+            }
+            const results = await getHotelNamesFromServer(text); // פונקציה שמביאה תוצאות לפי טקסט
+            setSearchResults(results);
+        }, 400)
+        , []);
+
+    useEffect(() => {
+        console.log('search changed:', search);
+        if (!isHotelPreselected) {
+            debouncedSearch(search);
+            return () => debouncedSearch.cancel();
+        }
+    }, [search]);
 
     const onSubmit = async (data: FormData) => {
         const review = {
@@ -68,7 +114,7 @@ const AddReview = () => {
                         // const user = await getUser(uid);
                         // setCUser(user);
                     }
-                   
+
                 } catch (error) {
                     console.error('Error fetching user data:', error);
                 }
@@ -99,13 +145,39 @@ const AddReview = () => {
                                 style={[styles.input, error && { borderColor: 'red', borderWidth: 1 }]}
                                 placeholder="Hotel Name"
                                 placeholderTextColor="#999"
-                                value={field.value ?? ''}
-                                onChangeText={field.onChange}
+                                value={
+                                    isHotelPreselected ? hotelName : field.value ?? ''
+                                }
+                                onChangeText={(text) => {
+                                    if (!isHotelPreselected) {
+                                        field.onChange(text);
+                                        setSearch(text); // הפעלת החיפוש רק אם אין hotelId
+
+                                    }
+                                }}
+                                editable={!isHotelPreselected} // אם יש hotelId, השדה לא ניתן לעריכה
                             />
                             {error && <Text style={styles.errorText}>{error.message}</Text>}
+                            {!isHotelPreselected && searchResults.length > 0 && (
+                                <View style={styles.suggestions}>
+                                    {searchResults.map((result, index) => (
+                                        <TouchableOpacity
+                                            key={index}
+                                            onPress={() => {
+                                                field.onChange(result);
+                                                setSearch(result);
+                                                setSearchResults([]);
+                                            }}
+                                        >
+                                            <Text style={styles.suggestionText}>{result}</Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            )}
                         </>
                     )}
                 />
+
             </View>
             <Text style={styles.sliderValue}>
                 {Number.isInteger(ratingValue) ? ratingValue : ratingValue.toFixed(1)}
@@ -235,6 +307,17 @@ const styles = StyleSheet.create({
         fontSize: 14,
         marginTop: -15,
         marginBottom: 10,
+    },
+    suggestions: {
+        backgroundColor: '#fff',
+        borderColor: '#ccc',
+        borderWidth: 1,
+        maxHeight: 100,
+        padding: 10,
+    },
+    suggestionText: {
+        paddingVertical: 5,
+        fontSize: 16,
     },
 });
 

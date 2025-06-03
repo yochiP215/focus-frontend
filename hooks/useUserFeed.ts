@@ -196,7 +196,7 @@ export const useUserFeed = (user: User) => {
     let updatedHotels = [...hotels];
     // מיון לפי פילטר
     if (filter === 'bestReviews') {
-      updatedHotels.sort((a, b) => b.averageRating - a.averageRating);
+      updatedHotels.sort((a, b) => b.rating - a.rating);
     } else if (filter === 'popular') {
       updatedHotels.sort((a, b) => b.popularityScore - a.popularityScore);
     } else if (filter === 'nearby' && location) {
@@ -277,7 +277,7 @@ export const useUserFeed = (user: User) => {
                       imageUrl: 'https://example.1',
                       isFavorite: false,
                       pictures:[],
-                      averageRating: 9,
+                      reviews:[],
                       popularityScore: 8,
                       location: {
                         latitude: 1.2,
@@ -293,7 +293,7 @@ export const useUserFeed = (user: User) => {
                       imageUrl: 'https://example.2',
                       isFavorite: true,
                       pictures:[],
-                      averageRating: 9,
+                      reviews:[],
                       popularityScore: 8,
                       location: {
                         latitude: 1.2,
@@ -309,7 +309,7 @@ export const useUserFeed = (user: User) => {
                       imageUrl: 'https://example.3',
                       isFavorite: false,
                       pictures:[],
-                      averageRating: 9,
+                      reviews:[],
                       popularityScore: 8,
                       location: {
                         latitude: 1.2,
