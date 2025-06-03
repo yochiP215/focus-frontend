@@ -20,7 +20,7 @@ const API_URL = "https://api/user";
     }
   };
 
-  export  const fetchUserByHotelId = async (userId: string) => {
+  export  const fetchUserByUserId = async (userId: string) => {
     try {
       const response = await axios.get(API_URL, {
         params: { userId }

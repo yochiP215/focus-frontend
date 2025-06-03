@@ -1,3 +1,4 @@
+import { Comment } from './Comment';
 export interface Review {
     id: string;
     hotelId: string;
@@ -8,11 +9,4 @@ export interface Review {
     pictures: string[];
     comments?: Comment[];
   };
-
-  export interface Comment {
-    id: string;
-    userId: string;
-    text: string;
-    timestamp: string;
-}
 

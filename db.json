@@ -5,7 +5,7 @@
         "name": "Royal Hotel",
         "city": "Jerusalem",
         "pictures": ["https://images.unsplash.com/photo-1501117716987-c8e1ecb210d0"],
-        "averageRating": 3,
+        "rating": 3,
         "popularityScore": 90,
         "location": {
           "latitude": 31.7683,
@@ -17,7 +17,7 @@
         "name": "Beach Resort",
         "city": "Tel Aviv",
         "pictures": ["https://images.unsplash.com/photo-1542314831-068cd1dbfeeb"],
-        "averageRating": 4.7,
+        "rating": 4.7,
         "popularityScore": 95,
         "location": {
           "latitude": 32.0853,
@@ -29,7 +29,7 @@
         "name": "Mountain Inn",
         "city": "Haifa",
         "pictures": ["https://images.unsplash.com/photo-1560347876-aeef00ee58a1"],
-        "averageRating": 4.3,
+        "rating": 4.3,
         "popularityScore": 85,
         "location": {
           "latitude": 32.794,
@@ -41,7 +41,7 @@
         "name": "Luxury Tower",
         "city": "Eilat",
         "pictures": ["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267"],
-        "averageRating": 4.9,
+        "rating": 4.9,
         "popularityScore": 78,
         "location": {
           "latitude": 29.5577,
@@ -53,7 +53,7 @@
         "name": "City Center Hotel",
         "city": "Jerusalem",
         "pictures": ["https://images.unsplash.com/photo-1560347876-aeef00ee58a1"],
-        "averageRating": 4.2,
+        "rating": 4.2,
         "popularityScore": 80,
         "location": {
           "latitude": 31.7716,
@@ -65,7 +65,7 @@
         "name": "Sunset Resort",
         "city": "Tel Aviv",
         "pictures": ["2.jpg"],
-        "averageRating": 4.6,
+        "rating": 4.6,
         "popularityScore": 92,
         "location": {
           "latitude": 32.095,
@@ -77,7 +77,7 @@
         "name": "Green Hills Lodge",
         "city": "Tiberias",
         "pictures": ["https://images.unsplash.com/photo-1559599189-0c3a1b8f3b4e"],
-        "averageRating":5,
+        "rating":5,
         "popularityScore": 78,
         "location": {
           "latitude": 32.7957,
@@ -89,7 +89,7 @@
         "name": "Skyline Hotel",
         "city": "Herzliya",
         "pictures": ["https://images.unsplash.com/photo-1582719478148-9ff8b06f8455"],
-        "averageRating": 4.8,
+        "rating": 4.8,
         "popularityScore": 96,
         "location": {
           "latitude": 32.163,
@@ -101,7 +101,7 @@
         "name": "Desert Oasis",
         "city": "Mitzpe Ramon",
         "pictures": ["https://images.unsplash.com/photo-1600585154340-be6161a56a0c"],
-        "averageRating": 5,
+        "rating": 5,
         "popularityScore": 87,
         "location": {
           "latitude": 30.5954,
@@ -113,7 +113,7 @@
         "name": "The Grand Palace",
         "city": "Ashdod",
         "pictures": ["https://images.unsplash.com/photo-1560347876-aeef00ee58a1"],
-        "averageRating": 4,
+        "rating": 4,
         "popularityScore": 91,
         "location": {
           "latitude": 31.801,

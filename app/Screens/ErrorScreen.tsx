@@ -28,7 +28,6 @@ const ErrorScreen: React.FC<ErrorScreenProps> = ({
 };
 
 export default ErrorScreen;
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,

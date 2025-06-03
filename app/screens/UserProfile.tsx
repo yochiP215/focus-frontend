@@ -1,29 +1,38 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
-interface User {
-  firstName: string;
-  lastName: string;
-  email: string;
-  address: string;
-  profileImage: string; // URL לתמונה
-}
+import { View, Text, StyleSheet, Image,TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { User } from '../../types/User';
 
 interface Props {
   user: User;
 }
 
 const UserProfile: React.FC<Props> = ({ user }) => {
+  const router = useRouter();
   return (
     <View style={styles.container}>
-      <Image source={{ uri: user.profileImage }} style={styles.profileImage} />
+      <Image source={{ uri: user.profilePic }} style={styles.profileImage} />
       <Text style={styles.name}>
-        {user.firstName} {user.lastName}
+        {user.userName}
       </Text>
       <Text style={styles.infoLabel}>Email:</Text>
       <Text style={styles.infoText}>{user.email}</Text>
       <Text style={styles.infoLabel}>Address:</Text>
       <Text style={styles.infoText}>{user.address}</Text>
-  
+      {/* <TouchableOpacity
+                    onPress={() => {
+                        router.push({
+                            pathname: '../Screens/LovedHotels',
+                            params: {
+                                hotels: JSON.stringify(hotels),
+                                lovedHotels: JSON.stringify(lovedHotels),
+                            },
+                        });
+                    }}
+                >
+                    <Ionicons name="heart" size={20} color="red" />
+                </TouchableOpacity> */}
     </View>
     
   );

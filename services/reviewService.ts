@@ -1,8 +1,9 @@
 import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-const API_URL = "https://api/reviews"; 
-import { Comment } from '../types/Review';
-export  const fetchReviewsHotels = async () => {
+const API_URL = "https://api/reviews";
+import { Comment } from '../types/Comment';
+import { Review } from '../types/Review';
+export const fetchReviewsHotels = async () => {
   try {
     const response = await axios.get(API_URL);
     return response.data;
@@ -12,10 +13,10 @@ export  const fetchReviewsHotels = async () => {
   }
 };
 
-export  const fetchReviewsByHotelId = async (hotelId: string) => {
+export const fetchReviewsByHotelId1 = async (hotelId: string, limit:number, offset:number) => {
   try {
     const response = await axios.get(API_URL, {
-      params: { hotelId }
+      params: { hotelId,limit,offset }
     });
     return response.data;
   } catch (error) {
@@ -24,24 +25,28 @@ export  const fetchReviewsByHotelId = async (hotelId: string) => {
   }
 };
 
-// הוספת תגובה לשרת
-export const addCommentToReview = async (reviewId: string, comment: Comment) => {
-  const response = await axios.post(`/reviews/${reviewId}/comments`, comment);
-  return response.data;
+export const fetchReviewsByHotelId2 = async ({ hotelId, filterRating, limit, offset }
+  :
+  {
+    hotelId: string;
+    filterRating?: number | null;
+    limit: number;
+    offset: number;
+  }): Promise<Review[]> => {
+  try {
+    const response = await axios.get<Review[]>(API_URL, {
+      params: {
+        hotelId,
+        limit,
+        offset,
+        ...(filterRating ? { filterRating } : {}) 
+      }
+    });
+
+    return response.data; 
+  } catch (error) {
+    console.error("Failed to fetch reviews:", error);
+    throw error; 
+  }
 };
 
-// שמירת תגובה ב-AsyncStorage
-export const saveCommentLocally = async (reviewId: string, comment: Comment) => {
-  const storageKey = `review_${reviewId}_comments`;
-  const existingComments = await AsyncStorage.getItem(storageKey);
-  const comments = existingComments ? JSON.parse(existingComments) : [];
-  comments.push(comment);
-  await AsyncStorage.setItem(storageKey, JSON.stringify(comments));
-};
-
-// טעינת תגובות מקומיות
-export const loadCommentsLocally = async (reviewId: string) => {
-  const storageKey = `review_${reviewId}_comments`;
-  const existingComments = await AsyncStorage.getItem(storageKey);
-  return existingComments ? JSON.parse(existingComments) : [];
-};
