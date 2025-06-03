@@ -17,6 +17,7 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import * as FileSystem from 'expo-file-system';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getAuth } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 const UpdateDetails: React.FC = () => {
@@ -78,7 +79,15 @@ const UpdateDetails: React.FC = () => {
         const downloadURL = await getDownloadURL(storageRef);
         return downloadURL;
     };
-
+    const checkAuth = async () => {
+        const isConnect =await AsyncStorage.getItem('user');
+        if (isConnect=="true"){
+            Alert.alert("you are already connect")
+        }
+        else{
+            router.push('../../Screens/Auth')
+        }
+    }
 
     useEffect(() => {
         (async () => {
@@ -88,9 +97,9 @@ const UpdateDetails: React.FC = () => {
     }, []);
     return (
         <View style={styles.container}>
-            <TouchableOpacity onPress={() => {router.push('../../Screens/SettingsScreen')}}>
-                    <Ionicons name="settings" size={24} color="blue" />
-                </TouchableOpacity>
+            <TouchableOpacity onPress={() => { router.push('../../Screens/SettingsScreen') }}>
+                <Ionicons name="settings" size={24} color="blue" />
+            </TouchableOpacity>
             <Text style={styles.title}>Enter your personal details</Text>
             <View style={styles.profileImageWrapper}>
                 <Image
@@ -185,6 +194,9 @@ const UpdateDetails: React.FC = () => {
             </TouchableOpacity>
             <TouchableOpacity style={styles.nextButton} onPress={() => router.push('../../Screens/EmailVerification')}>
                 <Text style={styles.nextButtonText}>Email verification</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.nextButton} onPress={checkAuth}>
+                <Text style={styles.nextButtonText}>Sign up or login</Text>
             </TouchableOpacity>
 
         </View>

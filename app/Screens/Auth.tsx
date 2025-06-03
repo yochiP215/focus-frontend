@@ -63,10 +63,8 @@ const Auth: React.FC = () => {
             } catch (error: any) {
                 console.log('Login error:', error.code, error.message);
                 if (error.code === 'auth/invalid-credential') {
-                    setLoginError("Invalid password. Please try again.");
-                } else {
                     setLoginError("Login failed. Please check your credentials.");
-                }
+                } 
             }
         } else {
             // מצב הרשמה
