@@ -43,5 +43,14 @@
         "addressRequired": "יש להזין כתובת",
         "errorUploadImage": "אירעה שגיאה בעת העלאת התמונה",
         "errorUpdateDetails": "משהו השתבש, נסה שוב מאוחר יותר"
+      },
+      "back":"חזור",
+      "hotel":
+      {
+        "reviews": "ביקורות",
+        "likedThisHotel": "אהבו את המלון הזה",
+        "photos": "תמונות",
+        "addReview": "הוסף ביקורת",
+        "viewMore": "הצג עוד"
       }
       }

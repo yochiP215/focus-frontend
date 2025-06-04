@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { TextInput, View, StyleSheet, TouchableOpacity, Text, FlatList, TouchableWithoutFeedback } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   search: string;
@@ -13,6 +13,8 @@ interface Props {
   searchResults: string[];
 }
 const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, setShowHistory, searchResults }) => {
+  const { t,i18n } = useTranslation();
+  const isRTL = i18n.language === 'he';
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [showSearchResults, setShowSearchResults] = useState(false);
   const insertDemoHistory = async () => {
@@ -89,8 +91,11 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
       <TouchableWithoutFeedback onPress={() => { }}>
         <View style={styles.inputWrapper}>
           <TextInput
-            style={styles.input}
-            placeholder="Type a hotel or a city"
+         style={[
+          styles.input,
+          { textAlign: isRTL ? 'right' : 'left' }  // כיוון הטקסט בהתאם לשפה
+        ]}
+            placeholder={t("search.placeholder")}
             placeholderTextColor="#A0A0A0"
             value={search}
             onChangeText={(text) => {

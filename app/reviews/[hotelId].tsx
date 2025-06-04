@@ -81,7 +81,7 @@ import { Hotel } from '@/types/Hotel';
 import HotelReviews from '@/components/HotelReviews';
 import Loader from '@/components/Loader';
 import ErrorScreen from '../Screens/ErrorScreen';
-
+import { useTranslation } from 'react-i18next';
 type Props = {
   hotelId: string;
 };
@@ -94,7 +94,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const [showReviews, setShowReviews] = useState<boolean>(false);
   const router = useRouter();
-
+  const { t } = useTranslation();
 
 
   useEffect(() => {
@@ -260,19 +260,19 @@ const HotelDashboard = ({ hotelId }: Props) => {
 
         <View style={styles.statItemHorizontal}>
           <Ionicons name="chatbubble-ellipses-outline" size={18} color="#778ca3" />
-          <Text style={styles.statText}>{hotelData.reviews?.length} Reviews</Text>
+          <Text style={styles.statText}>{hotelData.reviews?.length} {t('hotel.reviews')}</Text>
         </View>
 
         <View style={styles.statItemHorizontal}>
           <Ionicons name="heart" size={18} color="#e74c3c" />
           <Text style={styles.statText}>
-            {hotelData.popularityScore} liked this hotel
+            {hotelData.popularityScore} {t("hotel.likedThisHotel")}
           </Text>
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Photos</Text>
+        <Text style={styles.sectionTitle}>{t('hotel.photos')}</Text>
         <FlatList
           horizontal={false}
           numColumns={hotelData.pictures?.length || 1}
@@ -294,7 +294,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
       <View style={styles.reviewButtons}>
         <TouchableOpacity style={styles.addReviewButton} onPress={onAddReview}>
           <Ionicons name="create-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
-          <Text style={styles.buttonText}>Add Review</Text>
+          <Text style={styles.buttonText}>{t('hotel.addReview')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -323,7 +323,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
         style={styles.addReviewButton}
         onPress={() => router.push('/Screens/AllReviews')}
       >
-        <Text style={styles.buttonText}>View More</Text>
+        <Text style={styles.buttonText}>{t('hotel.viewMore')}</Text>
       </TouchableOpacity>
     </View>
         </View>

@@ -45,5 +45,13 @@
         "addressRequired": "Address is required",
         "errorUploadImage": "Something went wrong while uploading the image",
         "errorUpdateDetails": "Something went wrong, please try again later"
-      }
+      },
+    "back":"back",
+    "hotel": {
+        "reviews": "Reviews",
+        "likedThisHotel": "Liked this hotel",
+        "photos": "Photos",
+        "addReview": "Add Review",
+        "viewMore": "View More"
+    }
 }

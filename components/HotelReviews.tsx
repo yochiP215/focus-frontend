@@ -180,7 +180,7 @@ import { Lora_400Regular } from "@expo-google-fonts/lora";
 import { Merriweather_400Regular } from "@expo-google-fonts/merriweather";
 import ReviewCard from './ReviewCard';
 import { fetchReviewsByHotelId2 } from '@/services/reviewService';
-
+import { useTranslation } from 'react-i18next';
 interface Props {
     hotelid: string;
     filterRating?: number | null;
@@ -194,6 +194,7 @@ type User = {
 };
 
 const HotelReviews: React.FC<Props> = ({ filterRating, hotelid }) => {
+    const { t } = useTranslation();
     const [fontsLoaded] = useFonts({
         Roboto_400Regular,
         Lora_400Regular,
@@ -261,14 +262,14 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelid }) => {
                 }}
                 onEndReached={() => {
                     if (!loading && hasMore) {
-                        loadReviews(); // לא עם reset
+                        loadReviews(); 
                     }
                 }}
-                onEndReachedThreshold={0.5} // מתי להפעיל - 0.5 = כשהמשתמש באמצע המסך לפני הסוף
-                ListFooterComponent={loading ? <Loader /> : null} // מציג טעינה למטה כשנטען עוד
+                onEndReachedThreshold={0.5} 
+                ListFooterComponent={loading ? <Loader /> : null} 
             />
             <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
-                <Text style={{ fontSize: 16 }}>← back</Text>
+                <Text style={{ fontSize: 16 }}>← {t("back")}</Text>
             </Pressable>
         </View>
     ));
