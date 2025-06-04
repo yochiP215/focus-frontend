@@ -80,11 +80,11 @@ const UpdateDetails: React.FC = () => {
         return downloadURL;
     };
     const checkAuth = async () => {
-        const isConnect =await AsyncStorage.getItem('user');
-        if (isConnect=="true"){
+        const isConnect = await AsyncStorage.getItem('user');
+        if (isConnect == "true") {
             Alert.alert("you are already connect")
         }
-        else{
+        else {
             router.push('../../Screens/Auth')
         }
     }
@@ -152,6 +152,7 @@ const UpdateDetails: React.FC = () => {
                 <Text style={styles.errorText}>{errors.firstName.message}</Text>
             )}
             <View style={styles.inputWrapper}>
+                <Ionicons name="person-outline" size={20} color="#888" style={styles.inputIcon} />
                 <Controller
                     control={control}
                     name="lastName"
@@ -159,7 +160,7 @@ const UpdateDetails: React.FC = () => {
                     render={({ field }) => (
                         <TextInput
                             style={styles.input}
-                            placeholder="       Last Name"
+                            placeholder="Last Name"
                             value={field.value ?? ''}
                             onChangeText={field.onChange}
                         />
@@ -189,14 +190,14 @@ const UpdateDetails: React.FC = () => {
                 <Text style={styles.errorText}>{errors.address.message}</Text>
             )}
 
-            <TouchableOpacity style={styles.nextButton} onPress={handleSubmit(onSubmit)}>
-                <Text style={styles.nextButtonText}>→   NEXT</Text>
+            <TouchableOpacity style={styles.Button} onPress={handleSubmit(onSubmit)}>
+                <Text style={styles.Button}>→   NEXT</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.nextButton} onPress={() => router.push('../../Screens/EmailVerification')}>
-                <Text style={styles.nextButtonText}>Email verification</Text>
+            <TouchableOpacity style={styles.Button} onPress={() => router.push('../../Screens/EmailVerification')}>
+                <Text style={styles.Button}>Email verification</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.nextButton} onPress={checkAuth}>
-                <Text style={styles.nextButtonText}>Sign up or login</Text>
+            <TouchableOpacity style={styles.Button} onPress={checkAuth}>
+                <Text style={styles.Button}>Sign up or login</Text>
             </TouchableOpacity>
 
         </View>
@@ -250,13 +251,13 @@ const styles = StyleSheet.create({
         flex: 1,
         paddingVertical: 2,
     },
-    nextButton: {
+    Button: {
         backgroundColor: '#4F63AC',
         paddingVertical: 8,
         borderRadius: 5,
         alignItems: 'center',
         marginTop: 10,
-        width: '28%',
+        width: '40%',
         alignSelf: 'flex-end',
     },
     nextButtonText: {
