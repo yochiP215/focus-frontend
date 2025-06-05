@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { requestCameraPermission } from '../../utils/cameraPermission';
-
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   onImagesSelected?: (uris: string[]) => void;
@@ -12,7 +12,7 @@ const MAX_IMAGES = 3;
 
 const ImagePickerComponent = ({ onImagesSelected }: Props) => {
   const [images, setImages] = useState<string[]>([]);
-
+const {t} = useTranslation();
   const updateImages = (newImages: string[]) => {
     setImages(newImages);
     onImagesSelected?.(newImages);
@@ -68,14 +68,14 @@ const ImagePickerComponent = ({ onImagesSelected }: Props) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Upload  photos from your stay</Text>
+      <Text style={styles.title}>{t("addReview.upload_title")}</Text>
 
       <TouchableOpacity style={styles.button} onPress={pickImageFromLibrary}>
-        <Text style={styles.buttonText}>Choose from Gallery</Text>
+        <Text style={styles.buttonText}>{t("addReview.choose_from_gallery")}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.button} onPress={takePhotoWithCamera}>
-        <Text style={styles.buttonText}>Take a Photo</Text>
+        <Text style={styles.buttonText}>{t("addReview.take_a_photo")}</Text>
       </TouchableOpacity>
 
       <View style={styles.imagesContainer}>

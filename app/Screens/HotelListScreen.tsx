@@ -1,228 +1,231 @@
-import React, { useEffect, useState } from 'react';
-import { View, FlatList, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, FlatList, Text, StyleSheet, ActivityIndicator,Pressable } from 'react-native'; 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Loader from '@/components/Loader';
 import HotelItem from '@/components/HotelItem';
 import { useRouter } from 'expo-router';
 import { Hotel } from '../../types/Hotel';
 import ErrorScreen from './ErrorScreen';
-import { Feather } from '@expo/vector-icons';
-import { Review } from '../../types/Review';
+import { getAllHotels, getFavoriteHotels } from '@/api/hotelService';
+import { Ionicons } from '@expo/vector-icons';
 interface HotelListScreenProps {
     city?: string;
     country?: string;
-    hotels?: Hotel[];
-    lovedHotels: string[];
-    setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
+    hotels?: Hotel[]; 
+    lovedHotels?: string[]; 
+    setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>; 
+    type?: 'all' | 'favorites'; 
 }
 
-const HotelListScreen: React.FC<HotelListScreenProps> = ({ city, country, hotels: propHotels, lovedHotels, setLovedHotels }) => {
+const HotelListScreen: React.FC<HotelListScreenProps> = ({ 
+    city, 
+    country, 
+    hotels: propHotels, 
+    lovedHotels, 
+    setLovedHotels,
+    type 
+}) => {
     const [hotels, setHotels] = useState<Hotel[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true); 
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
+    const [noResultsMessage, setNoResultsMessage] = useState<string>('');
 
-    const fetchHotels = async () => {
-        setLoading(true);
+    const [currentPage, setCurrentPage] = useState<number>(1);
+    const [hasMoreHotels, setHasMoreHotels] = useState<boolean>(true);
+    const [isFetchingMore, setIsFetchingMore] = useState<boolean>(false);
+    const hotelsPerPage = 10; 
+
+    const onEndReachedCalledDuringMomentum = useRef<boolean>(true);
+
+
+    const loadHotels = async (pageToLoad: number = 1, append: boolean = false) => {
+        if (isFetchingMore && append) return;
+        if (!hasMoreHotels && append) return;
+
+        append ? setIsFetchingMore(true) : setLoading(true);
         setError(null);
-        // -------------------------------
-        //  Temporary static hotels
-        const TEMP_HOTELS: Hotel[] = [
-            {
-                id: '56',
-                name: 'Sea View Hotel',
-                city: 'Tel Aviv',
-                country: 'Israel',
-                rating: 4.5,
-                imageUrl: 'https://example.1',
-                isFavorite: false,
-                pictures: [],
-                popularityScore: 8,
-                location: {
-                    latitude: 1.2,
-                    longitude: 1.5,
-                },
-                reviews: [],
-            },
-            {
-                id: '57',
-                name: 'Desert Inn',
-                city: 'Eilat',
-                country: 'Israel',
-                rating: 3.8,
-                imageUrl: 'https://example.2',
-                isFavorite: false,
-                pictures: [],
-                popularityScore: 8,
-                location: {
-                    latitude: 1.2,
-                    longitude: 1.5,
-                },
-                reviews: []
-            },
-            {
-                id: '58',
-                name: 'City Center Hotel',
-                city: 'Jerusalem',
-                country: 'Israel',
-                rating: 4.2,
-                imageUrl: 'https://example.3',
-                isFavorite: false,
-                pictures: [],
-                popularityScore: 8,
-                location: {
-                    latitude: 1.2,
-                    longitude: 1.5,
-                },
-                reviews:[]
-            },
-            {
-                id: '59',
-                name: 'City Center Hotel',
-                city: 'Jerusalem',
-                country: 'Israel',
-                rating: 4.2,
-                imageUrl: 'https://example.3',
-                isFavorite: false,
-                pictures: [],
-                popularityScore: 8,
-                location: {
-                    latitude: 1.2,
-                    longitude: 1.5,
-                },
-                reviews:[]
-            },
-            {
-                id: '60',
-                name: 'City Center Hotel',
-                city: 'Jerusalem',
-                country: 'Israel',
-                rating: 4.2,
-                imageUrl: 'https://example.3',
-                isFavorite: false,
-                pictures: [],
-                popularityScore: 8,
-                location: {
-                    latitude: 1.2,
-                    longitude: 1.5,
-                },
-                reviews:[]
-            },
-        ];
-        setHotels(TEMP_HOTELS);
-        if (TEMP_HOTELS.length === 0) {
-            setError('No hotels found for the selected city and country.');
-        }
-        // -------------------------------
-        //  Future API call
-        /*
+        setNoResultsMessage('');
+
         try {
-            const response = await fetch(`/hotels?city=${city}&country=${country}`);
-            if (!response.ok) {
-                throw new Error('Failed to fetch hotels');
+            let fetchedHotels: Hotel[] = [];
+            if(type){
+            if (type === 'all') {
+                fetchedHotels = await getAllHotels(pageToLoad, hotelsPerPage);
+            } else if (type === 'favorites') {
+                fetchedHotels = await getFavoriteHotels();
+                setHasMoreHotels(false); 
+            } else {
+                return;
+            }
+        }
+            if (fetchedHotels.length === 0 && pageToLoad === 1) {
+                setNoResultsMessage(type === 'favorites' ? 'No favorite hotels found. Add some to your favorites!' : 'No hotels found.');
+            } else if (fetchedHotels.length === 0 && pageToLoad > 1) {
+                setHasMoreHotels(false);
             }
 
-            const data = await response.json();
-            setHotels(data.hotels);
-        } catch (error) {
-            console.error('Server error:', error);
-             setError('Failed to fetch hotels. Please try again.');
-        }
-        finally {
-            setLoading(false);
-        }
-        */
+            setHotels(prevHotels => (append ? [...prevHotels, ...fetchedHotels] : fetchedHotels));
+            setHasMoreHotels(fetchedHotels.length === hotelsPerPage);
+            
+            if (append) {
+                setCurrentPage(pageToLoad);
+            }
 
-        setLoading(false);
-
+        } catch (err: any) {
+            console.error('Failed to load hotels:', err);
+            setError(`Failed to load hotels. Please try again. Error: ${err.message || 'Unknown error'}`);
+            setHasMoreHotels(false);
+        } finally {
+            append ? setIsFetchingMore(false) : setLoading(false);
+        }
     };
 
     useEffect(() => {
+        setHotels([]);
+        setCurrentPage(1);
+        setHasMoreHotels(true);
+        setError(null);
+        setNoResultsMessage('');
+        setIsFetchingMore(false);
+
         if (propHotels && propHotels.length > 0) {
             setHotels(propHotels);
+            setLoading(false);
+            setHasMoreHotels(false);
+        } else if (type === 'all' || type === 'favorites') {
+            loadHotels(1, false);
         } else {
-            fetchHotels();
+            setError('No display mode selected and no hotels provided.');
+            setLoading(false);
+            setHasMoreHotels(false);
         }
-    }, [propHotels, city, country]);
-
-    const handleFavoriteChange = async (hotelId: string, isFavorite: boolean) => {
-        // setHotels(prevHotels =>
-        //     prevHotels.map(h =>
-        //         h.id === hotelId ? { ...h, isFavorite } : h
-        //     )
+    }, [propHotels, type]); 
 
 
-        // );
-        const updatedLovedHotels = isFavorite
+    const handleFavoriteChange = async (hotelId: string, isCurrentlyFavorite: boolean) => {
+        if (!setLovedHotels || !lovedHotels) {
+            console.warn('setLovedHotels or lovedHotels not provided. Cannot update favorites.');
+            setError('Cannot update favorites: required props are missing.');
+            return;
+        }
+
+        const updatedLovedHotels = isCurrentlyFavorite
             ? lovedHotels.filter((id) => id !== hotelId)
             : [...lovedHotels, hotelId];
-        // try {
-        //   if (userId) {
-        //     // משתמש מחובר – עדכון בשרת
-        //     await toggleLoveHotel(userId, hotel.id, isLoved ? 'remove' : 'add');
-        //   } else {
-        await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
-        //   }
-        // } catch (error) {
-        //   console.error('Failed to toggle loved hotel:', error);
-        // }
-        setLovedHotels(updatedLovedHotels);
-        console.log("lovedHotels", updatedLovedHotels);
-        // Future submission to server (currently only simulated in console)
-        /*
-        fetch(`/api/users/updateLovedHotels/USER_ID/`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                hotelId,
-                action: isFavorite ? 'add' : 'delete',
-            }),
-        });
-        */
+        
+        try {
+            await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
+            setLovedHotels(updatedLovedHotels);
+            console.log("Updated lovedHotels in AsyncStorage:", updatedLovedHotels);
+
+            if (type === 'favorites') {
+                const currentHotelsInView = hotels.filter(hotel => updatedLovedHotels.includes(hotel.id));
+                setHotels(currentHotelsInView);
+                if (currentHotelsInView.length === 0) {
+                    setNoResultsMessage('No favorite hotels found. Add some to your favorites!');
+                } else {
+                    setNoResultsMessage('');
+                }
+            }
+
+        } catch (e) {
+            console.error('Failed to update loved hotels in AsyncStorage', e);
+            setError('Failed to save your favorite selection. Please try again.');
+        }
     };
 
     const handleHotelPress = (hotelId: string) => {
         router.push(`/reviews/${hotelId}`);
     };
 
+    const handleLoadMore = () => {
+        if (type === 'all' && hasMoreHotels && !isFetchingMore) {
+            loadHotels(currentPage + 1, true);
+        }
+    };
+
+    const renderFooter = () => {
+        if (!isFetchingMore || type !== 'all') return null;
+        return (
+            <View style={styles.footerLoader}>
+                <ActivityIndicator size="small" color="#0000ff" />
+                <Text>Loading more hotels...</Text>
+            </View>
+        );
+    };
+
+    const getIsHotelFavorite = (hotelId: string) => {
+        return lovedHotels ? lovedHotels.includes(hotelId) : false;
+    };
+
+
     if (loading) {
         return <Loader />;
     }
 
     return (
-        <View >
-                    <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
-                        More Hotels ...
-                    </Text>
-                  
+        <View style={styles.container}>
+            <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
+             <Ionicons name="arrow-back" size={24} color="gray" />
+            </Pressable>
             {error ? (
                 <ErrorScreen description={error} />
             ) : (
-                
-                <FlatList
-                    data={hotels}
-                    keyExtractor={item => item.id}
-                    renderItem={({ item }) => (
-                        <HotelItem
-                            hotel={item}
-                            onFavoriteChange={handleFavoriteChange}
-                            onPress={() => handleHotelPress(item.id)}
+                <>
+                    {hotels.length === 0 && noResultsMessage ? (
+                        <View style={styles.noResultsContainer}>
+                            <Text style={styles.noResultsText}>{noResultsMessage}</Text>
+                        </View>
+                    ) : (
+                        <FlatList
+                            data={hotels}
+                            keyExtractor={item => item.id}
+                            renderItem={({ item }) => (
+                                <HotelItem
+                                    hotel={{ ...item, isFavorite: getIsHotelFavorite(item.id) }} 
+                                    onFavoriteChange={handleFavoriteChange}
+                                    onPress={() => handleHotelPress(item.id)}
+                                />
+                            )}
+                            onEndReached={handleLoadMore}
+                            onEndReachedThreshold={0.5}
+                            ListFooterComponent={renderFooter}
+                            onMomentumScrollBegin={() => (onEndReachedCalledDuringMomentum.current = false)}
+                            onMomentumScrollEnd={() => (onEndReachedCalledDuringMomentum.current = true)}
                         />
                     )}
-                />
+                </>
             )}
         </View>
     );
 };
 
 const styles = StyleSheet.create({
-
-    noResults: {
+    container: {
+        flex: 1,
+    },
+    noResultsContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+    },
+    noResultsText: {
         textAlign: 'center',
         marginTop: 20,
+        fontSize: 16,
         color: 'gray',
+    },
+    footerLoader: {
+        paddingVertical: 20,
+        borderTopWidth: 1,
+        borderColor: '#CED0CE',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+        gap: 10,
     },
 });
 
 export default HotelListScreen;
-

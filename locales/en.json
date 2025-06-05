@@ -22,18 +22,17 @@
         "email": "Email",
         "password": "Password",
         "confirmPassword": "Confirm Password",
-       
         "forgotPassword": "Forgot Password?",
         "resetPassword": "Reset Password",
         "sendResetLink": "Send Reset Link",
         "name": "Name",
-        "ph1":"Enter your email",
-        "ph2":"Enter your password",
-        "ph3":"Confirm your password",
-        "sent":"We sent you a verification email. Once you've verified it, press Next to continue.",
-        "next":"Next",
-        "signUp":"Sign Up"
-
+        "ph1": "Enter your email",
+        "ph2": "Enter your password",
+        "ph3": "Confirm your password",
+        "sent": "We sent you a verification email. Once you've verified it, press Next to continue.",
+        "next": "Next",
+        "signUp": "Sign Up",
+        "forget":"forget password?"
     },
     "update": {
         "title": "Enter your personal details",
@@ -44,14 +43,33 @@
         "address": "Address",
         "addressRequired": "Address is required",
         "errorUploadImage": "Something went wrong while uploading the image",
-        "errorUpdateDetails": "Something went wrong, please try again later"
-      },
-    "back":"back",
+        "errorUpdateDetails": "Something went wrong, please try again later",
+        "SignUpOrLogin":"Sign up or login",
+        "EmailVerification": "Email verification"
+    },
+    "back": "back",
     "hotel": {
         "reviews": "Reviews",
         "likedThisHotel": "Liked this hotel",
         "photos": "Photos",
         "addReview": "Add Review",
         "viewMore": "View More"
+    },
+    "addReview": {
+        "hotel_name_placeholder": "Hotel Name",
+        "hotel_name_required": "Hotel Name is required",
+        "rating_label": "Your rating for hotel",
+        "rating_required": "Rating is required",
+        "rating_min": "Rating must be at least 1",
+        "rating_text_placeholder": "Tell us more about the hotel",
+        "rating_text_required": "Review text is required",
+        "addReview": "Add Review",
+        "success_message_title": "Success",
+        "success_message_body": "Review added successfully!",
+        "error_message_title": "Error",
+        "error_message_body": "Something went wrong while submitting the review.",
+        "upload_title": "Upload photos from your stay",
+        "choose_from_gallery": "Choose from Gallery",
+        "take_a_photo": "Take a Photo"
     }
 }

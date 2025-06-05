@@ -1,7 +1,7 @@
 
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert, Pressable } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import Slider from '@react-native-community/slider';
 // import { getUser} from '../../api/ApiService';
@@ -9,9 +9,10 @@ import ImagePickerComponent from './ImagePickerComponent';
 import { router, useLocalSearchParams } from 'expo-router';
 import debounce from 'lodash.debounce';
 import { getHotelNamesFromServer } from '../../api/searchesService';
-
-
-
+import { Ionicons } from '@expo/vector-icons';
+import { getAuth } from 'firebase/auth';
+import app from '../firebase/firebase'; 
+import { useTranslation } from 'react-i18next';
 type FormData = {
     hotelName: string;
     rating: number;
@@ -24,11 +25,25 @@ interface AddReviewProps {
 }
 
 const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
+    
     const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
         defaultValues: {
             rating: 1,
         }
     });
+    const [cUser, setCuser] = useState<any | null>(null);
+    const [currentDate, setCurrentDate] = useState<string>('');
+    const [imageUris, setImageUris] = useState<string[]>([]);
+    const [search, setSearch] = useState<string>('');
+    const [searchResults, setSearchResults] = useState<string[]>([]);
+    const [hotelSelected, setHotelSelected] = useState(false);
+    const auth = getAuth(app);
+    const ratingValue = watch('rating') ?? 0;
+    const isHotelPreselected = !!hotelId;
+    // const { uid } = useLocalSearchParams();
+    const [hotelList, setHotelList] = useState<string[]>([])
+    const { t,i18n } = useTranslation();
+    const isRTL = i18n.language === 'he';
     // במקום הייבוא של הפונקציה מהשרת
     const getHotelNamesFromServer = async (query: string) => {
         console.log('Searching for:', query);
@@ -46,19 +61,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
         );
     };
 
-    const [cUser, setCuser] = useState<any | null>(null);
-    const [currentDate, setCurrentDate] = useState<string>('');
-    const [imageUris, setImageUris] = useState<string[]>([]);
-    const [search, setSearch] = useState<string>('');
-    const [searchResults, setSearchResults] = useState<string[]>([]);
-    const [hotelSelected, setHotelSelected] = useState(false);
-
-
-    const ratingValue = watch('rating') ?? 0;
-    const isHotelPreselected = !!hotelId;
-    // const { uid } = useLocalSearchParams();
-    const [hotelList, setHotelList] = useState<string[]>([]);
-
+    
 
     const debouncedSearch = useMemo(() =>
         debounce(async (text: string) => {
@@ -128,6 +131,19 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
 
     return (
         <View style={styles.container}>
+            <Pressable
+                onPress={() =>
+                    router.push({
+                        pathname: '../Screens/UserFeed',
+                        params: {
+                            uid: auth.currentUser?.uid || '',
+                        }
+                    })
+                }
+                style={{ marginBottom: 16 }}
+            >
+                <Ionicons name="arrow-back" size={24} color="gray" />
+            </Pressable>
             <Text style={styles.dateText}>{currentDate}</Text>
             {cUser ? (
                 <Text style={styles.userName}>{cUser.firstName}</Text>
@@ -139,12 +155,12 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                 <Controller
                     control={control}
                     name="hotelName"
-                    rules={{ required: 'Hotel Name is required' }}
+                    rules={{ required: t("addReview.hotel_name_required") }}
                     render={({ field, fieldState: { error } }) => (
                         <>
                             <TextInput
-                                style={[styles.input, error && { borderColor: 'red', borderWidth: 1 }]}
-                                placeholder="Hotel Name"
+                                style={[styles.input, error && { borderColor: 'red', borderWidth: 1 }, { textAlign: isRTL ? 'right' : 'left' }]}
+                                placeholder={t("addReview.hotel_name_placeholder")}
                                 placeholderTextColor="#999"
                                 value={
                                     isHotelPreselected ? hotelName : field.value ?? ''
@@ -188,15 +204,15 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                 control={control}
                 name="rating"
                 rules={{
-                    required: 'Rating is required',
+                    required: t("addReview.rating_required"),
                     min: {
                         value: 1,
-                        message: 'Rating must be at least 1',
+                        message: t("addReview.rating_min"),
                     },
                 }}
                 render={({ field: { value, onChange }, fieldState: { error } }) => (
                     <>
-                        <Text style={styles.dateText}>your rating for hotel</Text>
+                        <Text style={styles.dateText}>{t("addReview.rating_label")}</Text>
                         <Slider
                             style={{ width: '100%', height: 40 }}
                             minimumValue={1}
@@ -217,12 +233,12 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                 <Controller
                     control={control}
                     name="ratingText"
-                    rules={{ required: 'ratingText is required' }}
+                    rules={{ required: t("addReview.rating_text_required") }}
                     render={({ field, fieldState: { error } }) => (
                         <>
                             <TextInput
-                                style={[styles.input, error && { borderColor: 'red', borderWidth: 1 }]}
-                                placeholder="Tell us more about the hotel"
+                                style={[styles.input, error && { borderColor: 'red', borderWidth: 1 }, { textAlign: isRTL ? 'right' : 'left' }]}
+                                placeholder={t("addReview.rating_text_placeholder")}
                                 placeholderTextColor="#999"
                                 value={field.value ?? ''}
                                 onChangeText={field.onChange}
@@ -236,7 +252,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                 <ImagePickerComponent onImagesSelected={(uris) => setImageUris(uris)} />
             </View>
             <TouchableOpacity style={styles.submitButton} onPress={handleSubmit(onSubmit)}>
-                <Text style={styles.submitButtonText}>Add Review</Text>
+                <Text style={styles.submitButtonText}>{t("addReview.addReview")}</Text>
             </TouchableOpacity>
         </View>
     );

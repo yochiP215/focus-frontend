@@ -16,7 +16,7 @@ import ScreenSearchFailed from '../Screens/ScreenSearchFailed';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDataLoader } from '../../hooks/useDataLoader';
 import Loader from '../../components/Loader';
-import HotelListScreen from './HotelListScreen';
+import HotelListScreen from '../Screens/HotelListScreen';
 import { useTranslation } from 'react-i18next';
 import '../../i18n';
 import { Picker } from '@react-native-picker/picker';
@@ -103,7 +103,7 @@ const UserFeed: React.FC<Props> = ({ }) => {
                 {lovedHotels.length > 0 &&
                     <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} />
                 }
-                <HotelListScreen lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} />
+                <HotelListScreen lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} type={"all"}/>
                 <View style={styles.languagePickerContainer}>
                     <Picker selectedValue={i18n.language} onValueChange={changeLanguage} style={styles.languagePicker}>
                         <Picker.Item label="English" value="en" />

@@ -6,6 +6,9 @@ import { Comment } from '../types/Comment';
 import { User } from '../types/User';
 import { addCommentToReview, saveCommentLocally, loadCommentsLocally, loadCommentsFromServer } from '@/services/commentService';
 import { fetchUserByUserId } from '@/services/userServise';
+import { deleteReview } from '@/services/reviewService';
+import { getAuth } from 'firebase/auth';
+import app from '../../focus-frontend/app/firebase/firebase';
 interface Props {
     review: Review;
     displayedReviews: Review[];
@@ -18,7 +21,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
     const [showComments, setShowComments] = useState<string | null>(null);
     const [usersMap, setUsersMap] = useState<Record<string, User>>({});
     const [commentsOffsetMap, setCommentsOffsetMap] = useState<Record<string, number>>({});
-
+    const auth = getAuth(app);
     const mockUsers: Record<string, User> = {
         '1': { id: '1', userName: 'Daniel levi', country: 'israel', profilePic: 'https://randomuser.me/api/portraits/men/31.jpg' },
         '2': { id: '2', userName: 'sara choen', country: 'USA', profilePic: 'https://randomuser.me/api/portraits/women/44.jpg' },
@@ -109,60 +112,60 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         const comments = await loadCommentsFromServer(reviewId, 0, COMMENTS_LIMIT);
         const userIds = [...new Set(comments.map(c => c.userId))];
         const newUsersMap = await fetchUsersByIds(userIds);
-      
+
         // עדכון תגובות בתוך מערך הביקורות
         setDisplayedReviews(prev =>
-          prev.map(r =>
-            r.id === reviewId ? { ...r, comments } : r
-          )
+            prev.map(r =>
+                r.id === reviewId ? { ...r, comments } : r
+            )
         );
-      
+
         // עדכון usersMap (גלובלי)
         setUsersMap(prev => ({
-          ...prev,
-          ...newUsersMap,
+            ...prev,
+            ...newUsersMap,
         }));
-      
+
         // עדכון offset
         setCommentsOffsetMap(prev => ({
-          ...prev,
-          [reviewId]: COMMENTS_LIMIT,
+            ...prev,
+            [reviewId]: COMMENTS_LIMIT,
         }));
-      };
-      
+    };
+
     const loadMoreComments = async (reviewId: string) => {
         const review = displayedReviews.find(r => r.id === reviewId);
         if (!review) return;
-      
+
         const currentOffset = commentsOffsetMap[reviewId] || 0;
         const newComments = await loadCommentsFromServer(reviewId, currentOffset, COMMENTS_LIMIT);
         if (newComments.length === 0) return;
-      
+
         const userIds = [...new Set(newComments.map(c => c.userId))];
         const newUsersMap = await fetchUsersByIds(userIds);
-      
+
         // עדכון תגובות בתוך מערך הביקורות
         setDisplayedReviews(prev =>
-          prev.map(r =>
-            r.id === reviewId
-              ? { ...r, comments: [...(r.comments || []), ...newComments] }
-              : r
-          )
+            prev.map(r =>
+                r.id === reviewId
+                    ? { ...r, comments: [...(r.comments || []), ...newComments] }
+                    : r
+            )
         );
-      
+
         // עדכון usersMap (גלובלי)
         setUsersMap(prev => ({
-          ...prev,
-          ...newUsersMap,
+            ...prev,
+            ...newUsersMap,
         }));
-      
+
         // עדכון offset
         setCommentsOffsetMap(prev => ({
-          ...prev,
-          [reviewId]: currentOffset + COMMENTS_LIMIT,
+            ...prev,
+            [reviewId]: currentOffset + COMMENTS_LIMIT,
         }));
-      };
-      
+    };
+
 
     const handleToggleComments = async (reviewId: string) => {
         if (showComments === reviewId) {
@@ -198,10 +201,21 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
     //         setShowComments(reviewId);
     //     }
     // };
-
+    const handleDeleteReview = async (reviewId: string) => {
+        try {
+            await deleteReview(reviewId);
+            setDisplayedReviews(prevReviews => prevReviews.filter(r => r.id !== reviewId));
+        } catch (error) {
+            console.error('Failed to delete review:', error);
+        }
+    }
     return (
-
         <View style={styles.reviewCard}>
+            {review.userId === auth.currentUser?.uid && (
+                <TouchableOpacity onPress={() => handleDeleteReview(review.id)}>
+                    <Icon name="trash" size={20} color="red" style={{ marginLeft: 8 }} />
+                </TouchableOpacity>
+            )}
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Image source={{ uri: user.profilePic }} style={styles.profilePic} />
                 <View style={{ flex: 1, marginLeft: 10 }}>

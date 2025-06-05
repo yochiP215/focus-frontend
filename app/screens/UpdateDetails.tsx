@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import * as ImagePicker from 'expo-image-picker';
-import { View, Text, TextInput, StyleSheet, Alert, Image, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, Image, TouchableOpacity,Pressable } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { Ionicons } from '@expo/vector-icons';
 import { Modal } from 'react-native';
@@ -18,13 +18,14 @@ import * as FileSystem from 'expo-file-system';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getAuth } from 'firebase/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { useTranslation } from 'react-i18next';
 
 const UpdateDetails: React.FC = () => {
     const router = useRouter();
     const { firstName, lastName, address, imageUrl } = useLocalSearchParams();
     const [image, setImage] = useState<string | null>(imageUrl as string ?? null);
     const [modalVisible, setModalVisible] = useState(false);
+    const { t } = useTranslation();
     const { control, handleSubmit, formState: { errors } } = useForm({
 
         defaultValues: {
@@ -96,11 +97,15 @@ const UpdateDetails: React.FC = () => {
         })();
     }, []);
     return (
+        
         <View style={styles.container}>
+             <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
+             <Ionicons name="arrow-back" size={24} color="gray" />
+            </Pressable>
             <TouchableOpacity onPress={() => { router.push('../../Screens/SettingsScreen') }}>
-                <Ionicons name="settings" size={24} color="blue" />
+                <Ionicons name="settings" size={24} color="#4F63AC" />
             </TouchableOpacity>
-            <Text style={styles.title}>Enter your personal details</Text>
+            <Text style={styles.title}>{t("update.title")}</Text>
             <View style={styles.profileImageWrapper}>
                 <Image
                     source={
@@ -137,11 +142,11 @@ const UpdateDetails: React.FC = () => {
                 <Controller
                     control={control}
                     name="firstName"
-                    rules={{ required: 'First Name is required' }}
+                    rules={{ required: t("update.firstNameRequired") }}
                     render={({ field }) => (
                         <TextInput
                             style={styles.input}
-                            placeholder="First Name"
+                            placeholder={t("update.firstName")}
                             value={field.value ?? ''}
                             onChangeText={field.onChange}
                         />
@@ -156,11 +161,11 @@ const UpdateDetails: React.FC = () => {
                 <Controller
                     control={control}
                     name="lastName"
-                    rules={{ required: 'Last Name is required' }}
+                    rules={{ required: t("update.lastNameRequired") }}
                     render={({ field }) => (
                         <TextInput
                             style={styles.input}
-                            placeholder="Last Name"
+                            placeholder={t("update.lastName")}
                             value={field.value ?? ''}
                             onChangeText={field.onChange}
                         />
@@ -175,11 +180,11 @@ const UpdateDetails: React.FC = () => {
                 <Controller
                     control={control}
                     name="address"
-                    rules={{ required: 'Address is required' }}
+                    rules={{ required: t("update.addressRequired") }}
                     render={({ field }) => (
                         <TextInput
                             style={styles.input}
-                            placeholder="Address"
+                            placeholder={t("update.address")}
                             value={field.value ?? ''}
                             onChangeText={field.onChange}
                         />
@@ -191,14 +196,15 @@ const UpdateDetails: React.FC = () => {
             )}
 
             <TouchableOpacity style={styles.Button} onPress={handleSubmit(onSubmit)}>
-                <Text style={styles.Button}>→   NEXT</Text>
+                <Text style={styles.ButtonText}>{t("auth.next")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.Button} onPress={() => router.push('../../Screens/EmailVerification')}>
-                <Text style={styles.Button}>Email verification</Text>
+                <Text style={styles.ButtonText}>{t("update.EmailVerification")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.Button} onPress={checkAuth}>
-                <Text style={styles.Button}>Sign up or login</Text>
+                <Text style={styles.ButtonText}>{t("update.SignUpOrLogin")}</Text>
             </TouchableOpacity>
+           
 
         </View>
     );
@@ -207,10 +213,11 @@ const UpdateDetails: React.FC = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: 'center',
+        justifyContent: 'flex-start', 
         paddingHorizontal: 20,
+        paddingTop: 40,
         backgroundColor: '#fff',
-    },
+      },
     profileImageWrapper: {
         alignItems: 'center',
         marginBottom: 20,
@@ -257,10 +264,10 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         alignItems: 'center',
         marginTop: 10,
-        width: '40%',
+        width: '50%',
         alignSelf: 'flex-end',
     },
-    nextButtonText: {
+    ButtonText: {
         color: 'white',
         fontSize: 16,
     },

@@ -49,4 +49,13 @@ export const fetchReviewsByHotelId2 = async ({ hotelId, filterRating, limit, off
     throw error; 
   }
 };
+export const deleteReview = async (reviewId: string) => {
+  try {
+    const response = await axios.delete(`${API_URL}/${reviewId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Failed to delete review:', error);
+    throw error;
+  }
+};
 
