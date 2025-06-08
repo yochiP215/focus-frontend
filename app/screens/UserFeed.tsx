@@ -72,7 +72,7 @@ const UserFeed: React.FC<Props> = ({ }) => {
                                 if (user === "false" || user === null) {
                                     router.push(`../Screens/Auth`);
                                 } else {
-                                    router.push(`../Screens/AddReview`);
+                                    router.push(`../Screens/addReview`);
                                 }
                             }}
                         >

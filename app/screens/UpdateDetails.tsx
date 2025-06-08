@@ -38,6 +38,7 @@ const UpdateDetails: React.FC = () => {
 
             };
             const result = await updateUserDetails(uid, updatedDetails);
+            console.log(result);
             if (result.message?.toLowerCase().includes('user')) {
                 Alert.alert('Success', 'Your details have been updated successfully');
                 router.push({
@@ -76,22 +77,20 @@ const UpdateDetails: React.FC = () => {
         const fetchUserDetails = async () => {
             try {
                 const uid = user?.uid;
-                if (!uid) {
+                if (!uid) return;
+                const userData = await getUser(uid);
+                console.log(userData);
+                if (!userData) {
                     return;
                 }
-
-                const response = await getUser(uid);
-                const userData = response;
-                if (userData) {
-                    reset({
-                        firstName: userData.first_name || '',
-                        lastName: userData.last_name || '',
-                        address: userData.address || '',
-                        imageUrl: userData.profilePicture || ''
-                    });
-                    if (userData.profilePicture) {
-                        setImage(userData.profilePicture);
-                    }
+                reset({
+                    firstName: userData?.first_name || '',
+                    lastName: userData?.last_name || '',
+                    address: userData?.address || '',
+                    imageUrl: userData?.profilePicture || ''
+                });
+                if (userData?.profilePicture) {
+                    setImage(userData.profilePicture);
                 }
             } catch (error) {
                 Alert.alert('Error', 'Failed to load user details');
@@ -100,6 +99,7 @@ const UpdateDetails: React.FC = () => {
 
         fetchUserDetails();
     }, [user]);
+
 
 
     useEffect(() => {
@@ -135,19 +135,24 @@ const UpdateDetails: React.FC = () => {
             <Modal visible={modalVisible} animationType="slide" transparent={true}>
                 <View style={styles.modalBackground}>
                     <View style={styles.modalContainer}>
-                        <ProfilePictureUploader onClose={async (imageUri) => {
-                            if (imageUri) {
-                                try {
-                                    const newImageUrl = await uploadImageToFirebase(imageUri);
-                                    setImage(newImageUrl);
-                                    reset((prev) => ({ ...prev, imageUrl: newImageUrl }));
+                        {/* <ProfilePictureUploader onClose={async (imageUri) => {
+                            // if (imageUri) {
+                            //     try {
+                            //         const newImageUrl = await uploadImageToFirebase(imageUri);
+                            //         setImage(newImageUrl);
+                            //         reset((prev) => ({ ...prev, imageUrl: newImageUrl }));
 
-                                } catch (error) {
-                                    Alert.alert('Error', 'Something went wrong while uploading the image');
-                                }
-                            }
+                            //     } catch (error) {
+                            //         Alert.alert('Error', 'Something went wrong while uploading the image');
+                            //     }
+                            // }
                             setModalVisible(false);
-                        }} />
+                        }} /> */}
+                        <ProfilePictureUploader onClose={async(imageUri)=>{
+                            setImage(imageUri)
+                        }}>
+
+                        </ProfilePictureUploader>
                     </View>
                 </View>
             </Modal>

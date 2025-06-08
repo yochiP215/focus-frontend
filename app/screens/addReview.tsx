@@ -103,7 +103,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
 
 
         try {
-            await addReviewToHotel(selectedHotelId, review, user.uid); 
+            await addReviewToHotel(selectedHotelId, review, uid); 
             Alert.alert('Success', 'Review added successfully!');
             router.push('../Screens/UserFeed');
         } catch (error) {
@@ -147,7 +147,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                     router.push({
                         pathname: '../Screens/UserFeed',
                         params: {
-                            uid: auth.currentUser?.uid || '',
+                            uid: uid || '',
                         }
                     })
                 }
@@ -157,7 +157,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
             </Pressable>
             <Text style={styles.dateText}>{currentDate}</Text>
             {cUser ? (
-                <Text style={styles.userName}>{cUser.firstName}</Text>
+                <Text style={styles.userName}>{cUser.first_name}</Text>
 
             ) : (
                 <Text style={styles.userName}>Loading...</Text>

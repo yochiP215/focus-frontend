@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = "http://localhost:8080/focus/";
+const API_URL = "http://10.0.2.2:8080/api/hotel";
 
 export const getHotelNamesFromServer = async (
     searchText: string,
@@ -8,7 +8,7 @@ export const getHotelNamesFromServer = async (
     limit: number = 10
 ) => {
     try {
-        const response = await axios.get(`${API_URL}/api/hotel/getHotelsBySearch/`, {
+        const response = await axios.get(`${API_URL}/getHotelsBySearch/`, {
             params: {
                 query: searchText,
                 page,
