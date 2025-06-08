@@ -70,10 +70,10 @@
 
 
 //הקוד // של ה- HotelDashboard
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getAuth } from 'firebase/auth';
 import app from '@/app/firebase/firebase';
 import { getHotelById } from '@/api/hotelService';
@@ -83,11 +83,10 @@ import Loader from '@/components/Loader';
 import ErrorScreen from '../Screens/ErrorScreen';
 import { useTranslation } from 'react-i18next';
 type Props = {
-  hotelId: string;
-};
+  hotel: Hotel;
+}
 
-
-const HotelDashboard = ({ hotelId }: Props) => {
+const HotelDashboard = ({ hotel }: Props) => {
   const [hotelData, setHotelData] = useState<Hotel | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -95,27 +94,43 @@ const HotelDashboard = ({ hotelId }: Props) => {
   const [showReviews, setShowReviews] = useState<boolean>(false);
   const router = useRouter();
   const { t } = useTranslation();
+  const params = useLocalSearchParams();
 
+  // useEffect(() => {
 
-  useEffect(() => {
+  //   const fetchHotelData = async () => {
+  //     try {
+  //       setLoading(true);
+  //       setError(null);
+  //       const data = await getHotelById(hotelId);
+  //       setHotelData(data);
+  //     } catch (err: any) {
+  //       console.error("Failed to fetch hotel data:", err);
+  //       setError(err.message || 'Failed to load hotel data.');
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchHotelData();
 
-    const fetchHotelData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const data = await getHotelById(hotelId);
-        setHotelData(data);
-      } catch (err: any) {
-        console.error("Failed to fetch hotel data:", err);
-        setError(err.message || 'Failed to load hotel data.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchHotelData();
-
-  }, [hotelId]);
+  // }, [hotelId]);
   //זמני עד שיהיה API אמיתי
+  useEffect(() => {
+    try {
+      if (params?.hotel) {
+        const parsed = JSON.parse(params.hotelData as string);
+        console.log("Hotel data loaded:", parsed);
+        setHotelData(parsed);
+      } else {
+        setError("Hotel data is missing.");
+      }
+    } catch (err) {
+      setError("Failed to parse hotel data.");
+    } finally {
+      setLoading(false);
+    }
+  }, [params]);
+
   useEffect(() => {
     setLoading(true);
     setError(null);
@@ -221,8 +236,8 @@ const HotelDashboard = ({ hotelId }: Props) => {
     }
 
 
-    router.push(`../../Screens/AddReview?hotelId=${hotelId}&uid=${uid}hotelName=${"hotelName"}`);
-    console.log('navigate to AddReview with:', hotelId, uid, "hotelName");
+    router.push(`../../Screens/AddReview?hotelId=${hotel.id}&uid=${uid}&hotelName=${hotel.name}`);
+    console.log('navigate to AddReview with:', hotel.id, uid, hotel.name);
 
 
     if (loading) {
@@ -324,7 +339,7 @@ const HotelDashboard = ({ hotelId }: Props) => {
 
         {(
           <View style={{ marginTop: 30, height: 400 }}>
-            <HotelReviews filterRating={selectedRating} hotelid={hotelId} />
+            <HotelReviews filterRating={selectedRating} hotelid={hotel.id} />
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <TouchableOpacity
                 style={styles.addReviewButton}

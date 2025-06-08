@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:3001'; 
+const API_URL = 'http://localhost:8081'; 
 //בשביל הדמה 
 export const fetchHotels = async (
   offset = 0,

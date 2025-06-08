@@ -40,7 +40,7 @@ const HotelItem: React.FC<HotelItemProps> = ({ hotel, onFavoriteChange, onPress 
 
   return (
     <TouchableOpacity onPress={onPress} style={styles.hotelItem}>
-      <Image source={{ uri: hotel.imageUrl }} style={styles.hotelImage} />
+      <Image source={{ uri: hotel.pictures[0] }} style={styles.hotelImage} />
       <View style={styles.hotelInfo}>
         <Text style={styles.hotelName}>{hotel.name}</Text>
         <Text style={styles.hotelCity}>{hotel.city}</Text>
