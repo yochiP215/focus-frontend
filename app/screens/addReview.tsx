@@ -4,15 +4,16 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert, Pressable } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import Slider from '@react-native-community/slider';
-// import { getUser} from '../../api/ApiService';
+import { getUser } from '../../api/AuthService';
 import ImagePickerComponent from './ImagePickerComponent';
 import { router, useLocalSearchParams } from 'expo-router';
 import debounce from 'lodash.debounce';
 import { getHotelNamesFromServer } from '../../api/searchesService';
 import { Ionicons } from '@expo/vector-icons';
 import { getAuth } from 'firebase/auth';
-import app from '../firebase/firebase'; 
+import app from '../firebase/firebase';
 import { useTranslation } from 'react-i18next';
+import { addReviewToHotel } from '../../api/reviewService';
 type FormData = {
     hotelName: string;
     rating: number;
@@ -22,10 +23,14 @@ interface AddReviewProps {
     hotelId?: string;
     uid: string;
     hotelName?: string;
-}
+};
+type HotelSuggestion = {
+    id: string;
+    name: string;
+};
 
 const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
-    
+
     const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
         defaultValues: {
             rating: 1,
@@ -35,33 +40,35 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
     const [currentDate, setCurrentDate] = useState<string>('');
     const [imageUris, setImageUris] = useState<string[]>([]);
     const [search, setSearch] = useState<string>('');
-    const [searchResults, setSearchResults] = useState<string[]>([]);
+    const [searchResults, setSearchResults] = useState<HotelSuggestion[]>([]);
+    const [selectedHotelId, setSelectedHotelId] = useState<string | null>(null);
     const [hotelSelected, setHotelSelected] = useState(false);
     const auth = getAuth(app);
+    const user = auth.currentUser;
     const ratingValue = watch('rating') ?? 0;
     const isHotelPreselected = !!hotelId;
-    // const { uid } = useLocalSearchParams();
     const [hotelList, setHotelList] = useState<string[]>([])
-    const { t,i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const isRTL = i18n.language === 'he';
+
     // במקום הייבוא של הפונקציה מהשרת
-    const getHotelNamesFromServer = async (query: string) => {
-        console.log('Searching for:', query);
-        const dummyHotels = [
-            'Hilton Tel Aviv',
-            'Dan Eilat',
-            'Ritz-Carlton Herzliya',
-            'David Intercontinental',
-            'Isrotel Dead Sea',
-            'King David Jerusalem'
-        ];
+    // const getHotelNamesFromServer = async (query: string) => {
+    //     console.log('Searching for:', query);
+    //     const dummyHotels = [
+    //         'Hilton Tel Aviv',
+    //         'Dan Eilat',
+    //         'Ritz-Carlton Herzliya',
+    //         'David Intercontinental',
+    //         'Isrotel Dead Sea',
+    //         'King David Jerusalem'
+    //     ];
 
-        return dummyHotels.filter(hotel =>
-            hotel.toLowerCase().includes(query.toLowerCase())
-        );
-    };
+    //     return dummyHotels.filter(hotel =>
+    //         hotel.toLowerCase().includes(query.toLowerCase())
+    //     );
+    // };
 
-    
+
 
     const debouncedSearch = useMemo(() =>
         debounce(async (text: string) => {
@@ -83,15 +90,20 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
     }, [search]);
 
     const onSubmit = async (data: FormData) => {
+        if (!selectedHotelId || !user?.uid) {
+            Alert.alert("Error", "Missing hotelId or user ID");
+            return;
+        }
+
         const review = {
-            ...data,
-            images: imageUris,
-            date: currentDate,
-            userName: cUser?.firstName || 'Anonymous',
+            rating: data.rating,
+            text: data.ratingText,          
+            pictures: imageUris,            
         };
 
+
         try {
-            // await addReviewToHotel(data.hotelName, review);
+            await addReviewToHotel(selectedHotelId, review, user.uid); 
             Alert.alert('Success', 'Review added successfully!');
             router.push('../Screens/UserFeed');
         } catch (error) {
@@ -99,7 +111,6 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
             Alert.alert('Error', 'Something went wrong while submitting the review.');
         }
     };
-
 
     useEffect(() => {
         const date = new Date();
@@ -115,8 +126,8 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
             const fetchUser = async () => {
                 try {
                     if (typeof uid === 'string') {
-                        // const user = await getUser(uid);
-                        // setCUser(user);
+                        const user = await getUser(uid);
+                        setCuser(user);
                     }
 
                 } catch (error) {
@@ -182,12 +193,13 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                                             key={index}
                                             onPress={() => {
                                                 field.onChange(result);
-                                                setSearch(result);
+                                                setSearch(result.name);
+                                                setSelectedHotelId(result.id);
                                                 setSearchResults([]);
                                                 setHotelSelected(true);
                                             }}
                                         >
-                                            <Text style={styles.suggestionText}>{result}</Text>
+                                            <Text style={styles.suggestionText}>{result.name}</Text>
                                         </TouchableOpacity>
                                     ))}
                                 </View>

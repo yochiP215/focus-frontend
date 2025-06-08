@@ -1,38 +1,28 @@
-
-
 import React, { useState, useEffect } from 'react';
 import * as ImagePicker from 'expo-image-picker';
-import { View, Text, TextInput, StyleSheet, Alert, Image, TouchableOpacity,Pressable } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, Image, TouchableOpacity, Pressable } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { Ionicons } from '@expo/vector-icons';
 import { Modal } from 'react-native';
-import { RouteProp, useRoute } from '@react-navigation/native';
-import { updateUserDetails } from '../../api/AuthService'
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { updateUserDetails, getUser } from '../../api/AuthService'
 import ProfilePictureUploader from '../../components/ProfilePictureUploader';
 import app from '../firebase/firebase'
-import UserFeed from './UserFeed';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import * as FileSystem from 'expo-file-system';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getAuth } from 'firebase/auth';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 
 const UpdateDetails: React.FC = () => {
     const router = useRouter();
-    const { firstName, lastName, address, imageUrl } = useLocalSearchParams();
-    const [image, setImage] = useState<string | null>(imageUrl as string ?? null);
+    const [image, setImage] = useState<string | null>(null);
     const [modalVisible, setModalVisible] = useState(false);
     const { t } = useTranslation();
-    const { control, handleSubmit, formState: { errors } } = useForm({
-
+    const { control, handleSubmit, formState: { errors }, reset } = useForm({
         defaultValues: {
-            firstName: firstName as string ?? '',
-            lastName: lastName as string ?? '',
-            address: address as string ?? '',
-            imageUrl: imageUrl as string ?? '',
+            firstName: '',
+            lastName: '',
+            address: '',
+            imageUrl: '',
         },
     });
     const auth = getAuth(app);
@@ -44,28 +34,21 @@ const UpdateDetails: React.FC = () => {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 address: data.address,
-                imageUrl: image,
+                imageUrl: data.imageUrl,
 
             };
-            router.push({
-                pathname: './UserFeed',
-                params: {
-                    uid: user?.uid || '',
-                }
-            });
-            // const result = await updateUserDetails(uid, updatedDetails);
-            // if (result.success) {
-            //     Alert.alert('Success', 'Your details have been updated successfully');
-            // router.push({
-            //     pathname: './UserFeed',
-            //     params: {
-            //       uid: user?.uid || '',
-            //     }
-            //   });
-            // } else {
-            //     Alert.alert('Error', 'There was an issue updating your details');
-
-            // }
+            const result = await updateUserDetails(uid, updatedDetails);
+            if (result.message?.toLowerCase().includes('user')) {
+                Alert.alert('Success', 'Your details have been updated successfully');
+                router.push({
+                    pathname: './UserFeed',
+                    params: {
+                        uid: user?.uid || '',
+                    }
+                });
+            } else {
+                Alert.alert('Error', 'There was an issue updating your details');
+            }
         } catch (error) {
             Alert.alert('Error', 'Something went wrong, please try again later');
         }
@@ -81,14 +64,43 @@ const UpdateDetails: React.FC = () => {
         return downloadURL;
     };
     const checkAuth = async () => {
-        const isConnect = await AsyncStorage.getItem('user');
-        if (isConnect == "true") {
-            Alert.alert("you are already connect")
+        if (user) {
+            Alert.alert("You are already logged in");
+
         }
         else {
             router.push('../../Screens/Auth')
         }
     }
+    useEffect(() => {
+        const fetchUserDetails = async () => {
+            try {
+                const uid = user?.uid;
+                if (!uid) {
+                    return;
+                }
+
+                const response = await getUser(uid);
+                const userData = response;
+                if (userData) {
+                    reset({
+                        firstName: userData.first_name || '',
+                        lastName: userData.last_name || '',
+                        address: userData.address || '',
+                        imageUrl: userData.profilePicture || ''
+                    });
+                    if (userData.profilePicture) {
+                        setImage(userData.profilePicture);
+                    }
+                }
+            } catch (error) {
+                Alert.alert('Error', 'Failed to load user details');
+            }
+        };
+
+        fetchUserDetails();
+    }, [user]);
+
 
     useEffect(() => {
         (async () => {
@@ -97,10 +109,10 @@ const UpdateDetails: React.FC = () => {
         })();
     }, []);
     return (
-        
+
         <View style={styles.container}>
-             <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
-             <Ionicons name="arrow-back" size={24} color="gray" />
+            <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
+                <Ionicons name="arrow-back" size={24} color="gray" />
             </Pressable>
             <TouchableOpacity onPress={() => { router.push('../../Screens/SettingsScreen') }}>
                 <Ionicons name="settings" size={24} color="#4F63AC" />
@@ -128,6 +140,8 @@ const UpdateDetails: React.FC = () => {
                                 try {
                                     const newImageUrl = await uploadImageToFirebase(imageUri);
                                     setImage(newImageUrl);
+                                    reset((prev) => ({ ...prev, imageUrl: newImageUrl }));
+
                                 } catch (error) {
                                     Alert.alert('Error', 'Something went wrong while uploading the image');
                                 }
@@ -201,10 +215,12 @@ const UpdateDetails: React.FC = () => {
             <TouchableOpacity style={styles.Button} onPress={() => router.push('../../Screens/EmailVerification')}>
                 <Text style={styles.ButtonText}>{t("update.EmailVerification")}</Text>
             </TouchableOpacity>
+
             <TouchableOpacity style={styles.Button} onPress={checkAuth}>
                 <Text style={styles.ButtonText}>{t("update.SignUpOrLogin")}</Text>
             </TouchableOpacity>
-           
+
+
 
         </View>
     );
@@ -213,11 +229,11 @@ const UpdateDetails: React.FC = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: 'flex-start', 
+        justifyContent: 'flex-start',
         paddingHorizontal: 20,
         paddingTop: 40,
         backgroundColor: '#fff',
-      },
+    },
     profileImageWrapper: {
         alignItems: 'center',
         marginBottom: 20,

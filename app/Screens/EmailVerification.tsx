@@ -4,6 +4,10 @@ import { getAuth } from 'firebase/auth';
 import app from '../firebase/firebase';
 import { sendVerificationCode, verifyCode } from '../../api/AuthService';
 import Loader from '../../components/Loader';
+import NotFoundScreen from '../Screens/NotFoundScreen';
+import { useRouter } from 'expo-router';
+
+
 
 const EmailVerification = () => {
     const auth = getAuth(app);
@@ -12,6 +16,8 @@ const EmailVerification = () => {
     const [loadingSend, setLoadingSend] = useState(false);
     const [loadingVerify, setLoadingVerify] = useState(false);
     const [codeSent, setCodeSent] = useState(false);
+   
+    const router = useRouter();
 
     const handleSendCode = async () => {
         if (!user?.email) {
@@ -28,10 +34,14 @@ const EmailVerification = () => {
             } else {
                 Alert.alert('Error', 'Failed to send verification code.');
             }
-        } catch (error) {
-            Alert.alert('Error', 'Failed to send verification code.');
+        } catch (error: any) {
+            if (error.response && error.response.status === 404) {
+                router.push('../../Screens/NotFoundScreen');
+            } else {
+                Alert.alert('Error', 'Verification failed.');
+            }
         } finally {
-            setLoadingSend(false);
+            setLoadingVerify(false);
         }
     };
 
@@ -83,6 +93,7 @@ const EmailVerification = () => {
                         disabled={loadingVerify}
                     />
                     {loadingVerify && <Loader />}
+
                 </>
             )}
         </View>
