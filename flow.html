@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus-Flow - תזרים משתמש</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --primary-color: #007bff;
+            --decision-color: #ffc107;
+            --action-color: #28a745;
+            --error-color: #dc3545;
+            --text-color: #333;
+            --line-color: #ced4da;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 40px;
+        }
+
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .flow-section {
+            width: 100%;
+            margin-bottom: 40px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            background: rgba(255,255,255,0.5);
+        }
+        
+        .flow-section h2 {
+            text-align: center;
+            color: #555;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-size: 1.5em;
+        }
+        
+        .step-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .branch-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .step {
+            background-color: var(--card-bg);
+            border: 1px solid var(--line-color);
+            border-left: 5px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            text-align: center;
+            min-width: 220px;
+            max-width: 300px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+        
+        .step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .step.decision {
+            border-left-color: var(--decision-color);
+            background-color: #fff9e6;
+        }
+        
+        .step.action {
+            border-left-color: var(--action-color);
+        }
+
+        .step.io { /* Input/Output */
+            border-left-color: #6c757d;
+            background-color: #f8f9fa;
+        }
+        
+        .step.error {
+            border-left-color: var(--error-color);
+            background-color: #fbebed;
+        }
+
+        .step h4 {
+            margin: 0 0 5px 0;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .step p {
+            margin: 0;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .arrow {
+            font-size: 2em;
+            color: var(--line-color);
+            font-weight: bold;
+            line-height: 1;
+        }
+        
+        .branch-label {
+            font-weight: 600;
+            color: #777;
+            background: #e9ecef;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="flowchart">
+        <h1>תזרים משתמש - Focus Flow</h1>
+
+        <!-- Section 1: Onboarding -->
+        <section class="flow-section">
+            <h2>שלב 1: כניסה והדרכה</h2>
+            <div class="step-container">
+                <div class="step io"><h4>התחלת האפליקציה</h4><p>מסך Splash עם לוגו למשך 4 שניות</p></div>
+                <div class="arrow">↓</div>
+                <div class="step decision"><h4>האם זו כניסה ראשונה?</h4></div>
+                <div class="arrow">↓</div>
+                <div class="branch-container">
+                    <div class="branch">
+                        <span class="branch-label">כן</span>
+                        <div class="step"><h4>מסך הדרכה 1</h4><p>כפתור "Next"</p></div>
+                        <div class="arrow">↓</div>
+                        <div class="step"><h4>מסך הדרכה 2</h4><p>כפתורים: "Next", "Skip"</p></div>
+                        <div class="arrow">↓</div>
+                        <div class="step"><h4>מסך הדרכה 3</h4><p>כפתור "Skip" (מעביר לעמוד הראשי)</p></div>
+                    </div>
+                    <div class="branch">
+                        <span class="branch-label">לא</span>
+                        <div class="step action"><h4>מעבר ישיר לעמוד הראשי</h4></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: UserFeed -->
+        <section class="flow-section">
+            <h2>שלב 2: העמוד הראשי (UserFeed)</h2>
+            <div class="step-container">
+                <div class="step io"><h4>תצוגת עמוד UserFeed</h4><p>פרופיל, חיפוש, קרוסלות, רשימה אינסופית</p></div>
+                <div class="arrow">↓</div>
+                <div class="branch-container">
+                    <div class="branch">
+                        <div class="step"><h4>לחיצה על מלון</h4><p>מכל מקום באפליקציה</p></div>
+                        <div class="arrow">↓</div>
+                        <div class="step action"><h4>מעבר לדשבורד המלון</h4></div>
+                    </div>
+                    <div class="branch">
+                        <div class="step"><h4>אינטראקציה עם חיפוש</h4><p>(פירוט בשלב הבא)</p></div>
+                    </div>
+                    <div class="branch">
+                        <div class="step"><h4>לחיצה על פרופיל</h4><p>(פירוט בשלב פרופיל)</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Search Flow -->
+        <section class="flow-section">
+            <h2>שלב 3: זרימת החיפוש</h2>
+            <div class="step-container">
+                <div class="step io"><h4>אינטראקציה עם שורת החיפוש</h4></div>
+                <div class="arrow">↓</div>
+                <div class="step decision"><h4>איזו פעולה בוצעה?</h4></div>
+                <div class="arrow">↓</div>
+                 <div class="branch-container">
+                    <div class="branch">
+                        <span class="branch-label">הקלדה</span>
+                        <div class="step"><h4>הצגת השלמות אוטומטיות</h4></div>
+                    </div>
+                    <div class="branch">
+                        <span class="branch-label">לחיצה על זכוכית מגדלת</span>
+                        <div class="step decision"><h4>האם יש טקסט בחיפוש?</h4></div>
+                        <div class="arrow">↓</div>
+                        <div class="branch-container">
+                            <div class="branch">
+                                <span class="branch-label">כן</span>
+                                <div class="step decision"><h4>האם נמצאו תוצאות?</h4></div>
+                                 <div class="arrow">↓</div>
+                                <div class="branch-container">
+                                    <div class="branch">
+                                         <span class="branch-label">כן</span>
+                                         <div class="step action"><h4>דף תוצאות חיפוש</h4></div>
+                                    </div>
+                                    <div class="branch">
+                                         <span class="branch-label">לא</span>
+                                         <div class="step error"><h4>הודעת שגיאה + חיפושים אחרונים</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="branch">
+                                <span class="branch-label">לא</span>
+                                <div class="step error"><h4>הודעת שגיאה</h4></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Hotel Dashboard -->
+        <section class="flow-section">
+            <h2>שלב 4: דשבורד מלון וביקורות</h2>
+            <div class="step-container">
+                <div class="step io"><h4>תצוגת דשבורד מלון</h4><p>תמונות, נתונים, ניווט, ביקורות</p></div>
+                <div class="arrow">↓</div>
+                <div class="step decision"><h4>לחיצה על 'הוסף ביקורת'</h4></div>
+                <div class="arrow">↓</div>
+                <div class="branch-container">
+                    <div class="branch">
+                        <span class="branch-label">משתמש מחובר</span>
+                        <div class="step action"><h4>מעבר לדף הוספת ביקורת</h4></div>
+                    </div>
+                    <div class="branch">
+                        <span class="branch-label">משתמש לא מחובר</span>
+                        <div class="step action"><h4>מעבר למסך התחברות/הרשמה</h4></div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="step io"><h4>צפייה וסינון ביקורות</h4><p>לחיצה על כוכב מציגה דירוגים תואמים</p></div>
+            </div>
+        </section>
+
+        <!-- Section 5: Profile & Settings -->
+        <section class="flow-section">
+            <h2>שלב 5: פרופיל וניהול חשבון</h2>
+            <div class="step-container">
+                <div class="step io"><h4>לחיצה על אזור הפרופיל (UserFeed)</h4></div>
+                <div class="arrow">↓</div>
+                <div class="step decision"><h4>על מה נלחץ?</h4></div>
+                <div class="arrow">↓</div>
+                <div class="branch-container">
+                    <div class="branch">
+                        <span class="branch-label">תמונת פרופיל</span>
+                        <div class="step decision"><h4>האם מחובר?</h4></div>
+                        <div class="arrow">↓</div>
+                        <div class="branch-container">
+                            <div class="branch">
+                                <span class="branch-label">כן</span>
+                                <div class="step action"><h4>עמוד פרופיל אישי + כפתור הגדרות</h4></div>
+                                <div class="arrow">↓</div>
+                                <div class="step"><h4>תפריט הגדרות</h4><p>שינוי סיסמה / יציאה / מחיקת חשבון</p></div>
+                            </div>
+                            <div class="branch">
+                                <span class="branch-label">לא</span>
+                                <div class="step action"><h4>מסך התחברות / הרשמה</h4></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="branch">
+                        <span class="branch-label">כפתור '+'</span>
+                        <div class="step decision"><h4>האם מחובר?</h4></div>
+                         <div class="arrow">↓</div>
+                        <div class="branch-container">
+                             <div class="branch">
+                                <span class="branch-label">כן</span>
+                                <div class="step action"><h4>מעבר לדף הוספת ביקורת</h4></div>
+                            </div>
+                            <div class="branch">
+                                <span class="branch-label">לא</span>
+                                <div class="step action"><h4>מסך התחברות / הרשמה</h4></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>
