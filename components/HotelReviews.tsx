@@ -179,21 +179,14 @@ import { useFonts, Roboto_400Regular } from "@expo-google-fonts/roboto";
 import { Lora_400Regular } from "@expo-google-fonts/lora";
 import { Merriweather_400Regular } from "@expo-google-fonts/merriweather";
 import ReviewCard from './ReviewCard';
-import { fetchReviewsByHotelId2 } from '@/services/reviewService';
+import { fetchReviewsByHotelId } from '@/services/reviewService';
 import { useTranslation } from 'react-i18next';
+import {User} from '../types/User';
 interface Props {
-    hotelid: string;
+    hotelId: string;
     filterRating?: number | null;
 }
-
-type User = {
-    id: string;
-    userName: string;
-    profilePic: string;
-    country: string;
-};
-
-const HotelReviews: React.FC<Props> = ({ filterRating, hotelid }) => {
+const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
     const { t } = useTranslation();
     const [fontsLoaded] = useFonts({
         Roboto_400Regular,
@@ -204,45 +197,52 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelid }) => {
     const [reviews, setReviews] = useState<Review[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
-    const [offset, setOffset] = useState<number>(0);
+    const [page, setPage] = useState<number>(0);
     const [hasMore, setHasMore] = useState<boolean>(true);
 
     const router = useRouter();
 
-    const loadReviews = async (reset: boolean = false) => {
-        try {
-            setLoading(true);
+    
+// ----- Load Function -----
+const loadReviews = async (reset: boolean = false) => {
+    // מניעת קריאות כפולות או מיותרות
+    if (loading || (!hasMore && !reset)) {
+        return;
+    }
 
-            const LIMIT = filterRating ? 10 : 3;
+    try {
+        setLoading(true);
+        // קביעת העמוד הנוכחי לטעינה
+        const currentPage = reset ? 0 : page;
+        const LIMIT = filterRating ? 10 : 3;
 
-            const response = await fetchReviewsByHotelId2({
-                hotelId:hotelid,
-                filterRating: filterRating || undefined,
-                limit: LIMIT,
-                offset: reset ? 0 : offset,
-               
-            });
+        const response = await fetchReviewsByHotelId({
+            hotelId: hotelId, 
+            rating: filterRating || undefined,
+            limit: LIMIT,
+            page: currentPage,
+        });
 
-            if (reset) {
-                setReviews(response);
-                setOffset(LIMIT);
-            } else {
-                setReviews(prev => [...prev, ...response]);
-                setOffset(prev => prev + LIMIT);
-            }
-
-            setHasMore(response.length === LIMIT);
-        } catch (err) {
-            setError('Failed to load reviews');
-        } finally {
-            setLoading(false);
+        if (reset) {
+            setReviews(response);
+        } else {
+            setReviews(prev => [...prev, ...response]);
         }
-    };
+        setPage(currentPage + 1);
+        if (response.length < LIMIT) {
+            setHasMore(false);
+        }
 
-    useEffect(() => {
-        loadReviews(true);
-    }, [filterRating]);
-
+    } catch (err) {
+        setError('Failed to load reviews');
+    } finally {
+        setLoading(false);
+    }
+};
+useEffect(() => {
+    // בכל פעם שהפילטר משתנה,  טעינה מחדש עם איפוס
+    loadReviews(true); 
+}, [filterRating]); 
     if (!fontsLoaded) return null;
     console.log('loading:', loading, 'error:', error, 'reviews length:', reviews.length);
     if (error) return <ErrorScreen description={error} />;

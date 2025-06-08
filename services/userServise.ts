@@ -31,3 +31,39 @@ const API_URL = "https://api/user";
       throw error;
     }
   };
+//❤️
+  export const toggleLoveHotel = async (
+    userId: string,
+    hotelId: string,
+    action: 'add' | 'remove'
+  ) => {
+    try {
+      const response = await axios.patch(
+        `${API_URL}/api/user/favorites/`,
+        {
+          hotelId,
+          action,
+        },
+        {
+          headers: {
+            userId: userId,
+          },
+        }
+      );
+      return response.data.updatedList;
+    } catch (error) {
+      console.error('Error updating loved hotels:', error);
+      throw error;
+    }
+  };
+
+  export const getUserFavorites = async (userId: string) => {
+    const response = await axios.get('/api/user/getUserDetails/', {
+      headers: { userId }
+    });
+  
+    return  response.data.data.loved_Hotels;
+    
+  };
+  
+  

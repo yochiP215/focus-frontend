@@ -2,8 +2,10 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { useRouter } from 'expo-router';
-import { toggleLoveHotel } from '../services/hotelService';
+import { toggleLoveHotel } from '../services/userServise';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import app from '@/app/firebase/firebase'
+import { getAuth } from 'firebase/auth';
 import { Hotel } from '../types/Hotel';
 interface Props {
   isLoved: boolean;
@@ -14,24 +16,27 @@ interface Props {
 
 const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved, lovedHotels }) => {
   const router = useRouter();
+  const auth = getAuth(app);
+  const user = auth.currentUser;
   const handleToggleLoveHotel = async () => {
-    const updatedLovedHotels = isLoved
-      ? lovedHotels.filter((id) => id !== hotel.id)
-      : [...lovedHotels, hotel.id];
-    // try {
-    //   if (userId) {
-    //     // משתמש מחובר – עדכון בשרת
-    //     await toggleLoveHotel(userId, hotel.id, isLoved ? 'remove' : 'add');
-    //   } else {
-    await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
-    //   }
-    // } catch (error) {
-    //   console.error('Failed to toggle loved hotel:', error);
-    // }
-    setLovedHotels(updatedLovedHotels);
-
-
+    try {
+      if (user?.uid) {
+        // משתמש מחובר – עדכון בשרת, קבלת הרשימה החדשה
+        const updatedList = await toggleLoveHotel(user.uid, hotel.id, isLoved ? 'remove' : 'add');
+        setLovedHotels(updatedList); // שימוש ברשימה שחוזרת מהשרת
+      } else {
+        // משתמש לא מחובר – נעדכן ידנית ושומרים ב־AsyncStorage
+        const updatedLovedHotels = isLoved
+          ? lovedHotels.filter((id) => id !== hotel.id)
+          : [...lovedHotels, hotel.id];
+        await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
+        setLovedHotels(updatedLovedHotels);
+      }
+    } catch (error) {
+      console.error('Failed to toggle loved hotel:', error);
+    }
   };
+  
 
   const navigateToHotelReview = (hotelId: string, hotelName: string) => {
     router.push(`/reviews/${hotelId}?name=${hotelName}`);

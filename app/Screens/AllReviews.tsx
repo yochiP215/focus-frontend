@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, FlatList, ActivityIndicator } from 'react-native';
 import ReviewCard from '@/components/ReviewCard';
-import { fetchReviewsByHotelId1 } from '@/services/reviewService';
+import { fetchAllReviewsByHotelId } from '@/services/reviewService';
 import { Review } from '@/types/Review';
 import Loader from '@/components/Loader';
 import ErrorScreen from '@/app/Screens/ErrorScreen';
@@ -22,7 +22,7 @@ const AllReview: React.FC<props> = ({ hotelId }) => {
         if (loading || !hasMore) return;
         setLoading(true);
         try {
-            const newReviews = await fetchReviewsByHotelId1(hotelId, LIMIT, offset);
+            const newReviews = await fetchAllReviewsByHotelId(hotelId, LIMIT, offset);
             setReviews(prev => [...prev, ...newReviews]);
             setOffset(prev => prev + LIMIT);
             if (newReviews.length < LIMIT) {

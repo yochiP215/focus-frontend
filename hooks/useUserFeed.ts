@@ -2,7 +2,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import Geolocation from 'react-native-geolocation-service';
 import updateLocationOnServer from '../services/locationService';
-import { fetchHotels, fetchLovedHotels } from '../services/hotelService';
+import { fetchHotelsBySearch } from '../services/hotelService';
+import {getUserFavorites} from '../services/userServise';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Hotel } from '../types/Hotel';
@@ -10,15 +11,10 @@ import { Hotel } from '../types/Hotel';
 import debounce from 'lodash.debounce';
 // import { getHotelList } from '../api/ApiService';
 import { useRouter } from 'expo-router';
-
-
+import {User} from '../types/User';
 interface Location {
   latitude: number;
   longitude: number;
-}
-
-interface User {
-  id: string;
 }
 const PAGE_SIZE = 5;
 export const useUserFeed = (user: User) => {
@@ -91,50 +87,14 @@ export const useUserFeed = (user: User) => {
   //     console.error('Error fetching address:', error);
   //   }
   // };
-
-  //הוספת הגלילה אינסופית-אמיתי
-  // const fetchData = async (reset = false) => {
-  //   try {
-  //     setLoading(true); // 
-  //     const currentOffset = reset ? 0 : offset;
-  //     const fetchedHotels = await fetchHotels(
-  //       location?.latitude,
-  //       location?.longitude,
-  //       currentOffset,
-  //       PAGE_SIZE
-  //     );
-
-  //     if (reset) {
-  //       setHotels(fetchedHotels);
-  //     } else {
-  //       setHotels(prev => [...prev, ...fetchedHotels]);
-  //     }
-
-  //     if (fetchedHotels.length < PAGE_SIZE) {
-  //       setHasMore(false);
-  //     } else {
-  //       setOffset(prev => prev + PAGE_SIZE);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching data:', error);
-  //   } finally {
-  //     setLoading(false); 
-  //   }
-  // };
-  // const loadMoreHotels = () => {
-  //   if (hasMore) {
-  //     fetchData();
-  //   }
-  // };
+  //❤️
   //שליפת מלונות אהובים
   const loadLovedHotels = async () => {
     try {
       if (user) {
         // משתמש מחובר – בקשת המלונות האהובים מהשרת
-        // const fetchedLovedHotels = await fetchLovedHotels(user.id);
-        // setLovedHotels(fetchedLovedHotels);
-        const stored = await AsyncStorage.getItem('lovedHotels');
-        setLovedHotels(stored ? JSON.parse(stored) : []);
+        const fetchedLovedHotels = await getUserFavorites(user.id);
+        setLovedHotels(fetchedLovedHotels);
       } else {
         const stored = await AsyncStorage.getItem('lovedHotels');
         setLovedHotels(stored ? JSON.parse(stored) : []);
@@ -143,43 +103,13 @@ export const useUserFeed = (user: User) => {
       console.error('Failed to load loved hotels:', error);
     }
   };
-  //בשביל הדמה
-  // const fetchData = async (reset = false) => {
-  //   try {
-  //     setLoading(true);
-  //     const currentOffset = reset ? 0 : offset;
-  //     const fetchedHotels = await fetchHotels(
-  //       currentOffset,
-  //       PAGE_SIZE
-  //     );
-  //     if (reset) {
-  //       setHotels(fetchedHotels);
-  //     } else {
-  //       setHotels(prev => [...prev, ...fetchedHotels]);
-  //     }
-  //     if (fetchedHotels.length < PAGE_SIZE) {
-  //       setHasMore(false);
-  //     } else {
-  //       setOffset(prev => prev + PAGE_SIZE);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching data:', error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-  // //בשביל הגלילה 
-  // const loadMoreHotels = () => {
-  //   if (hasMore && !loading) {
-  //     fetchData();
-  //   }
-  // };
+
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await fetchHotels(0, 10);
+      const response = await fetchHotelsBySearch( "jerusalem",10,0);
       console.log("Fetched hotels:", response);
-      setRawHotels(response); // שימי לב - לא מכניסים ל-hotels ישירות
+      setRawHotels(response); 
     } catch (error) {
       console.error('Error fetching hotels:', error);
     } finally {
