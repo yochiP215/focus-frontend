@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const API_URL = "http://localhost:8080/api/user";
+const API_URL = "http://10.0.2.2:8080/api/user";
+
+const AUTH_API_URL = "http://10.0.2.2:8080/api/auth";
 
 export const getUser = async (id: string) => {
     try {
@@ -49,10 +51,14 @@ export const updateUserDetails = async (uid: string, updatedDetails: {
         throw new Error('Failed to update user details');
     }
 };
+
+
+
 export const sendVerificationCode = async (email: string) => {
     try {
+        console.log("Sending to:", `${AUTH_API_URL}/getOTP/${email}`);
         const response = await axios.get(
-            `$http://localhost:8080/api/auth/getOTP/${email}`,
+            `${AUTH_API_URL}/getOTP/${email}`,
             {
                 headers: {
                     'Content-Type': 'application/json',
@@ -68,8 +74,8 @@ export const sendVerificationCode = async (email: string) => {
 export const verifyCode = async (email: string, code: string) => {
     try {
         const response = await axios.post(
-            `$http://localhost:8080/api/auth/verifyOTP/`,
-            { email, otp: code },  // חשוב לשלוח 'otp' במקום 'code'
+            `${AUTH_API_URL}/verifyOTP/`,
+            { email, otp: code },
             {
                 headers: {
                     'Content-Type': 'application/json',

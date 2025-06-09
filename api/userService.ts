@@ -3,7 +3,7 @@ import { getAuth, signOut } from 'firebase/auth';
 import app from '@/app/firebase/firebase';
 import axios from 'axios';
 
-const API_BASE_URL = "http://YOUR_COMPUTER_IP_ADDRESS:8080/api";
+const API_BASE_URL = "http://10.0.2.2:8080/api/user";
 
 const auth = getAuth(app);
 
@@ -50,8 +50,13 @@ axios.interceptors.response.use((response) => {
 
 export const deleteUserAccount = async (): Promise<void> => {
     try {
-        const response = await axios.delete(`${API_BASE_URL}/user`);
-        console.log("User account successfully deleted on server.", response.data);
+        const currentUser = auth.currentUser;
+        if (!currentUser) {
+            throw new Error("No user currently logged in.");
+        }
+        const userId = currentUser.uid;
+        await axios.delete(`${API_BASE_URL}/user/${userId}`);
+        console.log("User account successfully deleted on server.");
     } catch (error) {
         console.error("Failed to delete user account on server:", error);
         throw error;
