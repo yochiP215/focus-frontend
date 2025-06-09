@@ -19,23 +19,19 @@ type FormData = {
     rating: number;
     ratingText: string;
 };
-// interface AddReviewProps {
-//     hotelId?: string;
-//     uid: string;
-//     hotelName?: string;
-// };
 type HotelSuggestion = {
     id: string;
     name: string;
 };
 
 const AddReview: React.FC = () => {
-    const { hotelId, hotelName } = useLocalSearchParams();
-    const hotelIdString = typeof hotelId === 'string' ? hotelId : undefined;
-    const hotelNameString = typeof hotelName === 'string' ? hotelName : undefined;
+    const params = useLocalSearchParams();
+    const hotelId = typeof params.hotelId === 'string' ? params.hotelId : undefined;
+    const hotelName = typeof params.hotelName === 'string' ? params.hotelName : undefined;
     const { control, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
         defaultValues: {
             rating: 1,
+            hotelName: hotelName ?? '',
         }
     });
 
@@ -126,6 +122,12 @@ const AddReview: React.FC = () => {
             fetchUser();
         }
     }, [uid]);
+    useEffect(() => {
+        if (hotelId) {
+            setSelectedHotelId(hotelId);
+            setHotelSelected(true);
+        }
+    }, [hotelId]);
 
 
 
@@ -160,23 +162,24 @@ const AddReview: React.FC = () => {
                     render={({ field, fieldState: { error } }) => (
                         <>
                             <TextInput
-                                style={[styles.input, error && { borderColor: 'red', borderWidth: 1 }, { textAlign: isRTL ? 'right' : 'left' }]}
+                                style={[
+                                    styles.input,
+                                    error && { borderColor: 'red', borderWidth: 1 },
+                                    { textAlign: isRTL ? 'right' : 'left' }
+                                ]}
                                 placeholder={t("addReview.hotel_name_placeholder")}
                                 placeholderTextColor="#999"
-                                value={
-                                    isHotelPreselected ? search : field.value ?? ''
-                                }
+                                value={hotelName ?? field.value ?? ''}
                                 onChangeText={(text) => {
-                                    if (!isHotelPreselected) {
+                                    if (!hotelName) { // אם אין hotelName, אפשר לעדכן את השדה
                                         field.onChange(text);
                                         setSearch(text);
-
                                     }
                                 }}
-                                editable={!isHotelPreselected}
+                                editable={!hotelName} // אם יש hotelName, השדה לא יהיה ניתן לעריכה
                             />
                             {error && <Text style={styles.errorText}>{error.message}</Text>}
-                            {!isHotelPreselected && searchResults.length > 0 && (
+                            {!hotelName && searchResults.length > 0 && (
                                 <ScrollView style={styles.suggestions}>
                                     {searchResults.map((result, index) => (
                                         <TouchableOpacity
@@ -194,10 +197,10 @@ const AddReview: React.FC = () => {
                                     ))}
                                 </ScrollView>
                             )}
-
                         </>
                     )}
                 />
+
 
             </View>
             <Text style={styles.sliderValue}>

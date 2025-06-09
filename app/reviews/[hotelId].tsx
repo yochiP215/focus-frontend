@@ -118,7 +118,7 @@ const HotelDashboard = () => {
   //זמני עד שיהיה API אמיתי
 
   const hotelDataString = params.hotelData as string
-   useEffect(() => {
+  useEffect(() => {
     try {
       if (hotelDataString) {
         const parsedHotel = JSON.parse(hotelDataString) as Hotel;
@@ -136,7 +136,7 @@ const HotelDashboard = () => {
 
   useEffect(() => {
     console.log("this is dashbord");
-    
+
     setLoading(true);
     setError(null);
     if (hotelData?.reviews.length === 0) {
@@ -245,130 +245,137 @@ const HotelDashboard = () => {
       return;
     }
 
-    router.push(`../../Screens/AddReview?hotelId=${hotelData?.id}&hotelName=${hotelData?.name}`);
+    
+    router.push({
+      pathname: '../Screens/addReview',
+      params: {
+        hotelId: String(hotelData?.id),
+        hotelName: hotelData?.name,
+      },
+    });
 
     console.log('navigate to AddReview with:', hotelData?.id, uid, hotelData?.name);
-    }
+  }
 
 
-    if (loading) {
-      return <Loader />;
-    }
+  if (loading) {
+    return <Loader />;
+  }
 
-    if (error) {
-      return <ErrorScreen description={error} />;
+  if (error) {
+    return <ErrorScreen description={error} />;
 
-    }
+  }
 
-    if (!hotelData) {
-      return <Text>Hotel not found.</Text>;
-    }
+  if (!hotelData) {
+    return <Text>Hotel not found.</Text>;
+  }
 
 
-    return (
-      <ScrollView contentContainerStyle={styles.container}>
-        <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
-          <Ionicons name="arrow-back" size={24} color="gray" />
-        </Pressable>
-        <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
-          <Text style={{ fontSize: 16 }}>← {t("back")}</Text>
-        </Pressable>
-        <View style={styles.headerRow}>
-          <Text style={styles.title}>{hotelData.name}</Text>
-          <TouchableOpacity style={styles.navButton} onPress={handleNavigate}>
-            <Ionicons name="location-sharp" size={24} color="#54a0ff" />
-          </TouchableOpacity>
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
+        <Ionicons name="arrow-back" size={24} color="gray" />
+      </Pressable>
+      <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
+        <Text style={{ fontSize: 16 }}>← {t("back")}</Text>
+      </Pressable>
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>{hotelData.name}</Text>
+        <TouchableOpacity style={styles.navButton} onPress={handleNavigate}>
+          <Ionicons name="location-sharp" size={24} color="#54a0ff" />
+        </TouchableOpacity>
+      </View>
+
+      <Image source={{ uri: hotelData.pictures[0] }} style={styles.image} />
+      <Text style={styles.location}>
+        {hotelData.city}, {hotelData.country}
+      </Text>
+
+      <View style={styles.statsRowHorizontal}>
+        <View style={styles.statItemHorizontal}>
+          <Ionicons name="star" size={18} color="#ffc107" />
+          <Text style={styles.statText}>{hotelData.rating?.toFixed(1)}</Text>
         </View>
 
-        <Image source={{ uri: hotelData.pictures[0] }} style={styles.image} />
-        <Text style={styles.location}>
-          {hotelData.city}, {hotelData.country}
-        </Text>
-
-        <View style={styles.statsRowHorizontal}>
-          <View style={styles.statItemHorizontal}>
-            <Ionicons name="star" size={18} color="#ffc107" />
-            <Text style={styles.statText}>{hotelData.rating?.toFixed(1)}</Text>
-          </View>
-
-          <View style={styles.statItemHorizontal}>
-            <Ionicons name="chatbubble-ellipses-outline" size={18} color="#778ca3" />
-            <Text style={styles.statText}>{hotelData.reviews?.length} {t('hotel.reviews')}</Text>
-          </View>
-
-          <View style={styles.statItemHorizontal}>
-            <Ionicons name="heart" size={18} color="#e74c3c" />
-            <Text style={styles.statText}>
-              {hotelData.popularityScore} {t("hotel.likedThisHotel")}
-            </Text>
-          </View>
+        <View style={styles.statItemHorizontal}>
+          <Ionicons name="chatbubble-ellipses-outline" size={18} color="#778ca3" />
+          <Text style={styles.statText}>{hotelData.reviews?.length} {t('hotel.reviews')}</Text>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('hotel.photos')}</Text>
-          <FlatList
-            horizontal={false}
-            // numColumns={hotelData.pictures?.length || 1}
-            numColumns={2}
-            data={hotelData.pictures}
-            renderItem={({ item }) => (
-              <View style={{ flex: 1, marginRight: 10, marginBottom: 10 }}>
-                <Image
-                  source={{ uri: item }}
-                  style={styles.dynamicImage}
-                />
-              </View>
-            )}
-            keyExtractor={(item, index) => index.toString()}
-            scrollEnabled={false}
-            columnWrapperStyle={{ justifyContent: 'space-between' }}
-          />
+        <View style={styles.statItemHorizontal}>
+          <Ionicons name="heart" size={18} color="#e74c3c" />
+          <Text style={styles.statText}>
+            {hotelData.popularityScore} {t("hotel.likedThisHotel")}
+          </Text>
         </View>
+      </View>
 
-        <View style={styles.reviewButtons}>
-          <TouchableOpacity style={styles.addReviewButton} onPress={onAddReview}>
-            <Ionicons name="create-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
-            <Text style={styles.buttonText}>{t('hotel.addReview')}</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Star rating filter */}
-        <View style={styles.starsRow}>
-          {Array.from({ length: 5 }).map((_, index) => {
-            const isFilled = index < (selectedRating ?? 0);
-            return (
-              <TouchableOpacity key={index} onPress={() => handleStarPress(index + 1)}>
-                <Ionicons
-                  name={isFilled ? 'star' : 'star-outline'}
-                  size={26}
-                  color={isFilled ? '#ffc107' : '#bdc3c7'}
-                  style={{ marginHorizontal: 6 }}
-                />
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {hotelData.id && (
-          <View style={{ marginTop: 30, height: 400 }}>
-            <HotelReviews filterRating={selectedRating} hotelId={hotelData.id} />
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <TouchableOpacity
-                style={styles.addReviewButton}
-                onPress={() => router.push('/Screens/AllReviews')}
-              >
-                <Text style={styles.buttonText}>{t('hotel.viewMore')}</Text>
-
-              </TouchableOpacity>
-
-
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t('hotel.photos')}</Text>
+        <FlatList
+          horizontal={false}
+          // numColumns={hotelData.pictures?.length || 1}
+          numColumns={2}
+          data={hotelData.pictures}
+          renderItem={({ item }) => (
+            <View style={{ flex: 1, marginRight: 10, marginBottom: 10 }}>
+              <Image
+                source={{ uri: item }}
+                style={styles.dynamicImage}
+              />
             </View>
+          )}
+          keyExtractor={(item, index) => index.toString()}
+          scrollEnabled={false}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
+        />
+      </View>
+
+      <View style={styles.reviewButtons}>
+        <TouchableOpacity style={styles.addReviewButton} onPress={onAddReview}>
+          <Ionicons name="create-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
+          <Text style={styles.buttonText}>{t('hotel.addReview')}</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Star rating filter */}
+      <View style={styles.starsRow}>
+        {Array.from({ length: 5 }).map((_, index) => {
+          const isFilled = index < (selectedRating ?? 0);
+          return (
+            <TouchableOpacity key={index} onPress={() => handleStarPress(index + 1)}>
+              <Ionicons
+                name={isFilled ? 'star' : 'star-outline'}
+                size={26}
+                color={isFilled ? '#ffc107' : '#bdc3c7'}
+                style={{ marginHorizontal: 6 }}
+              />
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      {hotelData.id && (
+        <View style={{ marginTop: 30, height: 400 }}>
+          <HotelReviews filterRating={selectedRating} hotelId={hotelData.id} />
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <TouchableOpacity
+              style={styles.addReviewButton}
+              onPress={() => router.push('/Screens/AllReviews')}
+            >
+              <Text style={styles.buttonText}>{t('hotel.viewMore')}</Text>
+
+            </TouchableOpacity>
+
 
           </View>
-        )}
-      </ScrollView>
-    );
-  
+
+        </View>
+      )}
+    </ScrollView>
+  );
+
 };
 
 export default HotelDashboard;

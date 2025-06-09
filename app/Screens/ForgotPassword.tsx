@@ -4,6 +4,7 @@ import { getAuth, sendPasswordResetEmail } from 'firebase/auth';
 import { useRouter } from 'expo-router';
 import app from '../firebase/firebase';
 import { useForm, Controller } from 'react-hook-form';
+import { Ionicons } from '@expo/vector-icons';
 
 type FormData = {
     email: string;
@@ -48,13 +49,22 @@ const ForgotPassword: React.FC = () => {
             appState.current.match(/inactive|background/) &&
             nextAppState === "active"
         ) {
-            router.push('../../Screens/Auth'); // העברה אוטומטית למסך התחברות
+            Alert.alert("you changed your password")
+            router.push('../Screens/Auth'); // העברה אוטומטית למסך התחברות
         }
         appState.current = nextAppState;
     };
 
     return (
         <View style={styles.container}>
+            <Pressable
+                onPress={() =>
+                    router.back()
+                }
+                style={{ marginBottom: 16 }}
+            >
+                <Ionicons name="arrow-back" size={24} color="gray" />
+            </Pressable>
             <Text style={styles.title}>Reset Password</Text>
             <Text style={styles.label}>Enter your email address:</Text>
             <Controller
@@ -120,7 +130,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
     },
-       errorText: { 
+    errorText: {
         color: 'red',
         fontSize: 12,
     },
