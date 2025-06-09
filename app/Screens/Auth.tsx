@@ -57,6 +57,8 @@ const Auth: React.FC = () => {
                 console.log('Login successful. User UID:', userCredential.user.uid);
                 Alert.alert('Success', 'Logged in successfully!');
                 AsyncStorage.setItem("user", "true");
+                
+                
                 router.push({
                     pathname: '../Screens/addReview',
                     params: { uid: userCredential.user.uid },

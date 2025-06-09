@@ -18,7 +18,7 @@ export const getHotelNamesFromServer = async (
                 'Content-Type': 'application/json',
             },
         });
-        return response.data;
+        return response.data.data;
     } catch (error) {
         console.error('Error fetching hotel names:', error);
         throw new Error('Failed to fetch hotel names');

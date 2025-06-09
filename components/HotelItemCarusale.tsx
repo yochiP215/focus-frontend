@@ -66,10 +66,10 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved, lo
             <Text style={styles.hotelCity}>{hotel.city}</Text>
           </TouchableOpacity>
         </TouchableOpacity>
-        {/* להוריד זה בשביל המיון */}
+        {/* להוריד זה בשביל המיון 
         <Text style={styles.hotelScore}>Popularity: {hotel.popularityScore}</Text>
         <Text style={styles.hotelScore}>Location: {hotel.location.latitude}, {hotel.location.longitude}</Text>
-        <Text style={styles.hotelRating}>{hotel.rating}⭐</Text>
+        <Text style={styles.hotelRating}>{hotel.rating}⭐</Text>*/}
       </View>
     </View>
   );
@@ -78,7 +78,7 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved, lo
 const styles = StyleSheet.create({
   hotelItem: {
     width: 180,
-    height: 230,
+    height: 180,
     backgroundColor: '#fff',
     borderRadius: 15,
     marginRight: 15,

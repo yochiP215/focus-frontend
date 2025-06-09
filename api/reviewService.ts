@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = "http://localhost:8080/focus/";
+const API_URL = "http://10.0.2.2:8080api/review"
 
 
 export const addReviewToHotel = async (
@@ -14,7 +14,7 @@ export const addReviewToHotel = async (
 ) => {
     try {
         const response = await axios.post(
-            `${API_URL}/api/review/addReview/`,
+            `${API_URL}/addReview`,
             {
                 hotelId,
                 rating: review.rating,

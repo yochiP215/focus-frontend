@@ -14,6 +14,7 @@ import { getAuth } from 'firebase/auth';
 import app from '../firebase/firebase';
 import { useTranslation } from 'react-i18next';
 import { addReviewToHotel } from '../../api/reviewService';
+
 type FormData = {
     hotelName: string;
     rating: number;
@@ -36,6 +37,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
             rating: 1,
         }
     });
+    
     const [cUser, setCuser] = useState<any | null>(null);
     const [currentDate, setCurrentDate] = useState<string>('');
     const [imageUris, setImageUris] = useState<string[]>([]);
@@ -51,23 +53,6 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
     const { t, i18n } = useTranslation();
     const isRTL = i18n.language === 'he';
 
-    // במקום הייבוא של הפונקציה מהשרת
-    // const getHotelNamesFromServer = async (query: string) => {
-    //     console.log('Searching for:', query);
-    //     const dummyHotels = [
-    //         'Hilton Tel Aviv',
-    //         'Dan Eilat',
-    //         'Ritz-Carlton Herzliya',
-    //         'David Intercontinental',
-    //         'Isrotel Dead Sea',
-    //         'King David Jerusalem'
-    //     ];
-
-    //     return dummyHotels.filter(hotel =>
-    //         hotel.toLowerCase().includes(query.toLowerCase())
-    //     );
-    // };
-
 
 
     const debouncedSearch = useMemo(() =>
@@ -77,7 +62,8 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                 return;
             }
             const results = await getHotelNamesFromServer(text);
-            setSearchResults(results);
+            console.log(results.hotels.name)
+            setSearchResults(results.hotels)
         }, 400)
         , []);
 
@@ -121,13 +107,17 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
             day: 'numeric',
         });
         setCurrentDate(formattedDate);
+        console.log(uid);
+        
 
         if (uid) {
             const fetchUser = async () => {
                 try {
                     if (typeof uid === 'string') {
                         const user = await getUser(uid);
+                    
                         setCuser(user);
+                        console.log(cUser);
                     }
 
                 } catch (error) {
@@ -174,7 +164,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                                 placeholder={t("addReview.hotel_name_placeholder")}
                                 placeholderTextColor="#999"
                                 value={
-                                    isHotelPreselected ? hotelName : field.value ?? ''
+                                    isHotelPreselected ? search : field.value ?? ''
                                 }
                                 onChangeText={(text) => {
                                     if (!isHotelPreselected) {

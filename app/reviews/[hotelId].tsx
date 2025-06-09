@@ -70,7 +70,7 @@
 
 
 //הקוד // של ה- HotelDashboard
-import React, { useState, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -82,11 +82,12 @@ import HotelReviews from '@/components/HotelReviews';
 import Loader from '@/components/Loader';
 import ErrorScreen from '../Screens/ErrorScreen';
 import { useTranslation } from 'react-i18next';
-type Props = {
-  hotel: Hotel;
-}
 
-const HotelDashboard = ({ hotel }: Props) => {
+// type Props = {
+//   hotel: Hotel;
+// }
+
+const HotelDashboard = () => {
   const [hotelData, setHotelData] = useState<Hotel | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -117,10 +118,10 @@ const HotelDashboard = ({ hotel }: Props) => {
   //זמני עד שיהיה API אמיתי
   useEffect(() => {
     try {
-      if (params?.hotel) {
-        const parsed = JSON.parse(params.hotelData as string);
-        console.log("Hotel data loaded:", parsed);
-        setHotelData(parsed);
+      if (params?.hotelData) {
+        const parsedHotel = JSON.parse(params.hotelData as string) as Hotel;
+        console.log("Hotel data loaded:", parsedHotel);
+        setHotelData(parsedHotel);
       } else {
         setError("Hotel data is missing.");
       }
@@ -227,7 +228,7 @@ const HotelDashboard = ({ hotel }: Props) => {
           },
           {
             text: 'Log In',
-            onPress: () => router.push('/Screens/SignUp'),
+            onPress: () => router.push('/Screens/Auth'),
           },
         ],
         { cancelable: true }
@@ -235,9 +236,15 @@ const HotelDashboard = ({ hotel }: Props) => {
       return;
     }
 
+    if (!hotelData) {
+      Alert.alert("Error", "Hotel data is not loaded yet. Cannot add review.");
+      return;
+    }
 
-    router.push(`../../Screens/AddReview?hotelId=${hotel.id}&uid=${uid}&hotelName=${hotel.name}`);
-    console.log('navigate to AddReview with:', hotel.id, uid, hotel.name);
+    router.push(`../../Screens/AddReview?hotelId=${hotelData?.id}&uid=${uid}&hotelName=${hotelData?.name}`);
+
+    console.log('navigate to AddReview with:', hotelData?.id, uid, hotelData?.name);
+    }
 
 
     if (loading) {
@@ -269,7 +276,7 @@ const HotelDashboard = ({ hotel }: Props) => {
           </TouchableOpacity>
         </View>
 
-        <Image source={{ uri: hotelData.imageUrl }} style={styles.image} />
+        <Image source={{ uri: hotelData.pictures[0] }} style={styles.image} />
         <Text style={styles.location}>
           {hotelData.city}, {hotelData.country}
         </Text>
@@ -297,7 +304,8 @@ const HotelDashboard = ({ hotel }: Props) => {
           <Text style={styles.sectionTitle}>{t('hotel.photos')}</Text>
           <FlatList
             horizontal={false}
-            numColumns={hotelData.pictures?.length || 1}
+            // numColumns={hotelData.pictures?.length || 1}
+            numColumns={2}
             data={hotelData.pictures}
             renderItem={({ item }) => (
               <View style={{ flex: 1, marginRight: 10, marginBottom: 10 }}>
@@ -337,9 +345,9 @@ const HotelDashboard = ({ hotel }: Props) => {
           })}
         </View>
 
-        {(
+        {hotelData.id && (
           <View style={{ marginTop: 30, height: 400 }}>
-            <HotelReviews filterRating={selectedRating} hotelid={hotel.id} />
+            <HotelReviews filterRating={selectedRating} hotelId={hotelData.id} />
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <TouchableOpacity
                 style={styles.addReviewButton}
@@ -356,7 +364,7 @@ const HotelDashboard = ({ hotel }: Props) => {
         )}
       </ScrollView>
     );
-  }
+  
 };
 
 export default HotelDashboard;

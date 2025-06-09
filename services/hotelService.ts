@@ -30,12 +30,34 @@ export const fetchSearchHotels = async (userId: string) => {
   }
 }
 //❤️
-export const fetchHotelsBySearch = async (query:string, limit?:number, page?:number) => {
+// export const fetchHotelsBySearch = async ( limit?:number, page?:number,query:string) => {
+//   try {
+//     const params = {
+//       query: query,
+//       limit: limit,
+//       page: page,
+//     };
+//     const response = await axios.get(`${API_URL}/getHotelsBySearch/`, { params });
+//     return response.data.data;
+//   } catch (error) {
+//     console.error('Error fetching hotels:', error);
+//     throw error;
+//   }
+// };
+export const fetchHotelsBySearch = async ({
+  query,
+  limit,
+  page,
+}: {
+  query: string;
+  limit?: number;
+  page?: number;
+}) => {
   try {
     const params = {
-      query: query,
-      limit: limit,
-      page: page,
+      query,
+      limit,
+      page,
     };
     const response = await axios.get(`${API_URL}/getHotelsBySearch/`, { params });
     return response.data.data;

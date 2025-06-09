@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import Geolocation from 'react-native-geolocation-service';
 import updateLocationOnServer from '../services/locationService';
 import { fetchHotelsBySearch } from '../services/hotelService';
-import {getUserFavorites} from '../services/userServise';
+import { getUserFavorites } from '../services/userServise';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Hotel } from '../types/Hotel';
@@ -11,12 +11,12 @@ import { Hotel } from '../types/Hotel';
 import debounce from 'lodash.debounce';
 // import { getHotelList } from '../api/ApiService';
 import { useRouter } from 'expo-router';
-import {User} from '../types/User';
+import { User } from '../types/User';
 interface Location {
   latitude: number;
   longitude: number;
 }
-const PAGE_SIZE = 5;
+
 export const useUserFeed = (user: User) => {
   const [search, setSearch] = useState<string>('');
   const [location, setLocation] = useState<Location | null>(null);
@@ -107,9 +107,9 @@ export const useUserFeed = (user: User) => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await fetchHotelsBySearch( "jerusalem",10,0);
+      const response = await fetchHotelsBySearch({ query: 'jerusalem', limit: 10, page: 1 });
       console.log("Fetched hotels:", response);
-      setRawHotels(response); 
+      setRawHotels(response.hotels);
     } catch (error) {
       console.error('Error fetching hotels:', error);
     } finally {
