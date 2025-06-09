@@ -1,5 +1,4 @@
 
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert, Pressable, ScrollView } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
@@ -20,18 +19,20 @@ type FormData = {
     rating: number;
     ratingText: string;
 };
-interface AddReviewProps {
-    hotelId?: string;
-    uid: string;
-    hotelName?: string;
-};
+// interface AddReviewProps {
+//     hotelId?: string;
+//     uid: string;
+//     hotelName?: string;
+// };
 type HotelSuggestion = {
     id: string;
     name: string;
 };
 
-const AddReview: React.FC<AddReviewProps> = ({ hotelId, hotelName }) => {
-
+const AddReview: React.FC = () => {
+    const { hotelId, hotelName } = useLocalSearchParams();
+    const hotelIdString = typeof hotelId === 'string' ? hotelId : undefined;
+    const hotelNameString = typeof hotelName === 'string' ? hotelName : undefined;
     const { control, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
         defaultValues: {
             rating: 1,
@@ -343,4 +344,3 @@ const styles = StyleSheet.create({
 });
 
 export default AddReview;
-

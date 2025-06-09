@@ -245,7 +245,7 @@ const HotelDashboard = () => {
       return;
     }
 
-    router.push(`../../Screens/AddReview?hotelId=${hotelData?.id}&uid=${uid}&hotelName=${hotelData?.name}`);
+    router.push(`../../Screens/AddReview?hotelId=${hotelData?.id}&hotelName=${hotelData?.name}`);
 
     console.log('navigate to AddReview with:', hotelData?.id, uid, hotelData?.name);
     }
