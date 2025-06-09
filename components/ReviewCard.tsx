@@ -23,14 +23,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
     const [commentsOffsetMap, setCommentsOffsetMap] = useState<Record<string, number>>({});
     const auth = getAuth(app);
     const currentUser=auth.currentUser;
-    const mockUsers: Record<string, User> = {
-        '1': { id: '1', userName: 'Daniel levi', country: 'israel', profilePic: 'https://randomuser.me/api/portraits/men/31.jpg' },
-        '2': { id: '2', userName: 'sara choen', country: 'USA', profilePic: 'https://randomuser.me/api/portraits/women/44.jpg' },
-        '3': { id: '3', userName: 'yossi dan', country: 'germany', profilePic: 'https://randomuser.me/api/portraits/men/77.jpg' },
-        '4': { id: '4', userName: 'miriam gold', country: 'holland', profilePic: 'https://randomuser.me/api/portraits/women/12.jpg' }
-    };
-    
-    const user = mockUsers[review.userId];
+    //תאריך
     const formatDateTime = (timestamp: string) => {
         const date = new Date(timestamp);
         const time = date.toLocaleTimeString('he-IL', {
@@ -41,7 +34,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         const formattedDate = date.toLocaleDateString('he-IL');
         return `${time}, ${formattedDate}`;
     };
-
+//כוכבים
     const renderStars = (rating: number) => {
         const stars = [];
         const fullStars = Math.floor(rating);
@@ -107,7 +100,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 review.id === reviewId ? { ...review, comments: [...(review.comments || []), newComment] } : review
             )
         );
-        
+       
         // איפוס השדות בממשק המשתמש מיד
         setCommentText('');
         setShowCommentInput(null);
@@ -123,7 +116,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                     if (review.id === reviewId) {
                         // השתמש במערך ריק כברירת מחדל אם 'comments' לא קיים
                         const currentComments = review.comments || [];
-                        const updatedComments = currentComments.map(c => 
+                        const updatedComments = currentComments.map(c =>
                             c.timestamp === newComment.timestamp ? { ...c, id: serverResponse.commentId } : c
                         );
                         return { ...review, comments: updatedComments };
@@ -264,14 +257,14 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                     <Icon name="trash" size={20} color="red" style={{ marginLeft: 8 }} />
                 </TouchableOpacity>
             )}
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Image source={{ uri: user.profilePic }} style={styles.profilePic} />
+            {/* <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Image source={{ uri: usersMap[review.userId].profile_picture }} style={styles.profilePic} />
                 <View style={{ flex: 1, marginLeft: 10 }}>
-                    <Text style={styles.name}>{user.userName}</Text>
-                    <Text style={styles.country}>{user.country}</Text>
+                    <Text style={styles.name}>{usersMap[review.userId].userName}</Text>
+                    <Text style={styles.country}>{usersMap[review.userId].country}</Text>
                     {renderStars(review.rating)}
                 </View>
-            </View>
+            </View> */}
 
             <Text style={[styles.reviewText, { flexWrap: 'wrap' }]}>{review.text}</Text>
             <Text style={styles.dateText}>Reviewed: {formatDateTime(review.timestamp)}</Text>

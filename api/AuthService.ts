@@ -1,8 +1,12 @@
 import axios from 'axios';
 
-const API_URL = "http://10.0.2.2:8080/api/user";
+// const API_URL = "http://10.0.2.2:8080/api/user";
 
-const AUTH_API_URL = "http://10.0.2.2:8080/api/auth";
+// const AUTH_API_URL = "http://10.0.2.2:8080/api/auth";
+
+const API_URL = "http://localhost:8080/api/user";
+
+const AUTH_API_URL = "http://localhost:8080/api/auth";
 
 export const getUser = async (id: string) => {
     try {

@@ -213,7 +213,7 @@ const loadReviews = async (reset: boolean = false) => {
     try {
         setLoading(true);
         // קביעת העמוד הנוכחי לטעינה
-        const currentPage = reset ? 0 : page;
+        const currentPage = reset ? 1 : page;
         const LIMIT = filterRating ? 10 : 3;
 
         const response = await fetchReviewsByHotelId({
