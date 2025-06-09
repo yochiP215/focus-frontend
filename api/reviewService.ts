@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = "http://10.0.2.2:8080api/review"
+const API_URL = "http://10.0.2.2:8080/api/review"
 
 
 export const addReviewToHotel = async (
@@ -10,10 +10,12 @@ export const addReviewToHotel = async (
         text: string;
         pictures: string[];
     },
-    userId: string
+    uid: string
 ) => {
     try {
+        console.log("uid before calling addReviewToHotel:", uid);
         const response = await axios.post(
+
             `${API_URL}/addReview`,
             {
                 hotelId,
@@ -22,12 +24,16 @@ export const addReviewToHotel = async (
                 pictures: review.pictures,
             },
             {
-                headers: {
-                    'Content-Type': 'application/json',
-                    userId: userId,
-                },
+              headers: {
+                'Content-Type': 'application/json',
+                'x-user-uid': uid,
+            },
+                    
+             
             }
         );
+        console.log("this is the uid in service", uid);
+
         return response.data;
     } catch (error) {
         console.error('Error adding review:', error);

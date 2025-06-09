@@ -56,6 +56,7 @@
         "viewMore": "View More"
     },
     "addReview": {
+        "hello": "Hello",
         "hotel_name_placeholder": "Hotel Name",
         "hotel_name_required": "Hotel Name is required",
         "rating_label": "Your rating for hotel",

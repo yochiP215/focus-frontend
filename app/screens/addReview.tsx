@@ -1,14 +1,14 @@
 
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert, Pressable } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert, Pressable, ScrollView } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import Slider from '@react-native-community/slider';
 import { getUser } from '../../api/AuthService';
 import ImagePickerComponent from './ImagePickerComponent';
 import { router, useLocalSearchParams } from 'expo-router';
 import debounce from 'lodash.debounce';
-import { getSearches}from '../../api/searchesService';
+import { getSearches } from '../../api/searchesService';
 import { Ionicons } from '@expo/vector-icons';
 import { getAuth } from 'firebase/auth';
 import app from '../firebase/firebase';
@@ -30,14 +30,14 @@ type HotelSuggestion = {
     name: string;
 };
 
-const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
+const AddReview: React.FC<AddReviewProps> = ({ hotelId, hotelName }) => {
 
-    const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
+    const { control, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
         defaultValues: {
             rating: 1,
         }
     });
-    
+
     const [cUser, setCuser] = useState<any | null>(null);
     const [currentDate, setCurrentDate] = useState<string>('');
     const [imageUris, setImageUris] = useState<string[]>([]);
@@ -47,6 +47,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
     const [hotelSelected, setHotelSelected] = useState(false);
     const auth = getAuth(app);
     const user = auth.currentUser;
+    const uid = user?.uid;
     const ratingValue = watch('rating') ?? 0;
     const isHotelPreselected = !!hotelId;
     const [hotelList, setHotelList] = useState<string[]>([])
@@ -83,13 +84,13 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
 
         const review = {
             rating: data.rating,
-            text: data.ratingText,          
-            pictures: imageUris,            
+            text: data.ratingText,
+            pictures: imageUris,
         };
 
 
         try {
-            await addReviewToHotel(selectedHotelId, review, uid); 
+            await addReviewToHotel(selectedHotelId, review, uid!);
             Alert.alert('Success', 'Review added successfully!');
             router.push('../Screens/UserFeed');
         } catch (error) {
@@ -108,14 +109,11 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
         });
         setCurrentDate(formattedDate);
         console.log(uid);
-        
-
         if (uid) {
             const fetchUser = async () => {
                 try {
                     if (typeof uid === 'string') {
                         const user = await getUser(uid);
-                    
                         setCuser(user);
                         console.log(cUser);
                     }
@@ -147,8 +145,9 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
             </Pressable>
             <Text style={styles.dateText}>{currentDate}</Text>
             {cUser ? (
-                <Text style={styles.userName}>{cUser.first_name}</Text>
-
+                <View style={{ marginBottom: 20 }}>
+                    <Text style={styles.userName}>{t("addReview.hello")}, {cUser.first_name}!</Text>
+                </View>
             ) : (
                 <Text style={styles.userName}>Loading...</Text>
             )}
@@ -177,12 +176,12 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                             />
                             {error && <Text style={styles.errorText}>{error.message}</Text>}
                             {!isHotelPreselected && searchResults.length > 0 && (
-                                <View style={styles.suggestions}>
+                                <ScrollView style={styles.suggestions}>
                                     {searchResults.map((result, index) => (
                                         <TouchableOpacity
                                             key={index}
                                             onPress={() => {
-                                                field.onChange(result);
+                                                field.onChange(result.name);
                                                 setSearch(result.name);
                                                 setSelectedHotelId(result.id);
                                                 setSearchResults([]);
@@ -192,8 +191,9 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                                             <Text style={styles.suggestionText}>{result.name}</Text>
                                         </TouchableOpacity>
                                     ))}
-                                </View>
+                                </ScrollView>
                             )}
+
                         </>
                     )}
                 />
@@ -332,8 +332,9 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         borderColor: '#ccc',
         borderWidth: 1,
-        maxHeight: 100,
+        maxHeight: 150, // או כל גובה שתבחרי
         padding: 10,
+        marginBottom: 10,
     },
     suggestionText: {
         paddingVertical: 5,
