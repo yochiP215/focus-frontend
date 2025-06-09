@@ -1,15 +1,25 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Loader from '@/components/Loader';
+import { logoutUser } from  '@/api/userService';
 
-interface LogoutScreenProps {}
-
-const LogoutScreen: React.FC<LogoutScreenProps> = () => {
+const LogoutScreen: React.FC = () => {
   const router = useRouter();
+  
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
+    const handleConfirmLogout = async () => {
+      setIsLoggingOut(true);
+      try {
+        await logoutUser();
+        router.replace('/Screens/UserFeed'); 
+      } catch (error: any) {
+        Alert.alert('Error', error.message);
+        router.back();
+      }
+    };
+
     Alert.alert(
       'Logout',
       'Are you sure you want to log out?',
@@ -22,15 +32,7 @@ const LogoutScreen: React.FC<LogoutScreenProps> = () => {
         {
           text: 'Yes, log out',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              await AsyncStorage.clear();
-              router.replace('/Screens/UserFeed');
-            } catch (error) {
-              Alert.alert('Error', 'An error occurred during logout.');
-              console.error('Logout error:', error);
-            }
-          },
+          onPress: handleConfirmLogout,
         },
       ],
       { cancelable: false }
@@ -39,11 +41,15 @@ const LogoutScreen: React.FC<LogoutScreenProps> = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Logging out...</Text>
-      <View style={styles.loadingContainer}>
-        <Loader />
-        <Text style={styles.message}>Please wait</Text>
-      </View>
+      {isLoggingOut ? (
+        <>
+          <Text style={styles.title}>Logging out...</Text>
+          <ActivityIndicator size="large" color="#007AFF" />
+          <Text style={styles.message}>Please wait</Text>
+        </>
+      ) : (
+        <Text style={styles.title}>Awaiting your confirmation...</Text>
+      )}
     </View>
   );
 };
@@ -56,16 +62,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 30,
     color: '#333',
-  },
-  loadingContainer: {
-    alignItems: 'center',
+    textAlign: 'center',
   },
   message: {
-    fontSize: 18,
+    fontSize: 16,
     marginTop: 20,
     color: '#777',
   },

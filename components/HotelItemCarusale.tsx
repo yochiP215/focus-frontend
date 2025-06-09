@@ -38,13 +38,19 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved, lo
   };
   
 
-  const navigateToHotelReview = (hotelId: string, hotelName: string) => {
-    router.push(`/reviews/${hotelId}?name=${hotelName}`);
-  };
+    const handleHotelPress = (hotel: Hotel) => {
+        router.push({
+            pathname: "/reviews/[hotelId]",
+            params: {
+                hotelId: hotel.id,
+                hotelData: JSON.stringify(hotel)
+            }
+        });
+    };
 
   return (
     <View style={styles.hotelItem}>
-      <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id, hotel.name)}>
+      <TouchableOpacity onPress={() => handleHotelPress(hotel)}>
         <Image
           source={{ uri: hotel.pictures[0] }}
           style={styles.hotelImage}
@@ -60,13 +66,13 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved, lo
       </TouchableOpacity>
 
       <View style={styles.hotelInfo}>
-        <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id, hotel.name)}>
+        <TouchableOpacity onPress={() => handleHotelPress(hotel)}>
           <Text style={styles.hotelName}>{hotel.name}</Text>
-          <TouchableOpacity onPress={() => navigateToHotelReview(hotel.id, hotel.name)}>
+          <TouchableOpacity onPress={() => handleHotelPress(hotel)}>
             <Text style={styles.hotelCity}>{hotel.city}</Text>
           </TouchableOpacity>
         </TouchableOpacity>
-        {/* להוריד זה בשביל המיון 
+        {/* ������������ ���� ���������� ����������
         <Text style={styles.hotelScore}>Popularity: {hotel.popularityScore}</Text>
         <Text style={styles.hotelScore}>Location: {hotel.location.latitude}, {hotel.location.longitude}</Text>
         <Text style={styles.hotelRating}>{hotel.rating}⭐</Text>*/}

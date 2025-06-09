@@ -1,6 +1,6 @@
 import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-const API_URL = "https://api/reviews";
+const API_URL = "http://localhost:8080/api/review";
 import { Comment } from '../types/Comment';
 import { Review } from '../types/Review';
 export const fetchReviewsHotels = async () => {
@@ -16,7 +16,7 @@ export const fetchReviewsHotels = async () => {
 
 export const fetchAllReviewsByHotelId = async (hotelId: string, limit: number, offset: number) => {
   try {
-    const url = `${API_URL}/api/review/by-hotel/${hotelId}`;
+    const url = `${API_URL}/by-hotel/${hotelId}`;
     const response = await axios.get(url, {
       params: { 
         limit, 
@@ -46,7 +46,7 @@ export const fetchReviewsByHotelId = async ({ hotelId, rating, limit, page }: Fe
       page,
       ...(rating ? { rating } : {})
     };
-    const response = await axios.get(`${API_URL}/api/review/getReviewsByRating/`, {
+    const response = await axios.get(`${API_URL}/getReviewsByRating/`, {
       params: params
     });
     return response.data.data;

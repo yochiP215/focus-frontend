@@ -116,10 +116,12 @@ const HotelDashboard = () => {
 
   // }, [hotelId]);
   //זמני עד שיהיה API אמיתי
-  useEffect(() => {
+
+  const hotelDataString = params.hotelData as string
+   useEffect(() => {
     try {
-      if (params?.hotelData) {
-        const parsedHotel = JSON.parse(params.hotelData as string) as Hotel;
+      if (hotelDataString) {
+        const parsedHotel = JSON.parse(hotelDataString) as Hotel;
         console.log("Hotel data loaded:", parsedHotel);
         setHotelData(parsedHotel);
       } else {
@@ -130,66 +132,66 @@ const HotelDashboard = () => {
     } finally {
       setLoading(false);
     }
-  }, [params]);
+  }, [hotelDataString]);
 
   useEffect(() => {
     console.log("this is dashbord");
     
     setLoading(true);
     setError(null);
-    if (reviewsJson.length === 0) {
+    if (hotelData?.reviews.length === 0) {
       setError("No reviews found");
     }
     setLoading(false);
   }, []);
-  const reviewsJson: string = JSON.stringify([
-    {
-      "id": "e1607cfc-91eb-2222-a027-91aee4033187",
-      "hotelId": "1",
-      "userId": "4",
-      "rating": 5,
-      "text": "Good service but the rooms were a bit small.",
-      "timestamp": "2025-05-11T14:45:00Z",
-      "pictures": [
-        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
-      ]
-    },
-    {
-      "id": "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
-      "hotelId": "1",
-      "userId": "1",
-      "rating": 3.5,
-      "text": "The hotel was amazing with a beautiful view of the beach.",
-      "timestamp": "2025-05-14T09:30:00Z",
-      "pictures": [
-        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
-        "https://images.unsplash.com/photo-1501117716987-c8e1ecb210d9"
-      ]
-    },
-    {
-      "id": "e1607cfc-1111-48a3-a027-91aee4033187",
-      "hotelId": "1",
-      "userId": "2",
-      "rating": 3.5,
-      "text": "Good service but the rooms were a bit small.",
-      "timestamp": "2025-05-13T14:45:00Z",
-      "pictures": [
-        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
-      ]
-    },
-    {
-      "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
-      "hotelId": "1",
-      "userId": "3",
-      "rating": 2,
-      "text": "Good service but the rooms were a bit small.",
-      "timestamp": "2025-06-13T14:45:00Z",
-      "pictures": [
-        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
-      ]
-    },
+  // const reviewsJson: string = JSON.stringify([
+  //   {
+  //     "id": "e1607cfc-91eb-2222-a027-91aee4033187",
+  //     "hotelId": "1",
+  //     "userId": "4",
+  //     "rating": 5,
+  //     "text": "Good service but the rooms were a bit small.",
+  //     "timestamp": "2025-05-11T14:45:00Z",
+  //     "pictures": [
+  //       "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
+  //     ]
+  //   },
+  //   {
+  //     "id": "3c04cd54-8c41-4b6f-b3a6-0d175a8f2cee",
+  //     "hotelId": "1",
+  //     "userId": "1",
+  //     "rating": 3.5,
+  //     "text": "The hotel was amazing with a beautiful view of the beach.",
+  //     "timestamp": "2025-05-14T09:30:00Z",
+  //     "pictures": [
+  //       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+  //       "https://images.unsplash.com/photo-1501117716987-c8e1ecb210d9"
+  //     ]
+  //   },
+  //   {
+  //     "id": "e1607cfc-1111-48a3-a027-91aee4033187",
+  //     "hotelId": "1",
+  //     "userId": "2",
+  //     "rating": 3.5,
+  //     "text": "Good service but the rooms were a bit small.",
+  //     "timestamp": "2025-05-13T14:45:00Z",
+  //     "pictures": [
+  //       "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
+  //     ]
+  //   },
+  //   {
+  //     "id": "e1607cfc-91eb-48a3-a027-91aee4033187",
+  //     "hotelId": "1",
+  //     "userId": "3",
+  //     "rating": 2,
+  //     "text": "Good service but the rooms were a bit small.",
+  //     "timestamp": "2025-06-13T14:45:00Z",
+  //     "pictures": [
+  //       "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
+  //     ]
+  //   },
 
-  ]);
+  // ]);
   //
 
   const handleNavigate = () => {

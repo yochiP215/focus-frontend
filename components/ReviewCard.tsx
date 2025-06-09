@@ -29,6 +29,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         '3': { id: '3', userName: 'yossi dan', country: 'germany', profilePic: 'https://randomuser.me/api/portraits/men/77.jpg' },
         '4': { id: '4', userName: 'miriam gold', country: 'holland', profilePic: 'https://randomuser.me/api/portraits/women/12.jpg' }
     };
+    
     const user = mockUsers[review.userId];
     const formatDateTime = (timestamp: string) => {
         const date = new Date(timestamp);
