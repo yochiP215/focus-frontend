@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback, ScrollView } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
-// import ProfileImage from '../components/ProfileImage';
 import MyFavorite from '../../components/MyFavorite';
 import SearchBar from '../../components/SearchBar';
 import HotelList from '../../components/HotelList';
@@ -20,23 +19,18 @@ import HotelListScreen from '../Screens/HotelListScreen';
 import { useTranslation } from 'react-i18next';
 import '../../i18n';
 import { Picker } from '@react-native-picker/picker';
-interface Props {
-    user: User;
+import app from '../firebase/firebase'
+import { getAuth } from 'firebase/auth';
 
-}
-
-const UserFeed: React.FC<Props> = ({ }) => {
+const UserFeed: React.FC = ({ }) => {
     const { t, i18n } = useTranslation();
     const isRTL = i18n.dir() === 'rtl';
     const changeLanguage = (lang: string) => {
         i18n.changeLanguage(lang);
     };
-    const user: User = {
-        id: 'abc123',
-        userName: 'Dani',
-        profilePic: "😉",
-        country: "israel"
-    };
+    const auth = getAuth(app);
+    const user = auth.currentUser;
+    const uid = user?.uid || '';
     console.log('UserFeed Rendered');
     const {
         search, setSearch, onSearch, notFound,
@@ -49,68 +43,70 @@ const UserFeed: React.FC<Props> = ({ }) => {
         loading,
         setShowHistory, showHistory,
         showError,
-
-    } = useUserFeed(user);// קריאה להוק של USERFEED
+    } = useUserFeed(uid);// קריאה להוק של USERFEED
     const router = useRouter();
 
     return (
         <TouchableWithoutFeedback onPress={() => setShowHistory(false)}>
             <ScrollView contentContainerStyle={styles.scrollContainer} >
-            <View style={styles.container}>
-                <View style={[styles.headerContainer, { flexDirection: isRTL ? 'row' : 'row-reverse' }]}>
-                    {/* תמונת פרופיל */}
-                    <View style={styles.imageWrapper}>
-                        <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
-                            router.push(`../Screens/UpdateDetails`)
-                        }>
-                            <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={styles.plusButton}
-                            onPress={async () => {
-                                const user = await AsyncStorage.getItem("user");
-                                if (user === "false" || user === null) {
-                                    router.push(`../Screens/Auth`);
-                                } else {
-                                    router.push(`../Screens/addReview`);
-                                }
-                            }}
-                        >
-                            <Ionicons name="add" size={20} color="white" />
-                        </TouchableOpacity>
-                    </View>
-                    <View style={[styles.infoContainer, { alignItems: isRTL ? 'flex-end' : 'flex-start' }]}>
-                        <View style={styles.view}>
-                            <Ionicons name="location-sharp" size={24} color="black" />
-                            <Text style={styles.address}>{address || location?.latitude}</Text>
-                            <Text style={styles.address}>{address || location?.longitude}</Text>
-
+                <View style={styles.container}>
+                    <View style={[styles.headerContainer, { flexDirection: isRTL ? 'row' : 'row-reverse' }]}>
+                        <View style={styles.imageWrapper}>
+                            <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
+                                router.push(`../Screens/UpdateDetails`)
+                            }>
+                                {user && user.photoURL ? (
+                                    <Image source={{ uri: user.photoURL }} style={styles.image} />
+                                ) : (
+                                    <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
+                                )}
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.plusButton}
+                                onPress={async () => {
+                                    const user = await AsyncStorage.getItem("user");
+                                    if (user === "false" || user === null) {
+                                        router.push(`../Screens/Auth`);
+                                    } else {
+                                        router.push(`../Screens/addReview`);
+                                    }
+                                }}
+                            >
+                                <Ionicons name="add" size={20} color="white" />
+                            </TouchableOpacity>
                         </View>
-                        <Text style={[styles.header, { textAlign: isRTL ? 'right' : 'left' }]}>
-                            {t('welcome', { name: user.userName })}
-                        </Text>
+                        <View style={[styles.infoContainer, { alignItems: isRTL ? 'flex-end' : 'flex-start' }]}>
+                            <View style={styles.view}>
+                                <Ionicons name="location-sharp" size={24} color="black" />
+                                <Text style={styles.address}>{address || location?.latitude}</Text>
+                                <Text style={styles.address}>{address || location?.longitude}</Text>
+
+                            </View>
+                            <Text style={[styles.header, { textAlign: isRTL ? 'right' : 'left' }]}>
+                                {t('welcome', { name: user?.displayName || 'Guest' })}
+                            </Text>
+                        </View>
+                    </View>
+
+                    <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} searchResults={searchResults} />
+                    {notFound && (
+                        <ScreenSearchFailed />
+                    )}
+                    {showError &&
+                        <ErrorScreen description={"empty search, please enter your search"} />
+                    }
+                    <FilterBar filter={filter} setFilter={setFilter} /><HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} type={'all'} />
+                    {lovedHotels.length > 0 &&
+                        <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} />
+                    }
+                    <HotelListScreen type={"all"} />
+                    <View style={styles.languagePickerContainer}>
+                        <Picker selectedValue={i18n.language} onValueChange={changeLanguage} style={styles.languagePicker}>
+                            <Picker.Item label="English" value="en" />
+                            <Picker.Item label="עברית" value="he" />
+                        </Picker>
                     </View>
                 </View>
-
-                <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} searchResults={searchResults} />
-                {notFound && (
-                    <ScreenSearchFailed />
-                )}
-                {showError &&
-                    <ErrorScreen description={"empty search, please enter your search"} />
-                }
-                <FilterBar filter={filter} setFilter={setFilter} /><HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} type={'all'} />
-                {lovedHotels.length > 0 &&
-                    <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} />
-                }
-                <HotelListScreen lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} type={"all"}/>
-                <View style={styles.languagePickerContainer}>
-                    <Picker selectedValue={i18n.language} onValueChange={changeLanguage} style={styles.languagePicker}>
-                        <Picker.Item label="English" value="en" />
-                        <Picker.Item label="עברית" value="he" />
-                    </Picker>
-                </View>
-            </View>
             </ScrollView>
         </TouchableWithoutFeedback >
     );

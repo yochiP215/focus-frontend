@@ -3,6 +3,7 @@ import { TextInput, View, StyleSheet, TouchableOpacity, Text, FlatList, Touchabl
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
+import {Hotel} from '../types/Hotel'
 
 interface Props {
   search: string;
@@ -10,19 +11,19 @@ interface Props {
   onSearch: () => void;
   showHistory: boolean;
   setShowHistory: (value: boolean) => void;
-  searchResults: string[];
+  searchResults: Hotel[];
 }
 const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, setShowHistory, searchResults }) => {
   const { t,i18n } = useTranslation();
   const isRTL = i18n.language === 'he';
-  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const [searchHistory, setSearchHistory] = useState<Hotel[]>([]);
   const [showSearchResults, setShowSearchResults] = useState(false);
   const insertDemoHistory = async () => {
     const demoData = [
-      'Sofia  Bulgaria',
-      'Sharm El  Sheikh South Sinai, Egypt',
-      'Seville  Andalucía, Spain',
-      'Singapore  Singapore',
+      {name:'Sofia  Bulgaria'},
+      {name:'Sharm El  Sheikh South Sinai, Egypt'},
+      {name:'Seville  Andalucía, Spain'},
+      {name:'Singapore  Singapore'},
     ];
     await AsyncStorage.setItem('hotelSearchHistory', JSON.stringify(demoData));
   };
@@ -60,10 +61,10 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
     }
 
   };
-  const renderHistoryItem = ({ item }: { item: string }) => (
+  const renderHistoryItem = ({ item }: { item: Hotel }) => (
     <TouchableOpacity
       onPress={() => {
-        setSearch(item);   // מעדכן את השדה
+        setSearch(item.name);   // מעדכן את השדה
         setShowHistory(false); // סוגר את ההצעות
         setShowSearchResults(false);
       }}
@@ -71,7 +72,7 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
       <View style={styles.historyItem}>
         <Ionicons name="location-outline" size={20} color="#000" style={{ marginRight: 10 }} />
         <View>
-          <Text style={styles.historyTitle}>{item}</Text>
+          <Text style={styles.historyTitle}>{item.name}</Text>
           {/* <Text style={styles.historySubtitle}>{item.location}</Text> */}
         </View>
       </View>

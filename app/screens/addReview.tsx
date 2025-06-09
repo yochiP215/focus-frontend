@@ -8,7 +8,7 @@ import { getUser } from '../../api/AuthService';
 import ImagePickerComponent from './ImagePickerComponent';
 import { router, useLocalSearchParams } from 'expo-router';
 import debounce from 'lodash.debounce';
-import { getHotelNamesFromServer } from '../../api/searchesService';
+import { getSearches}from '../../api/searchesService';
 import { Ionicons } from '@expo/vector-icons';
 import { getAuth } from 'firebase/auth';
 import app from '../firebase/firebase';
@@ -61,7 +61,7 @@ const AddReview: React.FC<AddReviewProps> = ({ uid, hotelId, hotelName }) => {
                 setSearchResults([]);
                 return;
             }
-            const results = await getHotelNamesFromServer(text);
+            const results = await getSearches(text);
             console.log(results.hotels.name)
             setSearchResults(results.hotels)
         }, 400)

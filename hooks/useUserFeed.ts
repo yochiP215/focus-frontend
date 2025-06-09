@@ -4,6 +4,7 @@ import Geolocation from 'react-native-geolocation-service';
 import updateLocationOnServer from '../services/locationService';
 import { fetchHotelsBySearch } from '../services/hotelService';
 import { getUserFavorites } from '../services/userServise';
+import { getSearches } from '../api/searchesService';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Hotel } from '../types/Hotel';
@@ -12,12 +13,13 @@ import debounce from 'lodash.debounce';
 // import { getHotelList } from '../api/ApiService';
 import { useRouter } from 'expo-router';
 import { User } from '../types/User';
+
 interface Location {
   latitude: number;
   longitude: number;
 }
 
-export const useUserFeed = (user: User) => {
+export const useUserFeed = (uid: string | null) => {
   const [search, setSearch] = useState<string>('');
   const [location, setLocation] = useState<Location | null>(null);
   const [address, setAddress] = useState<string>('');
@@ -28,7 +30,7 @@ export const useUserFeed = (user: User) => {
   const [loading, setLoading] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showError, setShowError] = useState(false);
-  const [searchResults, setSearchResults] = useState<string[]>([]);
+  const [searchResults, setSearchResults] = useState<Hotel[]>([]);
   const [rawHotels, setRawHotels] = useState<Hotel[]>([]);  //  פונקציה לקבלת מיקום משתמש
   // const getUserLocation = () => {
   //   Geolocation.getCurrentPosition(
@@ -43,9 +45,9 @@ export const useUserFeed = (user: User) => {
   //   );
   // };
 
-  const getSearches = async (search: string) => {
-    return ["result 1", "result 2", "result 3"];
-  };
+  // const getSearches = async (search: string) => {
+  //   return ["result 1", "result 2", "result 3"];
+  // };
   const router = useRouter();
 
   //בשביל האימולטור
@@ -91,9 +93,9 @@ export const useUserFeed = (user: User) => {
   //שליפת מלונות אהובים
   const loadLovedHotels = async () => {
     try {
-      if (user) {
+      if (uid) {
         // משתמש מחובר – בקשת המלונות האהובים מהשרת
-        const fetchedLovedHotels = await getUserFavorites(user.id);
+        const fetchedLovedHotels = await getUserFavorites(uid);
         setLovedHotels(fetchedLovedHotels);
       } else {
         const stored = await AsyncStorage.getItem('lovedHotels');
@@ -188,8 +190,10 @@ export const useUserFeed = (user: User) => {
         setSearchResults([]);
         return;
       }
+      console.log("text", text);
       const results = await getSearches(text);
-      setSearchResults(results);
+      setSearchResults(results.hotels);
+      console.log("results from server", searchResults);
     }, 400), []
   );
 
@@ -203,63 +207,21 @@ export const useUserFeed = (user: User) => {
   const handleResultPress = async () => {
     setSearch(search);
     try {
-      const hotelList: Hotel[] = [
-        {
-          id: '1',
-          name: 'Sea View Hotel',
-          city: 'Tel Aviv',
-          country: 'Israel',
-          rating: 4.5,
-          imageUrl: 'https://example.1',
-          isFavorite: false,
-          pictures: [],
-          reviews: [],
-          popularityScore: 8,
-          location: {
-            latitude: 1.2,
-            longitude: 1.5,
+      const hotelList = await fetchHotelsBySearch({ query: search });
+      if (Array.isArray(hotelList.hotels) && hotelList.hotels.length === 1) {
+        router.push({
+          pathname: "/reviews/[hotelId]",
+          params: {
+            hotelId: hotelList.hotels[0].id,
+            hotelData: JSON.stringify(hotelList.hotels[0])
           }
-        },
-        {
-          id: '2',
-          name: 'Desert Inn',
-          city: 'Eilat',
-          country: 'Israel',
-          rating: 3.8,
-          imageUrl: 'https://example.2',
-          isFavorite: true,
-          pictures: [],
-          reviews: [],
-          popularityScore: 8,
-          location: {
-            latitude: 1.2,
-            longitude: 1.5,
-          }
-        },
-        {
-          id: '3',
-          name: 'City Center Hotel',
-          city: 'Jerusalem',
-          country: 'Israel',
-          rating: 4.2,
-          imageUrl: 'https://example.3',
-          isFavorite: false,
-          pictures: [],
-          reviews: [],
-          popularityScore: 8,
-          location: {
-            latitude: 1.2,
-            longitude: 1.5,
-          }
-        },
-      ];
-      // const hotelList = await getHotelList(search);
-      if (Array.isArray(hotelList) && hotelList.length === 1) {
-        router.push(`/reviews/${hotelList[0].id}`);
-      } else if (Array.isArray(hotelList) && hotelList.length > 1) {
+        });
+      } else if (Array.isArray(hotelList.hotels) && hotelList.hotels.length > 1) {
         router.push({
           pathname: './HotelListScreen',
-          params: { query: search },
+          params: {
+            hotels: JSON.stringify(hotelList.hotels), type: "all"//לסדר את שליחת הפרמס לעמוד הצגת המלונות
+          },
         })
       } else {
         setNotFound(true)

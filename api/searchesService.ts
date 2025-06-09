@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const API_URL = "http://10.0.2.2:8080/api/hotel";
 
-export const getHotelNamesFromServer = async (
+export const getSearches= async (
     searchText: string,
     page: number = 1,
     limit: number = 10

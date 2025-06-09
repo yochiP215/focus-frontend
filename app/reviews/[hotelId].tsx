@@ -133,6 +133,8 @@ const HotelDashboard = () => {
   }, [params]);
 
   useEffect(() => {
+    console.log("this is dashbord");
+    
     setLoading(true);
     setError(null);
     if (reviewsJson.length === 0) {

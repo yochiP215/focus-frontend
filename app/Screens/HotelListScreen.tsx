@@ -255,6 +255,7 @@ import HotelItem from '@/components/HotelItem';
 import { useRouter } from 'expo-router';
 import { Hotel } from '../../types/Hotel';
 import ErrorScreen from './ErrorScreen';
+import { useLocalSearchParams } from 'expo-router';
 import { getAllHotels, getFavoriteHotels, toggleLovedHotel, getLovedHotelIds } from '@/api/hotelService';
 
 interface HotelListScreenProps {
@@ -287,9 +288,13 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
         try {
             let fetchedHotels: Hotel[] = [];
 
-            if (type === 'all') {
+            if (type === 'all' && hotels.length===0) {
                 fetchedHotels = await getAllHotels(pageToLoad, hotelsPerPage, "jerusalem");
-            } else if (type === 'favorites') {
+            }
+            else if (type === 'all' && hotels.length>0) {
+                Alert.alert("hiiiiiiiii")
+            }
+            else if (type === 'favorites') {
                 fetchedHotels = await getFavoriteHotels();
                 setHasMoreHotels(false);
             } else {
