@@ -5,7 +5,7 @@ import { getAuth } from 'firebase/auth';
 import app from '../../focus-frontend/app/firebase/firebase';
 import axios from 'axios';
 
-const API_URL = "http://10.0.2.2:8080/api/hotel";
+const API_URL = "http://localhost:8080/api/hotel";
 
 const auth = getAuth(app);
 
