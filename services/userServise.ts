@@ -1,9 +1,9 @@
 import axios from "axios"
-const API_URL = "https://api/user";
+const API_URL = "http://10.0.2.2:8080/api/user";
 
  export  const updateLocationOnServer = async (latitude: number, longitude: number) => {
     try {
-      const response = await axios.post('API_URL/updateLocation', {
+      const response = await axios.post(`${API_URL}/updateLocation`, {
         userId: 'user-id-here', 
         // userId: currentUser.id באמיתי 
         latitude,
@@ -39,7 +39,7 @@ const API_URL = "https://api/user";
   ) => {
     try {
       const response = await axios.patch(
-        `${API_URL}/api/user/favorites/`,
+        `${API_URL}/favorites/`,
         {
           hotelId,
           action,
@@ -58,7 +58,7 @@ const API_URL = "https://api/user";
   };
 
   export const getUserFavorites = async (userId: string) => {
-    const response = await axios.get('/api/user/getUserDetails/', {
+    const response = await axios.get(`${API_URL}/getUserDetails`, {
       headers: { userId }
     });
   

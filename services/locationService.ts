@@ -1,9 +1,9 @@
 import axios from "axios"
-const API_URL = "https://api/user";
+const API_URL = "http://10.0.2.2:8080/api/user";
 
    const updateLocationOnServer = async (latitude: number, longitude: number) => {
     try {
-      const response = await axios.post('API_URL/updateLocation', {
+      const response = await axios.post('{API_URL}/updateLocation', {
         userId: 'user-id-here', 
         latitude,
         longitude,

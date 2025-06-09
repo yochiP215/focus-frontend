@@ -1,6 +1,6 @@
 import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-const API_URL = "https://api/comments";
+const API_URL = "http://10.0.2.2:8080/api/comment";
 import { Comment } from '../types/Comment';
 
 // הוספת תגובה לשרת
