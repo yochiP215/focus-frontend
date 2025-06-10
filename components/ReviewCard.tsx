@@ -13,9 +13,10 @@ interface Props {
     review: Review;
     displayedReviews: Review[];
     setDisplayedReviews: React.Dispatch<React.SetStateAction<Review[]>>;
+    user:User;
 }
 
-const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedReviews }) => {
+const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedReviews,user }) => {
     const [commentText, setCommentText] = useState('');
     const [showCommentInput, setShowCommentInput] = useState<string | null>(null);
     const [showComments, setShowComments] = useState<string | null>(null);
@@ -257,14 +258,14 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                     <Icon name="trash" size={20} color="red" style={{ marginLeft: 8 }} />
                 </TouchableOpacity>
             )}
-            {/* <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Image source={{ uri: usersMap[review.userId].profile_picture }} style={styles.profilePic} />
+           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Image source={{ uri: user.profile_picture }} style={styles.profilePic} />
                 <View style={{ flex: 1, marginLeft: 10 }}>
-                    <Text style={styles.name}>{usersMap[review.userId].userName}</Text>
-                    <Text style={styles.country}>{usersMap[review.userId].country}</Text>
+                    <Text style={styles.name}>{user.first_name}</Text>
+                    <Text style={styles.country}>{user.address}</Text>
                     {renderStars(review.rating)}
                 </View>
-            </View> */}
+            </View>
 
             <Text style={[styles.reviewText, { flexWrap: 'wrap' }]}>{review.text}</Text>
             <Text style={styles.dateText}>Reviewed: {formatDateTime(review.timestamp)}</Text>
@@ -308,7 +309,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 renderItem={({ item: comment }) => (
                     <View style={styles.comment}>
                         <View style={styles.commentHeader}>
-                            <Text style={styles.userName}>{usersMap[comment.userId].userName}</Text>
+                            <Text style={styles.userName}>{usersMap[comment.userId].first_name}</Text>
                             <Text style={styles.timestamp}>{formatDateTime(comment.timestamp)}</Text>
                         </View>
                         <Text style={styles.commentText}>{comment.text}</Text>

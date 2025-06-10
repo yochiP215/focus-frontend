@@ -181,7 +181,9 @@ import { Merriweather_400Regular } from "@expo-google-fonts/merriweather";
 import ReviewCard from './ReviewCard';
 import { fetchReviewsByHotelId } from '@/services/reviewService';
 import { useTranslation } from 'react-i18next';
-import {User} from '../types/User';
+import { User } from '../types/User';
+import { fetchUserByUserId } from '../services/userServise'
+import { getUser } from '../api/AuthService'
 interface Props {
     hotelId: string;
     filterRating?: number | null;
@@ -199,53 +201,80 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
     const [error, setError] = useState<string | null>(null);
     const [page, setPage] = useState<number>(0);
     const [hasMore, setHasMore] = useState<boolean>(true);
+    const [usersMap, setUsersMap] = useState<Record<string, User>>({});
 
     const router = useRouter();
 
-    
-// ----- Load Function -----
-const loadReviews = async (reset: boolean = false) => {
 
-    // מניעת קריםות כפולות םו מיותרות
-    if (loading || (!hasMore && !reset)) {
-        return;
-    }
-
-    try {
-        setLoading(true);
-        // קביעת העמוד הנוכחי לטעינה
-        const currentPage = reset ? 1 : page;
-        const LIMIT = filterRating ? 10 : 3;
-
-        const response = await fetchReviewsByHotelId({
-            hotelId: hotelId, 
-            rating: filterRating || undefined,
-            limit: LIMIT,
-            page: currentPage,
-        });
-
-        if (reset) {
-            console.log('Resetting reviews with new data:', response);
-            setReviews(response);
-        } else {
-            setReviews(prev => [...prev, ...response]);
-        }
-        setPage(currentPage + 1);
-        if (response.length < LIMIT) {
-            setHasMore(false);
+    // ----- Load Function -----
+    const loadReviews = async (reset: boolean = false) => {
+        // מניעת קריאות כפולות או מיותרות
+        if (loading || (!hasMore && !reset)) {
+            return;
         }
 
-    } catch (err) {
-        setError('Failed to load reviews');
-    } finally {
-        setLoading(false);
-    }
-};
-useEffect(() => {
-    // בכל פעם שהפילטר משתנה,  טעינה מחדש עם איפוס
-    loadReviews(true); 
+        try {
+            setLoading(true);
+            // קביעת העמוד הנוכחי לטעינה
+            const currentPage = reset ? 1 : page;
+            const LIMIT = filterRating ? 10 : 3;
 
-}, [filterRating]); 
+            const response = await fetchReviewsByHotelId({
+                hotelId: hotelId,
+                rating: filterRating || undefined,
+                limit: LIMIT,
+                page: currentPage,
+            });
+
+            // if (reset) {
+            //     setReviews(response);
+            // } else {
+            //     setReviews(prev => [...prev, ...response]);
+            // }
+            const newReviews: Review[] = reset ? response : [...reviews, ...response]
+            setReviews(newReviews);
+            setPage(currentPage + 1);
+            if (response.length < LIMIT) {
+                setHasMore(false);
+            }
+
+            const userdids = [...new Set(newReviews.map(review => review.userId))];
+            const usermapres = await fetchUsersByIds(userdids);
+            setUsersMap(prev => ({ ...prev, ...usermapres }));
+            console.log("users", usermapres);
+        } catch (err: any) {
+            const message = err?.message || '';
+
+            if (message.includes('No reviews found')) {
+                setError('No matching reviews found.');
+            } else {
+                setError('Failed to load reviews.');
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+    const fetchUsersByIds = async (userIds: string[]) => {
+        try {
+            const usersMap: Record<string, any> = {};
+            const promises = userIds.map(async (userId) => {
+                console.log("id", userId);
+
+                const userData = await getUser(userId);
+                usersMap[userId] = userData;
+            });
+
+            await Promise.all(promises); // מחכים שכל הקריאות יסיימו
+            return usersMap;
+        } catch (error) {
+            console.error('Error fetching multiple users:', error);
+            throw error;
+        }
+    };
+    useEffect(() => {
+        // בכל פעם שהפילטר משתנה,  טעינה מחדש עם איפוס
+        loadReviews(true);
+    }, [filterRating]);
     if (!fontsLoaded) return null;
     console.log('loading:', loading, 'error:', error, 'reviews length:', reviews.length);
     if (error) return <ErrorScreen description={error} />;
@@ -253,29 +282,27 @@ useEffect(() => {
     return (
         error ? (
             <ErrorScreen description={error} />
-          ) : (
-        <View style={styles.container}>
-            <FlatList
-                data={reviews}
-                keyExtractor={(item) => item.id}
-                contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-                renderItem={({ item }) => {
-                    
-                    return <ReviewCard review={item} setDisplayedReviews={setReviews} displayedReviews={reviews} />;
-                }}
-                onEndReached={() => {
-                    if (!loading && hasMore) {
-                        loadReviews(); 
-                    }
-                }}
-                onEndReachedThreshold={0.5} 
-                ListFooterComponent={loading ? <Loader /> : null} 
-            />
-            <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
-                <Text style={{ fontSize: 16 }}>← {t("back")}</Text>
-            </Pressable>
-        </View>
-    ));
+        ) : (
+            <View style={styles.container}>
+                <FlatList
+                    data={reviews}
+                    keyExtractor={(item) => item.id}
+                    contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
+                    renderItem={({ item }) => {
+
+                        // return <ReviewCard review={item} setDisplayedReviews={setReviews} displayedReviews={reviews} />;
+                        return <ReviewCard review={item} setDisplayedReviews={setReviews} displayedReviews={reviews} user={usersMap[item.userId]} />;
+                    }}
+                    onEndReached={() => {
+                        if (!loading && hasMore) {
+                            loadReviews();
+                        }
+                    }}
+                    onEndReachedThreshold={0.5}
+                    ListFooterComponent={loading ? <Loader /> : null}
+                />
+            </View>
+        ));
 };
 
 export default HotelReviews;

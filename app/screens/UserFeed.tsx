@@ -100,7 +100,7 @@ const UserFeed: React.FC = ({ }) => {
 
                             </View>
                             <Text style={[styles.header, { textAlign: isRTL ? 'right' : 'left' }]}>
-                                {t('welcome', { name: userData?.userName || 'Guest' })}
+                                {t('welcome', { name: userData?.first_name || 'Guest' })}
                             </Text>
                         </View>
                     </View>

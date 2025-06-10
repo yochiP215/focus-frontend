@@ -27,7 +27,7 @@ const API_URL = "http://10.0.2.2:8080/api/user";
       const response = await axios.get(API_URL, {
         params: { userId }
       });
-      return response.data;
+      return response.data.data;
     } catch (error) {
       console.error('Error fetching user:', error);
       throw error;
