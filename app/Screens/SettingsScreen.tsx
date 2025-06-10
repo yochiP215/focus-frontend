@@ -2,11 +2,13 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 interface SettingsScreenProps {}
 
 const SettingsScreen: React.FC<SettingsScreenProps> = () => {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const handleChangePassword = () => {
     router.push('/Screens/ChangePasswordScreen');
@@ -26,18 +28,18 @@ const SettingsScreen: React.FC<SettingsScreenProps> = () => {
         <Ionicons name="arrow-back" size={24} color="#000" />
       </Pressable>
 
-      <Text style={styles.title}>User Settings</Text>
+      <Text style={styles.title}>{t("User Settings")}</Text>
 
       <Pressable style={styles.button} onPress={handleChangePassword}>
-        <Text style={styles.buttonText}>Change Password</Text>
+        <Text style={styles.buttonText}>{t("Change Password")}</Text>
       </Pressable>
 
       <Pressable style={styles.button} onPress={handleDeleteAccount}>
-        <Text style={styles.buttonText}>Delete Account</Text>
+        <Text style={styles.buttonText}>{t("Delete Account")}</Text>
       </Pressable>
 
       <Pressable style={styles.button} onPress={handleLogout}>
-        <Text style={styles.buttonText}>Logout</Text>
+        <Text style={styles.buttonText}>{t("Logout")}</Text>
       </Pressable>
     </View>
   );

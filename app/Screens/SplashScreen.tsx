@@ -23,8 +23,7 @@ const SplashScreen = () => {
         router.push('/Screens/OnboardingScreen');
       } else {
         router.push({
-          pathname: '/Screens/UserFeed',
-          params: { id: '123', userName: 'dan' },
+          pathname: '/Screens/UserFeed'
         });
       }
     }

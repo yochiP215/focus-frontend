@@ -9,6 +9,7 @@ import { fetchUserByUserId } from '@/services/userServise';
 import { deleteReview } from '@/services/reviewService';
 import { getAuth } from 'firebase/auth';
 import app from '../../focus-frontend/app/firebase/firebase';
+import { getUser } from '../api/AuthService';
 interface Props {
     review: Review;
     displayedReviews: Review[];
@@ -61,64 +62,62 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         );
         return reviewsWithComments;
     };
-    //הוספת תגובה
-    // const handleAddComment = async (reviewId: string) => {
-    //     if (!commentText.trim()||!currentUser) return;
-    //     const newComment: Comment = {
-    //         id: Math.random().toString(),
-    //         userId: currentUser?.uid,
-    //         reviewId: reviewId,
-    //         text: commentText,
-    //         timestamp: new Date().toISOString(),
-    //     };
-    //     // שמירה בשרת
-    //     await addCommentToReview(reviewId, commentText, currentUser?.uid);
-    //     // שמירה מקומית
-    //     // await saveCommentLocally(reviewId, newComment);
-    //     // עדכון התגובות מקומית
-    //     setDisplayedReviews((prevReviews) =>
-    //         prevReviews.map((review) =>
-    //             review.id === reviewId ? { ...review, comments: [...(review.comments || []), newComment] } : review
-    //         )
-    //     );
-    //     setCommentText('');
-    //     setShowCommentInput(null);
-    // };
+
     const handleAddComment = async (reviewId: string) => {
-        if (!currentUser?.uid || commentText.trim() === '') {
+        // ודא שהמשתמש מחובר ויש לו UID תקין
+        if (!currentUser?.uid) {
+            Alert.alert('You must be logged in to add a comment.');
+            setCommentText('');
+            setShowCommentInput(null);
             return;
         }
+    
+        // שמירת תוכן התגובה במשתנה מקומי לפני כל שינוי ב-state
+        const textToAdd = commentText.trim();
+    
+        if (!textToAdd) {
+            Alert.alert('Please enter a comment before submitting.');
+            return;
+        }
+    
+        // 1. הגדרת התגובה החדשה עבור העדכון האופטימי
         const newComment: Comment = {
-            id: Math.random().toString(),
-            userId: currentUser?.uid,
+            // שימוש ב-timestamp כ-ID זמני. זה יותר יציב מ-Math.random()
+            id: new Date().toISOString(), 
+            userId: currentUser.uid,
             reviewId: reviewId,
-            text: commentText,
+            text: textToAdd,
             timestamp: new Date().toISOString(),
         };
-        // 2. עדכון אופטימי של הממשק
+    
+        // 2. עדכון אופטימי של הממשק (מראה את התגובה מיד)
         setDisplayedReviews(prevReviews =>
             prevReviews.map(review =>
-                review.id === reviewId ? { ...review, comments: [...(review.comments || []), newComment] } : review
+                review.id === reviewId
+                    ? { ...review, comments: [...(review.comments || []), newComment] }
+                    : review
             )
         );
-       
-        // איפוס השדות בממשק המשתמש מיד
+    
+        // 3. איפוס השדות בממשק המשתמש
         setCommentText('');
         setShowCommentInput(null);
-    //קריאה לשרת
+    
+        // 4. שליחת הבקשה לשרת עם הנתונים הנכונים
         try {
             const serverResponse = await addCommentToReview({
                 reviewId: reviewId,
-                text: commentText,
+                text: textToAdd, // <<< שימוש במשתנה המקומי!
                 userId: currentUser.uid
             });
+    
+            // 5. עדכון ה-ID של התגובה עם ה-ID האמיתי שחזר מהשרת
             setDisplayedReviews(prevReviews =>
                 prevReviews.map(review => {
                     if (review.id === reviewId) {
-                        // השתמש במערך ריק כברירת מחדל אם 'comments' לא קיים
-                        const currentComments = review.comments || [];
-                        const updatedComments = currentComments.map(c =>
-                            c.timestamp === newComment.timestamp ? { ...c, id: serverResponse.commentId } : c
+                        const updatedComments = (review.comments || []).map(c =>
+                            // מזהים את התגובה לפי ה-ID הזמני שלה
+                            c.id === newComment.id ? { ...c, id: serverResponse.commentId } : c
                         );
                         return { ...review, comments: updatedComments };
                     }
@@ -128,6 +127,15 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         } catch (error) {
             console.error("Failed to add comment:", error);
             Alert.alert('Error', 'Failed to add comment. Please try again later.');
+    
+            // Rollback: אם השרת נכשל, הסר את התגובה האופטימית מהממשק
+            setDisplayedReviews(prevReviews =>
+                prevReviews.map(review =>
+                    review.id === reviewId
+                        ? { ...review, comments: (review.comments || []).filter(c => c.id !== newComment.id) }
+                        : review
+                )
+            );
         }
     };
 
@@ -136,12 +144,11 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         try {
             const usersMap: Record<string, any> = {};
             const promises = userIds.map(async (userId) => {
-                const userData = await fetchUserByUserId(userId);
+                console.log("userData", userId);
+                const userData = await getUser(userId);
                 usersMap[userId] = userData;
             });
-
             await Promise.all(promises); // מחכים שכל הקריאות יסיימו
-
             return usersMap;
         } catch (error) {
             console.error('Error fetching multiple users:', error);
@@ -150,7 +157,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
     };
     const COMMENTS_LIMIT = 5;
     const loadInitialComments = async (reviewId: string) => {
-        const comments = await loadCommentsFromServer(reviewId, 0, COMMENTS_LIMIT);
+        const comments = await loadCommentsFromServer(reviewId, 1, COMMENTS_LIMIT);
         const userIds = [...new Set(comments.map(c => c.userId))];
         const newUsersMap = await fetchUsersByIds(userIds);
         // עדכון תגובות בתוך מערך הביקורות
@@ -218,28 +225,6 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         }
     };
 
-    // const handleToggleComments = async (reviewId: string) => {
-    //     const reviewToToggle = displayedReviews.find(r => r.id === reviewId);
-    //     if (!reviewToToggle) return;
-    //     if (showComments === reviewId) {
-    //         setShowComments(null);
-    //     } else {
-    //         if (!reviewToToggle.comments || reviewToToggle.comments.length === 0) {
-    //             try {
-    //                 const comments = await loadCommentsFromServer(reviewId);
-    //                 setDisplayedReviews(prevReviews =>
-    //                     prevReviews.map(r =>
-    //                         r.id === reviewId ? { ...r, comments } : r
-    //                     )
-    //                 );
-    //             } catch (error) {
-    //                 console.error(`error loading comments${reviewId}:`, error);
-    //             }
-    //         }
-
-    //         setShowComments(reviewId);
-    //     }
-    // };
     const handleDeleteReview = async (reviewId: string,userId:string) => {
         try {
             await deleteReview({ reviewId, userId });
@@ -248,16 +233,11 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         } catch (error) {
             console.error('Failed to delete review:', error);
             Alert.alert('Error deleting review', 'Please try again later.');
-
         }
     }
     return (
         <View style={styles.reviewCard}>
-            {review.userId === auth.currentUser?.uid && (
-                <TouchableOpacity onPress={() => handleDeleteReview(review.id,review.userId)}>
-                    <Icon name="trash" size={20} color="red" style={{ marginLeft: 8 }} />
-                </TouchableOpacity>
-            )}
+           
            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Image source={{ uri: user.profile_picture }} style={styles.profilePic} />
                 <View style={{ flex: 1, marginLeft: 10 }}>
@@ -265,8 +245,13 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                     <Text style={styles.country}>{user.address}</Text>
                     {renderStars(review.rating)}
                 </View>
+                {review.userId === auth.currentUser?.uid && (
+                <TouchableOpacity onPress={() => handleDeleteReview(review.id,review.userId)}>
+                    <Icon name="trash" size={20} color="black" style={{ marginLeft: 8 }} />
+                </TouchableOpacity>
+            )}
             </View>
-
+ 
             <Text style={[styles.reviewText, { flexWrap: 'wrap' }]}>{review.text}</Text>
             <Text style={styles.dateText}>Reviewed: {formatDateTime(review.timestamp)}</Text>
 
@@ -308,8 +293,11 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 keyExtractor={(comment) => comment.id}
                 renderItem={({ item: comment }) => (
                     <View style={styles.comment}>
-                        <View style={styles.commentHeader}>
+                         <View style={styles.commentHeader}>
+            {usersMap[comment.userId] ? (
                             <Text style={styles.userName}>{usersMap[comment.userId].first_name}</Text>
+                            ):(
+                            <Text style={styles.userName}>Unknown User</Text>)}
                             <Text style={styles.timestamp}>{formatDateTime(comment.timestamp)}</Text>
                         </View>
                         <Text style={styles.commentText}>{comment.text}</Text>

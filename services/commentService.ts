@@ -1,7 +1,7 @@
 import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// const API_URL = "http://localhost:8080/api/comment";
-const API_URL = "http://10.0.2.2:8080/api/comment";
+const API_URL = "http://localhost:8080/api/comment";
+// const API_URL = "http://10.0.2.2:8080/api/comment";
 import { Comment } from '../types/Comment';
 
 // הוספת תגובה לשרת
@@ -12,6 +12,7 @@ interface AddCommentParams {
   userId: string;
 }
 export const addCommentToReview = async ({ reviewId, text, userId }: AddCommentParams) => {
+  console.log("adding comment to review", reviewId, text, userId);
   try {
     const body = {
       reviewId: reviewId,
@@ -19,11 +20,13 @@ export const addCommentToReview = async ({ reviewId, text, userId }: AddCommentP
     };
     const config = {
       headers: {
-        'userId': userId
+        'x-user-uid': userId,
       }
     };
     const response = await axios.post(`${API_URL}/addComment/`, body, config);
+    
     return response.data;
+    
 
   } catch (error) {
     console.error(`Failed to add comment to review ${reviewId}:`, error);
@@ -34,19 +37,24 @@ export const addCommentToReview = async ({ reviewId, text, userId }: AddCommentP
 //עם LIMIT AND OFFSET
 export const loadCommentsFromServer = async (
   reviewId: string,
-  page: number = 0,
+  page: number = 1,
   limit: number = 5
 ): Promise<Comment[]> => {
   try {
-    const response = await axios.get<Comment[]>(`${API_URL}/getCommentsByReviewId/${reviewId}/`, {
+    const response = await axios.get(`${API_URL}/getCommentsByReviewId/${reviewId}/`, {
       params: { page, limit }
     });
-    return response.data;
+
+    console.log('Comments response:', response.data);
+
+    // חזרה על המערך מתוך התגובה
+    return response.data.comments || [];
   } catch (error) {
     console.error('Failed to load comments from server:', error);
     return [];
   }
 };
+
 
   // שמירת תגובה ב-AsyncStorage
   export const saveCommentLocally = async (reviewId: string, comment: Comment) => {

@@ -8,16 +8,16 @@ interface Props {
   hotels: Hotel[];
   lovedHotels: string[];
   setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
- 
   loading: boolean;
 }
 
 const MyFavorite: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels,loading}) => {
-  const { t } = useTranslation();
+  const { t,i18n } = useTranslation();
+  const isRTL = i18n.dir() === 'rtl';
   const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>{t("love.title")}</Text>
+      <Text style={[styles.header,{ textAlign: isRTL ? 'right' : 'left' }]}>{t("love.title")}</Text>
       <HotelList hotels={favoriteHotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} type={'favorite'}  />
     </View>
   );

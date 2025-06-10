@@ -47,26 +47,22 @@ const Auth: React.FC = () => {
         }
 
         if (isLogin) {
-            //  מצב התחברות
             try {
                 const userCredential = await signInWithEmailAndPassword(auth, processedEmail, password);
                 if (!userCredential.user.emailVerified) {
                     await sendEmailVerification(userCredential.user);
                     Alert.alert(
-                        "Email Verification",
-                        "Your email is not verified. A new verification email has been sent. Please check your inbox."
+                        t('userFeed.emailVerificationTitle'), 
+                        t('userFeed.emailVerificationMessage'),
+                        [
+                            { text: t('userFeed.closeButton'), style: "cancel" }
+                        ]
                     );
-                    return;
+                    return; 
                 }
                 console.log('Login successful. User UID:', userCredential.user.uid);
-                Alert.alert('Success', 'Logged in successfully!');
-                AsyncStorage.setItem("user", "true");
+                router.back();
 
-
-                router.push({
-                    pathname: '../Screens/addReview',
-                    params: { uid: userCredential.user.uid },
-                });
             } catch (error: any) {
                 console.log('Login error:', error.code, error.message);
                 if (error.code === 'auth/invalid-credential') {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback, ScrollView,Alert } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 import MyFavorite from '../../components/MyFavorite';
 import SearchBar from '../../components/SearchBar';
@@ -20,8 +20,9 @@ import { useTranslation } from 'react-i18next';
 import '../../i18n';
 import { Picker } from '@react-native-picker/picker';
 import app from '../firebase/firebase'
-import { getAuth } from 'firebase/auth';
+import { getAuth,sendEmailVerification } from 'firebase/auth';
 import { fetchUserByUserId } from '@/services/userServise';
+import { getUser } from '../../api/AuthService';
 const UserFeed: React.FC = ({ }) => {
     const { t, i18n } = useTranslation();
     const isRTL = i18n.dir() === 'rtl';
@@ -35,7 +36,7 @@ const UserFeed: React.FC = ({ }) => {
     useEffect(() => {
         const fetchUserData = async () => {
             try {
-                const user = await fetchUserByUserId(uid);
+                const user = await getUser(uid);
                 if (user) {
                     setUserData(user);
                     console.log('User data loaded:', user);
@@ -67,7 +68,14 @@ const UserFeed: React.FC = ({ }) => {
         <TouchableWithoutFeedback onPress={() => setShowHistory(false)}>
             <ScrollView contentContainerStyle={styles.scrollContainer} >
                 <View style={styles.container}>
+                    <View style={styles.languagePickerContainer}>
+                        <Picker selectedValue={i18n.language} onValueChange={changeLanguage} style={styles.languagePicker}>
+                            <Picker.Item label="English" value="en" />
+                            <Picker.Item label="עברית" value="he" />
+                        </Picker>
+                    </View>
                     <View style={[styles.headerContainer, { flexDirection: isRTL ? 'row' : 'row-reverse' }]}>
+
                         <View style={styles.imageWrapper}>
                             <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
                                 router.push(`../Screens/UpdateDetails`)
@@ -81,26 +89,67 @@ const UserFeed: React.FC = ({ }) => {
                             <TouchableOpacity
                                 style={styles.plusButton}
                                 onPress={async () => {
-                                    const user = await AsyncStorage.getItem("user");
-                                    if (user === "false" || user === null) {
+                                    if (!user) {
+                                        Alert.alert(
+                                            t('userFeed.accessDeniedTitle'),
+                                            t('userFeed.loginRequiredMessage')
+                                        );
                                         router.push(`../Screens/Auth`);
-                                    } else {
-                                        router.push(`../Screens/addReview`);
+                                        return;
                                     }
+
+
+                                    if (!user.emailVerified) {
+                                        Alert.alert(
+                                            t('userFeed.emailVerificationTitle'),
+                                            t('userFeed.emailVerificationMessage'),
+                                            [
+                                                {
+                                                    text: t('userFeed.resendButton'),
+                                                    onPress: async () => {
+                                                        try {
+                                                            await sendEmailVerification(user);
+                                                            Alert.alert(
+                                                                t('userFeed.emailSentTitle'),
+                                                                t('userFeed.emailSentMessage')
+                                                            );
+                                                        } catch (error) {
+                                                            console.error("Error sending verification email:", error);
+                                                            Alert.alert(
+                                                                t('userFeed.errorTitle'),
+                                                                t('userFeed.emailSendErrorMessage')
+                                                            );
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    text: t('userFeed.closeButton'),
+                                                    style: "cancel"
+                                                }
+                                            ]
+                                        );
+                                        return;
+                                    }
+
+
+                                    router.push(`../Screens/addReview`);
                                 }}
                             >
                                 <Ionicons name="add" size={20} color="white" />
                             </TouchableOpacity>
+
+
                         </View>
                         <View style={[styles.infoContainer, { alignItems: isRTL ? 'flex-end' : 'flex-start' }]}>
                             <View style={styles.view}>
                                 <Ionicons name="location-sharp" size={24} color="black" />
+
                                 <Text style={styles.address}>{address || location?.latitude}</Text>
                                 <Text style={styles.address}>{address || location?.longitude}</Text>
 
                             </View>
                             <Text style={[styles.header, { textAlign: isRTL ? 'right' : 'left' }]}>
-                                {t('welcome', { name: userData?.first_name || 'Guest' })}
+                                {t('welcome', { name: userData?.first_name || t('Guest') })}
                             </Text>
                         </View>
                     </View>
@@ -117,23 +166,19 @@ const UserFeed: React.FC = ({ }) => {
                         <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} />
                     }
                     <HotelListScreen type={"all"} />
-                    <View style={styles.languagePickerContainer}>
-                        <Picker selectedValue={i18n.language} onValueChange={changeLanguage} style={styles.languagePicker}>
-                            <Picker.Item label="English" value="en" />
-                            <Picker.Item label="עברית" value="he" />
-                        </Picker>
-                    </View>
+
                 </View>
             </ScrollView>
         </TouchableWithoutFeedback >
     );
 };
 const styles = StyleSheet.create({
-    container: { flex: 1, padding: 16 },
+    container: {
+        flex: 1,
+    },
     profileContainer: {
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: 16,
     },
     address: { fontSize: 16, marginBottom: 16 },
     view: { flexDirection: 'row' },
@@ -163,7 +208,7 @@ const styles = StyleSheet.create({
         borderColor: "transparent",
     },
 
-    languagePickerContainer: { backgroundColor: '#f0f0f0', borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, height: 30, padding: 5, width: 100 },
+    languagePickerContainer: { backgroundColor: '#f0f0f0', borderRadius: 10, paddingHorizontal: 10, marginLeft: 250, height: 30, padding: 5, width: 100 },
     languagePicker: { borderWidth: 0, }
     ,
     headerContainer: {
@@ -183,7 +228,7 @@ const styles = StyleSheet.create({
     },
     scrollContainer: {
         flexGrow: 1,
-        padding: 16,
+        padding: 12,
     },
 });
 
