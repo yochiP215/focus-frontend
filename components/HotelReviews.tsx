@@ -205,7 +205,8 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
     
 // ----- Load Function -----
 const loadReviews = async (reset: boolean = false) => {
-    // מניעת קריאות כפולות או מיותרות
+
+    // מניעת קריםות כפולות םו מיותרות
     if (loading || (!hasMore && !reset)) {
         return;
     }
@@ -224,6 +225,7 @@ const loadReviews = async (reset: boolean = false) => {
         });
 
         if (reset) {
+            console.log('Resetting reviews with new data:', response);
             setReviews(response);
         } else {
             setReviews(prev => [...prev, ...response]);
@@ -242,6 +244,7 @@ const loadReviews = async (reset: boolean = false) => {
 useEffect(() => {
     // בכל פעם שהפילטר משתנה,  טעינה מחדש עם איפוס
     loadReviews(true); 
+
 }, [filterRating]); 
     if (!fontsLoaded) return null;
     console.log('loading:', loading, 'error:', error, 'reviews length:', reviews.length);

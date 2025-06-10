@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback, ScrollView } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 import MyFavorite from '../../components/MyFavorite';
@@ -21,7 +21,7 @@ import '../../i18n';
 import { Picker } from '@react-native-picker/picker';
 import app from '../firebase/firebase'
 import { getAuth } from 'firebase/auth';
-
+import { fetchUserByUserId } from '@/services/userServise';
 const UserFeed: React.FC = ({ }) => {
     const { t, i18n } = useTranslation();
     const isRTL = i18n.dir() === 'rtl';
@@ -31,6 +31,23 @@ const UserFeed: React.FC = ({ }) => {
     const auth = getAuth(app);
     const user = auth.currentUser;
     const uid = user?.uid || '';
+    const [userData, setUserData] = useState<User | null>(null);
+    useEffect(() => {
+        const fetchUserData = async () => {
+            try {
+                const user = await fetchUserByUserId(uid);
+                if (user) {
+                    setUserData(user);
+                    console.log('User data loaded:', user);
+                } else {
+                    console.log('No user data found in AsyncStorage');
+                }
+            } catch (error) {
+                console.error('Error loading user data from AsyncStorage:', error);
+            }
+        };
+        fetchUserData();
+    }, [uid]);
     console.log('UserFeed Rendered');
     const {
         search, setSearch, onSearch, notFound,
@@ -55,8 +72,8 @@ const UserFeed: React.FC = ({ }) => {
                             <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
                                 router.push(`../Screens/UpdateDetails`)
                             }>
-                                {user && user.photoURL ? (
-                                    <Image source={{ uri: user.photoURL }} style={styles.image} />
+                                {userData && userData.profile_picture ? (
+                                    <Image source={{ uri: userData.profile_picture }} style={styles.image} />
                                 ) : (
                                     <Image source={require('../../assets/images/profil4.jpg')} style={styles.image} />
                                 )}
@@ -83,7 +100,7 @@ const UserFeed: React.FC = ({ }) => {
 
                             </View>
                             <Text style={[styles.header, { textAlign: isRTL ? 'right' : 'left' }]}>
-                                {t('welcome', { name: user?.displayName || 'Guest' })}
+                                {t('welcome', { name: userData?.userName || 'Guest' })}
                             </Text>
                         </View>
                     </View>
