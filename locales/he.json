@@ -48,6 +48,13 @@
     "EmailVerification": "אימות אימייל"
   },
   "back": "חזור",
+  "Guest": "אורח",
+  "hotels": "מלונות",
+  "Delete Account": "מחק חשבון",
+  "Change Password": "שנה סיסמא",
+  "User Settings": "הגדרות משתמש",
+  "Logout": "התנתק",
+  "Reviews for":"ביקורות עבור",
   "hotel": {
     "reviews": "ביקורות",
     "likedThisHotel": "אהבו את המלון הזה",
@@ -72,5 +79,18 @@
     "upload_title": "העלה תמונות מהשהות שלך",
     "choose_from_gallery": "בחר מהגלריה",
     "take_a_photo": "צלם תמונה"
+  }
+  ,
+  "userFeed": {
+    "accessDeniedTitle": "גישה נדחתה",
+    "loginRequiredMessage": "עליך להתחבר כדי להוסיף ביקורת.",
+    "emailVerificationTitle": "נדרש אימות מייל",
+    "emailVerificationMessage": "עליך לאמת את כתובת המייל שלך לפני שתוכל להוסיף ביקורת. האם תרצה שנשלח לך שוב את מייל האימות?",
+    "resendButton": "שלח שוב",
+    "emailSentTitle": "נשלח!",
+    "emailSentMessage": "מייל אימות נשלח לכתובת שלך. אנא בדוק את תיבת הדואר.",
+    "errorTitle": "שגיאה",
+    "emailSendErrorMessage": "לא ניתן היה לשלוח את מייל האימות. נסה שוב מאוחר יותר.",
+    "closeButton": "סגור"
   }
 }

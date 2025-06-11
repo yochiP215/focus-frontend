@@ -1,16 +1,14 @@
 //בשביל לעשות את הדף של  USERFEED יותר נקי
 import { useState, useEffect, useMemo } from 'react';
 import Geolocation from 'react-native-geolocation-service';
-import updateLocationOnServer from '../services/locationService';
+import { updateLocationOnServer } from '../services/userServise';
 import { fetchHotelsBySearch } from '../services/hotelService';
 import { getUserFavorites } from '../services/userServise';
 import { getSearches } from '../api/searchesService';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Hotel } from '../types/Hotel';
-// import { getSearches } from '../api/ApiService';
 import debounce from 'lodash.debounce';
-// import { getHotelList } from '../api/ApiService';
 import { useRouter } from 'expo-router';
 import { User } from '../types/User';
 
@@ -168,19 +166,6 @@ export const useUserFeed = (uid: string | null) => {
       return;
     }
     else { handleResultPress() };
-    // אם יש חיפוש, נבצע את הפילטר
-    // const result = hotels.filter(hotel =>
-    //   hotel.name.toLowerCase().includes(trimmedSearch) ||
-    //   hotel.city.toLowerCase().includes(trimmedSearch)
-    // );
-
-    // if (result.length === 0) {
-    //   setNotFound(true);
-    // } else {
-    //   setNotFound(false);
-    //   setShowHistory(false);
-    //   setHotels(result); // מחליף את כל התוצאות בתוצאות החדשות
-    // }
   };
 
 
@@ -192,7 +177,15 @@ export const useUserFeed = (uid: string | null) => {
       }
       console.log("text", text);
       const results = await getSearches(text);
-      setSearchResults(results.hotels);
+
+      if (results.title === "Fallback Results") {
+        // router.push("./ScreenSearchFailed");   
+        setNotFound(true);
+        return;
+      }
+      else {
+        setSearchResults(results.data.hotels);
+      }
       console.log("results from server", searchResults);
     }, 400), []
   );
@@ -220,12 +213,16 @@ export const useUserFeed = (uid: string | null) => {
         router.push({
           pathname: './HotelListScreen',
           params: {
-            hotels: JSON.stringify(hotelList.hotels), type: "all"//לסדר את שליחת הפרמס לעמוד הצגת המלונות
+            hotels: JSON.stringify(hotelList.hotels), type: "all",search:search
           },
         })
       } else {
         setNotFound(true)
         console.log("not found");
+      }
+      if (notFound) {
+        router.push("./ScreenSearchFailed");
+
       }
     } catch (error) {
       console.error("Error handling result press:", error);

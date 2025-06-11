@@ -1,105 +1,77 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, FlatList, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text, FlatList, TouchableOpacity, Pressable } from 'react-native';
 import { useWindowDimensions } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FontAwesome } from '@expo/vector-icons';
 import { Hotel } from '../../types/Hotel';
+import Loader from '@/components/Loader';
 import PreviousHotelItem from '../../components/PreviousHotelItem';
 import { useRouter } from 'expo-router';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
-// interface ScreenSearchFailedProps {
-//     route: { params?: { lastSearchTerm?: string } };
-// }
+const MAX_DISPLAY_HOTELS = 10;
 
-const ScreenSearchFailed: React.FC = ({  }) => {
-    // const { lastSearchTerm } = route.params || {};
+const ScreenSearchFailed: React.FC = ({ }) => {
     const [previousSearchesHotels, setPreviousSearchesHotels] = useState<Hotel[]>([]);
-    const [hasSearchHistory, setHasSearchHistory] = useState(false);
-    const [showPreviousSearches, setShowPreviousSearches] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const [showPreviousSearches, setShowPreviousSearches] = useState(true);
     const { width } = useWindowDimensions();
     const router = useRouter();
     const itemWidth = (width - 60) / 2;
 
     useEffect(() => {
         const fetchPreviousSearches = async () => {
-            // const searchTerm = lastSearchTerm || 'all';
-            console.log(`(Simulation) Checking for previous search hotels`);
-
-            setTimeout(() => {
-                setHasSearchHistory(true);
-                const mockPreviousHotels: Hotel[] = [
-                    {
-                        id: '1',
-                        name: 'Sea View Hotel',
-                        city: 'Tel Aviv',
-                        country: 'Israel',
-                        rating: 4.5,
-                        imageUrl: 'https://example.1',
-                        isFavorite: false,
-                        pictures: [],
-                        averageRating: 9,
-                        popularityScore: 8,
-                        location: {
-                            latitude: 1.2,
-                            longitude: 1.5,
-                        }
-                    },
-                    {
-                        id: '1',
-                        name: 'Sea View Hotel',
-                        city: 'Tel Aviv',
-                        country: 'Israel',
-                        rating: 4.5,
-                        imageUrl: 'https://example.1',
-                        isFavorite: false,
-                        pictures:[],
-                        averageRating: 9,
-                        popularityScore: 8,
-                        location: {
-                          latitude: 1.2,
-                          longitude: 1.5,
-                        }
-                    }, {
-                        id: '1',
-                        name: 'Sea View Hotel',
-                        city: 'Tel Aviv',
-                        country: 'Israel',
-                        rating: 4.5,
-                        imageUrl: 'https://example.1',
-                        isFavorite: false,
-                        pictures:[],
-                        averageRating: 9,
-                        popularityScore: 8,
-                        location: {
-                          latitude: 1.2,
-                          longitude: 1.5,
-                        }
+            setIsLoading(true);
+            try {
+                const storedHotelsJSON = await AsyncStorage.getItem("recentlyViewedHotels");
+                if (storedHotelsJSON) {
+                    const allHotels: Hotel[] = JSON.parse(storedHotelsJSON);
+                    const hotelsToDisplay = allHotels.slice(0, 10);
+                    if (hotelsToDisplay.length > 0) {
+                        setPreviousSearchesHotels(hotelsToDisplay);
                     }
-                ];
-                setPreviousSearchesHotels(mockPreviousHotels);
-            }, 500);
+                }
+            } catch (error) {
+                console.error('Failed to fetch hotels from storage:', error);
+            } finally {
+                setIsLoading(false);
+            }
         };
 
         fetchPreviousSearches();
     }, []);
 
-    const handleFavoriteToggle = (hotelId: string, newIsFavorite: boolean) => {
-        setPreviousSearchesHotels((prev) =>
-            prev.map((hotel) =>
-                hotel.id === hotelId ? { ...hotel, isFavorite: newIsFavorite } : hotel
-            )
-        );
-        const action = newIsFavorite ? 'add' : 'delete';
-        console.log(`(simulation) Send to server: /api/users/updatLovedHotels/USER_ID/`);
-        console.log(`(simulation) Body of the request: { hotelId: ${hotelId}, action: ${action} }`);
+    const handleHotelPress = (hotel: Hotel) => {
+        router.push({
+            pathname: '/reviews/[hotelId]',
+            params: {
+                hotelId: hotel.id,
+                hotelData: JSON.stringify(hotel)
+            }
+        });
     };
 
+    if (isLoading) {
+        return (
+            <View style={styles.container}>
+                <Loader />
+            </View>
+        );
+    }
+
     return (
+
+
+
         <View style={styles.container}>
+            <Pressable onPress={() => router.back()} style={{ padding: 6 }}>
+                <Ionicons name="arrow-back" size={26} color="#333" />
+            </Pressable>
             <Text style={styles.notFoundMessage}>
-                {"No Hotels Found for your search, No Hotels Found"}
+                {"No Hotels Found for your search"}
             </Text>
 
-            {hasSearchHistory && (
+            {previousSearchesHotels.length > 0 && (
                 <TouchableOpacity
                     style={styles.recentSearchesHeader}
                     onPress={() => setShowPreviousSearches(!showPreviousSearches)}
@@ -125,8 +97,7 @@ const ScreenSearchFailed: React.FC = ({  }) => {
                             <PreviousHotelItem
                                 item={item}
                                 width={itemWidth}
-                                onToggleFavorite={handleFavoriteToggle}
-                                onPress={() => router.push(`/reviews/${item.id}`)}
+                                onPress={() => handleHotelPress(item)}
                             />
                         )}
                         horizontal
@@ -145,6 +116,7 @@ const styles = StyleSheet.create({
         padding: 20,
         backgroundColor: '#ffffff',
         justifyContent: 'center',
+
     },
     notFoundMessage: {
         fontSize: 18,

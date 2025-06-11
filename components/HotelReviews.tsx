@@ -1,174 +1,3 @@
-// import React, { useEffect, useState } from 'react';
-// import { View, Text, StyleSheet, FlatList, Pressable, Image, TextInput, TouchableOpacity } from 'react-native';
-// import { Review, Comment } from '../types/Review';
-// // import { User } from '../types/User';
-// import { useRouter } from 'expo-router';
-// import ErrorScreen from '@/app/Screens/ErrorScreen';
-// import Loader from './Loader';
-// import { useFonts, Roboto_400Regular } from "@expo-google-fonts/roboto";
-// import { Lora_400Regular } from "@expo-google-fonts/lora";
-// import { Merriweather_400Regular } from "@expo-google-fonts/merriweather";
-// import { addCommentToReview, saveCommentLocally, loadCommentsLocally } from '@/services/reviewService';
-// import ReviewCard from './ReviewCard';
-// // import { Comment } from '../types/Comment';
-
-// interface Props {
-//     filterRating?: number|null;
-//     reviews: Review[];
-//     loading: boolean;
-//     error: string | null;
-// }
-// //בינתיים 
-// type User = {
-//     id: string;
-//     userName: string;
-//     profilePic: string;
-//     country: string;
-// };
-
-
-// const HotelReviews: React.FC<Props> = ({ filterRating, reviews, loading, error }) => {
-//     const [fontsLoaded] = useFonts({
-//         Roboto_400Regular,
-//         Lora_400Regular,
-//         Merriweather_400Regular
-//     });
-//     const [displayedReviews, setDisplayedReviews] = useState<Review[]>([]);
-//     //לאמיתי
-//     // const [users, setUsers] = useState<Record<string, User>>({});
-//     //טעינת המשתמשים
-//     //  const loadUsersFromReviews = async (reviewData: Review[]): Promise<Record<string, User>> => {
-//     //     const uniqueUserIds = [...new Set(reviewData.map(r => r.userId))];
-//     //     const usersMap: Record<string, User> = {};
-//     //     await Promise.all(
-//     //       uniqueUserIds.map(async (userId) => {
-//     //         try {
-//     //           const user = await fetchUserByUserId(userId);
-//     //           usersMap[userId] = user;
-//     //         } catch (err) {
-//     //           console.error(`Error loading user ${userId}`, err);
-//     //         }
-//     //       })
-//     //     );
-
-//     //     setUsers(usersMap) ;
-//     //   };
-//     //   useEffect(() => {
-//     //      loadUsersFromReviews();
-//     //     }, [hotelId]);
-
-//     const router = useRouter();
-//     const loadCommentsForReviews = async (reviewsToLoad: Review[]) => {
-//         const reviewsWithComments = await Promise.all(
-//             reviewsToLoad.map(async (review) => {
-//                 const comments = await loadCommentsLocally(review.id);
-//                 return { ...review, comments };
-//             })
-//         );
-//         return reviewsWithComments;
-//     };
-//     useEffect(() => {
-//         const loadAndSetReviews = async () => {
-//             let filteredReviews = [];
-
-//             if (filterRating) {
-//                 filteredReviews = filterByRating();
-//             } else {
-//                 filteredReviews = sortByDate(reviews).slice(0, 3);
-//             }
-
-//             const reviewsWithComments = await loadCommentsForReviews(filteredReviews);
-//             setDisplayedReviews(reviewsWithComments);
-//         };
-
-//         loadAndSetReviews();
-//     }, [filterRating, reviews]);
-
-//     // ממיין לפי תאריך    
-//     const sortByDate = (array: Review[]): Review[] => {
-//         return [...array].sort((a, b) => {
-//             const dateA = new Date(a.timestamp).getTime();
-//             const dateB = new Date(b.timestamp).getTime();
-//             return dateB - dateA;
-//         });
-//     };
-
-//     // מסנן לפי דירוג אם המשתמש בחר דירוג
-//     const filterByRating = (): Review[] => {
-//         const numericRating = parseFloat(filterRating != null ? filterRating.toString() : "0");
-//         return sortByDate(
-//           reviews.filter((review) => {
-//             const reviewRating = parseFloat(review.rating.toString());
-//             return reviewRating === numericRating || reviewRating === numericRating + 0.5;
-//           })
-//         );
-//       };
-
-//     const mockUsers: Record<string, User> = {
-//         '1': {
-//             id: '1',
-//             userName: 'Daniel levi',
-//             country: "israel",
-//             profilePic: 'https://randomuser.me/api/portraits/men/31.jpg',
-//         },
-//         '2': {
-//             id: '2',
-//             userName: 'sara choen',
-//             country: "USA",
-//             profilePic: 'https://randomuser.me/api/portraits/women/44.jpg',
-//         },
-//         '3': {
-//             id: '3',
-//             userName: 'yossi dan',
-//             country: "germany",
-//             profilePic: 'https://randomuser.me/api/portraits/men/77.jpg',
-
-//         },
-//         '4': {
-//             id: '4',
-//             userName: 'miriam gold',
-//             country: "holland",
-//             profilePic: 'https://randomuser.me/api/portraits/women/12.jpg',
-//         },
-//     };
-
-
-//     if (loading) {
-//         return (
-//             <Loader />
-//         );
-//     }
-//     return (
-//         <View style={styles.container}>
-//             {error ? (<ErrorScreen description={error} />) :
-//                 (<FlatList
-//                     data={displayedReviews}
-//                     keyExtractor={(item) => item.id}
-//                     contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-//                     renderItem={({ item }) => {
-//                         const user = mockUsers[item.userId];
-//                       return  <ReviewCard review={item} user={user} setDisplayedReviews={setDisplayedReviews} />
-//                     }}
-//                 />
-//                 )}
-//             {/* כפתור חזור */}
-//             <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
-//                 <Text style={{ fontSize: 16 }}>← back</Text>
-//             </Pressable>
-//         </View>
-//     );
-
-
-// };
-// export default HotelReviews;
-// const styles = StyleSheet.create({
-//     container: {
-//         padding: 16,
-//         flex: 1,
-//         backgroundColor: '#fff',
-//     }
-// });
-
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import { Review } from '../types/Review';
@@ -182,13 +11,14 @@ import ReviewCard from './ReviewCard';
 import { fetchReviewsByHotelId } from '@/services/reviewService';
 import { useTranslation } from 'react-i18next';
 import { User } from '../types/User';
-import { fetchUserByUserId } from '../services/userServise'
 import { getUser } from '../api/AuthService'
+
 interface Props {
     hotelId: string;
     filterRating?: number | null;
 }
 const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
+    
     const { t } = useTranslation();
     const [fontsLoaded] = useFonts({
         Roboto_400Regular,
@@ -201,9 +31,9 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
     const [error, setError] = useState<string | null>(null);
     const [page, setPage] = useState<number>(0);
     const [hasMore, setHasMore] = useState<boolean>(true);
-    const [usersMap, setUsersMap] = useState<Record<string, User>>({});
-
+    const [usersMap, setUsersMap] = useState<Record<string, User>>({})
     const router = useRouter();
+    const SeparatorComponent = () => <View style={styles.separator} />;
 
 
     // ----- Load Function -----
@@ -212,7 +42,7 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
         if (loading || (!hasMore && !reset)) {
             return;
         }
-
+        setError(null); 
         try {
             setLoading(true);
             // קביעת העמוד הנוכחי לטעינה
@@ -225,12 +55,12 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
                 limit: LIMIT,
                 page: currentPage,
             });
+            if (response.length <=LIMIT) {
+            console.log("Less than limit reviews received, setting hasMore to false");
+            
+                setHasMore(false);
+            }
 
-            // if (reset) {
-            //     setReviews(response);
-            // } else {
-            //     setReviews(prev => [...prev, ...response]);
-            // }
             const newReviews: Review[] = reset ? response : [...reviews, ...response]
             setReviews(newReviews);
             setPage(currentPage + 1);
@@ -272,16 +102,18 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
         }
     };
     useEffect(() => {
-        // בכל פעם שהפילטר משתנה,  טעינה מחדש עם איפוס
-        loadReviews(true);
-    }, [filterRating]);
+        // בכל פעם שהפילטר או המלון משתנים, נאפס את כל המצבים ונטען מחדש
+        setReviews([]);
+        setPage(1);
+        setHasMore(true);
+        loadReviews(true); // קריאה עם דגל איפוס
+    }, [filterRating, hotelId]); 
     if (!fontsLoaded) return null;
     console.log('loading:', loading, 'error:', error, 'reviews length:', reviews.length);
-    if (error) return <ErrorScreen description={error} />;
-    if (loading && reviews.length === 0) return <Loader />;
+    if (loading ) return <Loader />;
     return (
         error ? (
-            <ErrorScreen description={error} />
+            <ErrorScreen description={error} isError={false} />
         ) : (
             <View style={styles.container}>
                 <FlatList
@@ -289,8 +121,6 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
                     keyExtractor={(item) => item.id}
                     contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
                     renderItem={({ item }) => {
-
-                        // return <ReviewCard review={item} setDisplayedReviews={setReviews} displayedReviews={reviews} />;
                         return <ReviewCard review={item} setDisplayedReviews={setReviews} displayedReviews={reviews} user={usersMap[item.userId]} />;
                     }}
                     onEndReached={() => {
@@ -300,6 +130,8 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
                     }}
                     onEndReachedThreshold={0.5}
                     ListFooterComponent={loading ? <Loader /> : null}
+                    ItemSeparatorComponent={SeparatorComponent}
+
                 />
             </View>
         ));
@@ -312,6 +144,11 @@ const styles = StyleSheet.create({
         padding: 16,
         flex: 1,
         backgroundColor: '#fff',
+    },
+    separator: {
+        height: 1, 
+        backgroundColor: '#e0e0e0', 
+        marginHorizontal: 16, 
     },
     viewMoreButton: {
         padding: 12,

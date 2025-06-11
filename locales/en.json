@@ -48,6 +48,13 @@
         "EmailVerification": "Email verification"
     },
     "back": "back",
+    "Guest": "Guest",
+    "hotels": "hotels",
+    "Delete Account": "Delete Account",
+    "Change Password": "Change Password",
+    "User Settings": "User Settings",
+    "Logout": "Logout",
+    "Reviews for": "Reviews for \n ",
     "hotel": {
         "reviews": "Reviews",
         "likedThisHotel": "Liked this hotel",
@@ -72,5 +79,17 @@
         "upload_title": "Upload photos from your stay",
         "choose_from_gallery": "Choose from Gallery",
         "take_a_photo": "Take a Photo"
+    },
+    "userFeed": {
+        "accessDeniedTitle": "Access Denied",
+        "loginRequiredMessage": "You must be logged in to add a review.",
+        "emailVerificationTitle": "Email Verification Required",
+        "emailVerificationMessage": "You must verify your email address before you can add a review. Would you like us to resend the verification email?",
+        "resendButton": "Resend",
+        "emailSentTitle": "Sent!",
+        "emailSentMessage": "A verification email has been sent to your address. Please check your inbox.",
+        "errorTitle": "Error",
+        "emailSendErrorMessage": "Could not send the verification email. Please try again later.",
+        "closeButton": "Close"
     }
 }

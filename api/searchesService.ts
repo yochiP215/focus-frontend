@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-const API_URL = "http://10.0.2.2:8080/api/hotel";
-// const API_URL = "http://localhost:8080/api/hotel";
+// const API_URL = "http://10.0.2.2:8080/api/hotel";
+const API_URL = "http://localhost:8080/api/hotel";
 
 export const getSearches= async (
     searchText: string,
@@ -19,7 +19,7 @@ export const getSearches= async (
                 'Content-Type': 'application/json',
             },
         });
-        return response.data.data;
+        return response.data;
     } catch (error) {
         console.error('Error fetching hotel names:', error);
         throw new Error('Failed to fetch hotel names');

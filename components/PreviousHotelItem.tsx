@@ -7,27 +7,15 @@ import { Hotel } from '../types/Hotel';
 interface PreviousHotelItemProps {
   item: Hotel;
   width: number;
-  onToggleFavorite: (hotelId: string, isFavorite: boolean) => void;
   onPress: () => void;
 }
 
-const PreviousHotelItem: React.FC<PreviousHotelItemProps> = ({ item, width, onToggleFavorite, onPress }) => {
-  const [isFavorite, setIsFavorite] = useState(item.isFavorite);
-
-  const toggleFavorite = () => {
-    const newVal = !isFavorite;
-    setIsFavorite(newVal);
-    onToggleFavorite(item.id, newVal);
-  };
-
+const PreviousHotelItem: React.FC<PreviousHotelItemProps> = ({ item, width, onPress }) => {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.9}>
       <View style={[styles.container, { width }]}>
         <View style={{ position: 'relative' }}>
-          <Image source={{ uri: item.imageUrl }} style={styles.image} resizeMode="cover" />
-          <TouchableOpacity onPress={toggleFavorite} style={styles.favoriteButton}>
-            <FontAwesome name={isFavorite ? 'heart' : 'heart-o'} size={20} color={isFavorite ? 'red' : 'gray'} />
-          </TouchableOpacity>
+          <Image source={{ uri: item.pictures[0] }} style={styles.image} resizeMode="cover" />
         </View>
         <View style={styles.info}>
           <Text style={styles.name}>{item.name}</Text>

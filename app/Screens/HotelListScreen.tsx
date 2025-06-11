@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { View, FlatList, Text, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, FlatList, Text, StyleSheet, ActivityIndicator, Alert, Pressable } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Loader from '@/components/Loader';
 import HotelItem from '@/components/HotelItem';
@@ -7,6 +7,9 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Hotel } from '../../types/Hotel';
 import ErrorScreen from './ErrorScreen';
 import { getAllHotels, getFavoriteHotels, toggleLovedHotel, getLovedHotelIds } from '@/api/hotelService';
+import { useLovedHotels } from '@/hooks/LovedHotelsContext';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useTranslation } from 'react-i18next';
 
 interface HotelListScreenProps {
     hotels?: Hotel[];
@@ -22,15 +25,16 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
     const [noResultsMessage, setNoResultsMessage] = useState<string>('');
-    const [lovedHotels, setLovedHotels] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [hasMoreHotels, setHasMoreHotels] = useState<boolean>(true);
     const [isFetchingMore, setIsFetchingMore] = useState<boolean>(false);
     const hotelsPerPage = 10;
+    const { lovedHotels } = useLovedHotels();
+    const { t } = useTranslation();
 
     const onEndReachedCalledDuringMomentum = useRef<boolean>(true);
 
-    const { query, type: paramType } = useLocalSearchParams<{ query?: string; type?: 'all' | 'favorites' }>();
+    const { query, type: paramType,search } = useLocalSearchParams<{ query?: string; type?: 'all' | 'favorites',search?:string }>();
 
     const effectiveType = propType || paramType || 'all';
 
@@ -100,53 +104,7 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
         init();
     }, [effectiveType, query, propHotels, loadHotels]);
 
-    useEffect(() => {
-        const loadLovedHotelsFromStorage = async () => {
-            try {
-                const ids = await getLovedHotelIds();
-                setLovedHotels(ids);
-            } catch (err) {
-                console.error("Failed to load loved hotels from storage:", err);
-            }
-        };
-        loadLovedHotelsFromStorage();
-    }, []);
 
-    const handleFavoriteChange = useCallback(async (hotelId: string, isCurrentlyFavorite: boolean) => {
-        const prevLovedHotels = [...lovedHotels];
-        setError(null);
-
-        const optimisticUpdatedLovedHotels = isCurrentlyFavorite
-            ? lovedHotels.filter((id) => id !== hotelId)
-            : [...lovedHotels, hotelId];
-        setLovedHotels(optimisticUpdatedLovedHotels);
-
-        try {
-            const finalLovedHotels = await toggleLovedHotel(
-                hotelId,
-                isCurrentlyFavorite,
-                prevLovedHotels
-            );
-
-            setLovedHotels(finalLovedHotels);
-
-            if (effectiveType === 'favorites') {
-                loadHotels(1, false);
-            }
-
-        } catch (e: any) {
-            setLovedHotels(prevLovedHotels);
-
-            let errorMessage = "Failed to update favorite status. Please try again.";
-            if (e.message === "USER_NOT_AUTHENTICATED") {
-                errorMessage = "You must be logged in to save favorite hotels to your account. Your change was saved locally.";
-            } else if (e.message) {
-                errorMessage = e.message;
-            }
-            setError(errorMessage);
-            Alert.alert("Error", errorMessage);
-        }
-    }, [lovedHotels, effectiveType, loadHotels]);
 
     const handleHotelPress = (hotel: Hotel) => {
         router.push({
@@ -184,8 +142,21 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
 
     return (
         <View style={styles.container}>
+            {effectiveType===paramType && (
+                <View>
+            <Pressable onPress={() => router.back()} style={styles.backButton}>
+                <Ionicons name="arrow-back" size={26} color="#333" />
+            </Pressable>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', textAlign: 'center', marginVertical: 10 }}>
+                {search} {t("hotels")}
+            </Text>
+        </View>
+            )
+            
+            }
             {error ? (
-                <ErrorScreen description={error} />
+                <ErrorScreen description={error} isError={true} />
+
             ) : (
                 <>
                     {hotels.length === 0 && noResultsMessage ? (
@@ -198,8 +169,8 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
                             keyExtractor={item => item.id}
                             renderItem={({ item }) => (
                                 <HotelItem
-                                    hotel={{ ...item, isFavorite: getIsHotelFavorite(item.id) }}
-                                    onFavoriteChange={handleFavoriteChange}
+                                    hotel={item}
+                                    isLoved={lovedHotels.includes(item.id)}
                                     onPress={() => handleHotelPress(item)}
                                 />
                             )}
@@ -219,6 +190,9 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+    },
+    backButton: {
+        padding: 5,
     },
     noResultsContainer: {
         flex: 1,

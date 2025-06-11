@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, Image, StyleSheet, TouchableOpacity, LogBox } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { useRouter } from 'expo-router';
 import { toggleLoveHotel } from '../services/userServise';
@@ -7,36 +7,42 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import app from '@/app/firebase/firebase'
 import { getAuth } from 'firebase/auth';
 import { Hotel } from '../types/Hotel';
+import { useLovedHotels } from '@/hooks/LovedHotelsContext';
+
 interface Props {
   isLoved: boolean;
   hotel: Hotel;
-  lovedHotels: string[];
-  setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
+  // lovedHotels: string[];
+  // setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
-const HotelItemCarusale: React.FC<Props> = ({ hotel, setLovedHotels, isLoved, lovedHotels }) => {
+const HotelItemCarusale: React.FC<Props> = ({ hotel ,isLoved, }) => {
   const router = useRouter();
   const auth = getAuth(app);
   const user = auth.currentUser;
-  const handleToggleLoveHotel = async () => {
-    try {
-      if (user?.uid) {
-        // משתמש מחובר – עדכון בשרת, קבלת הרשימה החדשה
-        const updatedList = await toggleLoveHotel(user.uid, hotel.id, isLoved ? 'remove' : 'add');
-        setLovedHotels(updatedList); // שימוש ברשימה שחוזרת מהשרת
-      } else {
-        // משתמש לא מחובר – נעדכן ידנית ושומרים ב־AsyncStorage
-        const updatedLovedHotels = isLoved
-          ? lovedHotels.filter((id) => id !== hotel.id)
-          : [...lovedHotels, hotel.id];
-        await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
-        setLovedHotels(updatedLovedHotels);
-      }
-    } catch (error) {
-      console.error('Failed to toggle loved hotel:', error);
-    }
-  };
+  const { toggleLovedHotel } = useLovedHotels();
+  // const handleToggleLoveHotel = async () => {
+  //   try { 
+  //     if (user?.uid && hotel?.id) {
+  //       const updatedList = await toggleLoveHotel(user.uid, hotel.id, isLoved ? 'remove' : 'add');
+  //       setLovedHotels(updatedList); // שימוש ברשימה שחוזרת מהשרת
+  //     } else {
+  //       // משתמש לא מחובר – נעדכן ידנית ושומרים ב־AsyncStorage
+  //       const updatedLovedHotels = isLoved
+  //         ? lovedHotels.filter((id) => id !== hotel.id)
+  //         : [...lovedHotels, hotel.id];
+  //       await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
+  //       setLovedHotels(updatedLovedHotels);
+  //     }
+  //   } catch (error) {
+  //     console.error('Failed to toggle loved hotel:', error);
+  //   }
+  // };
   
+  const handleToggleLoveHotel = () => {
+    toggleLovedHotel(hotel.id, isLoved);
+  };
+
 
     const handleHotelPress = (hotel: Hotel) => {
         router.push({

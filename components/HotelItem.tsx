@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { Hotel } from '@/types/Hotel';
+import { useLovedHotels } from '@/hooks/LovedHotelsContext';
 
 interface HotelItemProps {
   hotel: Hotel;
-  onFavoriteChange: (hotelId: string, isFavorite: boolean) => void;
+  isLoved:boolean;
   onPress: () => void;
 }
 
@@ -27,17 +28,11 @@ const renderRatingStars = (rating: number): JSX.Element[] => {
   return stars;
 };
 
-const HotelItem: React.FC<HotelItemProps> = ({ hotel, onFavoriteChange, onPress }) => {
-  const [isFavorite, setIsFavorite] = useState(hotel.isFavorite);
-
-  const toggleFavorite = () => {
-    const newIsFavorite = !isFavorite;
-    setIsFavorite(newIsFavorite);
-    onFavoriteChange(hotel.id, isFavorite);
-    // console.log(`(simulation) Sender to server: /api/users/updatLovedHotels/USER_ID/`);
-    // console.log(`(simulation) Request body: { hotelId: ${hotel.id}, action: ${newIsFavorite ? 'add' : 'delete'} }`);
+const HotelItem: React.FC<HotelItemProps> = ({ hotel,isLoved ,onPress}) => {
+  const { toggleLovedHotel } = useLovedHotels();
+  const handleToggleLoveHotel = () => {
+    toggleLovedHotel(hotel.id, isLoved);
   };
-
   return (
     <TouchableOpacity onPress={onPress} style={styles.hotelItem}>
       <Image source={{ uri: hotel.pictures[0] }} style={styles.hotelImage} />
@@ -46,11 +41,11 @@ const HotelItem: React.FC<HotelItemProps> = ({ hotel, onFavoriteChange, onPress 
         <Text style={styles.hotelCity}>{hotel.city}</Text>
         <View style={styles.ratingContainer}>{renderRatingStars(hotel.rating)}</View>
       </View>
-      <TouchableOpacity style={styles.favoriteButton} onPress={toggleFavorite}>
+      <TouchableOpacity style={styles.favoriteButton} onPress={handleToggleLoveHotel}>
         <FontAwesome
-          name={isFavorite ? 'heart' : 'heart-o'}
+          name={isLoved ? 'heart' : 'heart-o'}
           size={24}
-          color={isFavorite ? 'red' : 'gray'}
+          color={isLoved ? 'red' : 'gray'}
         />
       </TouchableOpacity>
     </TouchableOpacity>

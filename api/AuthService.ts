@@ -1,12 +1,12 @@
 import axios from 'axios';
 
-const API_URL = "http://10.0.2.2:8080/api/user";
+// const API_URL = "http://10.0.2.2:8080/api/user";
 
-const AUTH_API_URL = "http://10.0.2.2:8080/api/auth";
+// const AUTH_API_URL = "http://10.0.2.2:8080/api/auth";
 
-// const API_URL = "http://localhost:8080/api/user";
+const API_URL = "http://localhost:8080/api/user";
 
-// const AUTH_API_URL = "http://localhost:8080/api/auth";
+const AUTH_API_URL = "http://localhost:8080/api/auth";
 
 export const getUser = async (id: string) => {
     try {
@@ -25,10 +25,6 @@ export const getUser = async (id: string) => {
         throw new Error('Failed to fetch user');
     }
 };
-
-
-
-
 export const updateUserDetails = async (uid: string, updatedDetails: {
     firstName: string;
     lastName: string;
@@ -55,9 +51,6 @@ export const updateUserDetails = async (uid: string, updatedDetails: {
         throw new Error('Failed to update user details');
     }
 };
-
-
-
 export const sendVerificationCode = async (email: string) => {
     try {
         console.log("Sending to:", `${AUTH_API_URL}/getOTP/${email}`);

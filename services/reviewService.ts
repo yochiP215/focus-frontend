@@ -1,8 +1,8 @@
 import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-const API_URL = "http://10.0.2.2:8080/api/review";
+// const API_URL = "http://10.0.2.2:8080/api/review";
 
-// const API_URL = "http://localhost:8080/api/review";
+const API_URL = "http://localhost:8080/api/review";
 import { Comment } from '../types/Comment';
 import { Review } from '../types/Review';
 export const fetchReviewsHotels = async () => {
@@ -19,13 +19,16 @@ export const fetchReviewsHotels = async () => {
 export const fetchAllReviewsByHotelId = async (hotelId: string, limit: number, offset: number) => {
   try {
     const url = `${API_URL}/by-hotel/${hotelId}`;
+    console.log("Fetching reviews from URL:", url);
     const response = await axios.get(url, {
       params: { 
         limit, 
         offset 
       }
     });
-    return response.data.data;
+    console.log("Fetched reviews:", response.data.data);
+    
+    return response.data.reviews;
 
   } catch (error) {
     console.error(`Error fetching reviews for hotel ${hotelId}:`, error);
@@ -67,10 +70,10 @@ interface DeleteReviewParams {
 export const deleteReview = async ({ reviewId, userId }: DeleteReviewParams) => {
   try {
     const response = await axios.delete(
-      `${API_URL}/api/review/${reviewId}/`, 
+      `${API_URL}/${reviewId}/`, 
       {
         headers: {
-          'userId': userId
+          'x-user-uid': userId
         }
       }
     );
