@@ -87,10 +87,10 @@ const UpdateDetails: React.FC = () => {
                     firstName: userData?.first_name || '',
                     lastName: userData?.last_name || '',
                     address: userData?.address || '',
-                    imageUrl: userData?.profilePicture || ''
+                    imageUrl: userData?.profile_picture || ''
                 });
-                if (userData?.profilePicture) {
-                    setImage(userData.profilePicture);
+                if (userData?.profile_picture) {
+                    setImage(userData.profile_picture);
                 }
             } catch (error) {
                 Alert.alert('Error', 'Failed to load user details');
