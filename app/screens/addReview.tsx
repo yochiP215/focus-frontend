@@ -60,8 +60,8 @@ const AddReview: React.FC = () => {
                 return;
             }
             const results = await getSearches(text);
-            console.log(results.hotels.name)
-            setSearchResults(results.hotels)
+            console.log(results.data.hotels.name)
+            setSearchResults(results.data.hotels)
         }, 400)
         , []);
 
@@ -171,12 +171,12 @@ const AddReview: React.FC = () => {
                                 placeholderTextColor="#999"
                                 value={hotelName ?? field.value ?? ''}
                                 onChangeText={(text) => {
-                                    if (!hotelName) { // אם אין hotelName, אפשר לעדכן את השדה
+                                    if (!hotelName) { 
                                         field.onChange(text);
                                         setSearch(text);
                                     }
                                 }}
-                                editable={!hotelName} // אם יש hotelName, השדה לא יהיה ניתן לעריכה
+                                editable={!hotelName} 
                             />
                             {error && <Text style={styles.errorText}>{error.message}</Text>}
                             {!hotelName && searchResults.length > 0 && (
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         borderColor: '#ccc',
         borderWidth: 1,
-        maxHeight: 150, // או כל גובה שתבחרי
+        maxHeight: 150, 
         padding: 10,
         marginBottom: 10,
     },

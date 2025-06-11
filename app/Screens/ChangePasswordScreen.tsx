@@ -34,7 +34,6 @@ const ChangePasswordScreen = () => {
     const [showNew, setShowNew] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
 
-    // הפונקציה להמרת שגיאות Firebase להודעות ידידותיות למשתמש
     const getFriendlyError = (error: any): string => {
         const errorCode = error.code || '';
         switch (errorCode) {

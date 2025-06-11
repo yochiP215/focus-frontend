@@ -21,7 +21,6 @@ export const LovedHotelsProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const loadLovedHotels = async () => {
         try {
           if (user?.uid) {
-            // משתמש מחובר – בקשת המלונות האהובים מהשרת
             const fetchedLovedHotels = await getUserFavorites(user.uid);
             setLovedHotels(fetchedLovedHotels);
           } else {

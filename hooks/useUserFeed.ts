@@ -1,4 +1,4 @@
-//בשביל לעשות את הדף של  USERFEED יותר נקי
+
 import { useState, useEffect, useMemo } from 'react';
 import Geolocation from 'react-native-geolocation-service';
 import { updateLocationOnServer } from '../services/userServise';
@@ -29,7 +29,7 @@ export const useUserFeed = (uid: string | null) => {
   const [showHistory, setShowHistory] = useState(false);
   const [showError, setShowError] = useState(false);
   const [searchResults, setSearchResults] = useState<Hotel[]>([]);
-  const [rawHotels, setRawHotels] = useState<Hotel[]>([]);  //  פונקציה לקבלת מיקום משתמש
+  const [rawHotels, setRawHotels] = useState<Hotel[]>([]);  
   // const getUserLocation = () => {
   //   Geolocation.getCurrentPosition(
   //     (position) => {
@@ -43,15 +43,12 @@ export const useUserFeed = (uid: string | null) => {
   //   );
   // };
 
-  // const getSearches = async (search: string) => {
-  //   return ["result 1", "result 2", "result 3"];
-  // };
+
   const router = useRouter();
 
-  //בשביל האימולטור
+ 
   const getUserLocation = async () => {
     try {
-      // בקשת הרשאות
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         alert('לא אושרה גישה למיקום. ודאי שהרשאות פתוחות');
@@ -88,11 +85,10 @@ export const useUserFeed = (uid: string | null) => {
   //   }
   // };
   //❤️
-  //שליפת מלונות אהובים
+ 
   const loadLovedHotels = async () => {
     try {
       if (uid) {
-        // משתמש מחובר – בקשת המלונות האהובים מהשרת
         const fetchedLovedHotels = await getUserFavorites(uid);
         setLovedHotels(fetchedLovedHotels);
       } else {
@@ -143,7 +139,7 @@ export const useUserFeed = (uid: string | null) => {
     filterAndSearchHotels();
   }, [filter, rawHotels, location]);
 
-  //  חישוב מרחק בין שתי נקודות
+
   const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
     const R = 6371;
     const dLat = toRadians(lat2 - lat1);
@@ -151,7 +147,7 @@ export const useUserFeed = (uid: string | null) => {
     const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
       Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))); // מרחק בק"מ
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))); 
   };
 
   const toRadians = (degree: number): number => degree * (Math.PI / 180);
@@ -160,7 +156,7 @@ export const useUserFeed = (uid: string | null) => {
 
   const onSearch = () => {
     const trimmedSearch = search.trim().toLowerCase();
-    // אם אין טקסט חיפוש - נחזור לתוצאה האחרונה או נציג היסטוריה
+
     if (trimmedSearch === '') {
       setShowError(true);
       return;
@@ -178,8 +174,7 @@ export const useUserFeed = (uid: string | null) => {
       console.log("text", text);
       const results = await getSearches(text);
 
-      if (results.title === "Fallback Results") {
-        // router.push("./ScreenSearchFailed");   
+      if (results.title === "Fallback Results") { 
         setNotFound(true);
         return;
       }

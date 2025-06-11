@@ -50,7 +50,7 @@ const ForgotPassword: React.FC = () => {
             nextAppState === "active"
         ) {
             Alert.alert("you changed your password")
-            router.push('../Screens/Auth'); // העברה אוטומטית למסך התחברות
+            router.push('../Screens/Auth'); 
         }
         appState.current = nextAppState;
     };

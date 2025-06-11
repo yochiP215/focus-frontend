@@ -1,4 +1,4 @@
-//הקוד // של ה- HotelDashboard
+
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -275,12 +275,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   footerButtonContainer: {
-    position: 'absolute', // קיבוע המיקום
-    bottom: 0, // הצמדה לתחתית
+    position: 'absolute', 
+    bottom: 0, 
     left: 0,
     right: 0,
-    padding: 16, // ריווח פנימי מסביב לכפתור
-    backgroundColor: 'rgba(255, 255, 255, 0.9)', // רקע שקוף למחצה למראה יפה
+    padding: 16, 
+    backgroundColor: 'rgba(255, 255, 255, 0.9)', 
     borderTopWidth: 1,
     borderTopColor: '#eee',
   },

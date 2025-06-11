@@ -1,11 +1,10 @@
 import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-const API_URL = "http://localhost:8080/api/comment";
-// const API_URL = "http://10.0.2.2:8080/api/comment";
+// const API_URL = "http://localhost:8080/api/comment";
+const API_URL = "http://10.0.2.2:8080/api/comment";
 import { Comment } from '../types/Comment';
 
-// הוספת תגובה לשרת
-// ממשק שמתאר את כל מה שצריך כדי להוסיף תגובה
+
 interface AddCommentParams {
   reviewId: string;
   text: string;
@@ -34,7 +33,7 @@ export const addCommentToReview = async ({ reviewId, text, userId }: AddCommentP
   }
 };
 
-//עם LIMIT AND OFFSET
+
 export const loadCommentsFromServer = async (
   reviewId: string,
   page: number = 1,
@@ -47,7 +46,7 @@ export const loadCommentsFromServer = async (
 
     console.log('Comments response:', response.data);
 
-    // חזרה על המערך מתוך התגובה
+  
     return response.data.comments || [];
   } catch (error) {
     console.error('Failed to load comments from server:', error);
@@ -56,7 +55,7 @@ export const loadCommentsFromServer = async (
 };
 
 
-  // שמירת תגובה ב-AsyncStorage
+ 
   export const saveCommentLocally = async (reviewId: string, comment: Comment) => {
     const storageKey = `review_${reviewId}_comments`;
     const existingComments = await AsyncStorage.getItem(storageKey);
@@ -65,7 +64,7 @@ export const loadCommentsFromServer = async (
     await AsyncStorage.setItem(storageKey, JSON.stringify(comments));
   };
   
-  // טעינת תגובות מקומיות
+ 
   export const loadCommentsLocally = async (reviewId: string) => {
     const storageKey = `review_${reviewId}_comments`;
     const existingComments = await AsyncStorage.getItem(storageKey);

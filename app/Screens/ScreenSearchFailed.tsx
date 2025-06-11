@@ -9,7 +9,6 @@ import PreviousHotelItem from '../../components/PreviousHotelItem';
 import { useRouter } from 'expo-router';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-const MAX_DISPLAY_HOTELS = 10;
 
 const ScreenSearchFailed: React.FC = ({ }) => {
     const [previousSearchesHotels, setPreviousSearchesHotels] = useState<Hotel[]>([]);
@@ -64,7 +63,7 @@ const ScreenSearchFailed: React.FC = ({ }) => {
 
 
         <View style={styles.container}>
-            <Pressable onPress={() => router.back()} style={{ padding: 6 }}>
+            <Pressable onPress={() => router.push("../Screens/UserFeed")} style={{ padding: 6 }}>
                 <Ionicons name="arrow-back" size={26} color="#333" />
             </Pressable>
             <Text style={styles.notFoundMessage}>

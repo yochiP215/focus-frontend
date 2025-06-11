@@ -24,7 +24,7 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
 
   const saveSearchToHistory = async () => {
     try {
-      if( search.trim() === '') return; // אם השדה ריק, לא נשמור כלום
+      if( search.trim() === '') return; 
       const existing = await AsyncStorage.getItem("hotelSearchHistory");
 
       const history: { name: string }[] = existing ? JSON.parse(existing) : [];
@@ -62,8 +62,8 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
   const renderHistoryItem = ({ item }: { item: Hotel }) => (
     <TouchableOpacity
       onPress={() => {
-        setSearch(item.name);   // מעדכן את השדה
-        setShowHistory(false); // סוגר את ההצעות
+        setSearch(item.name);  
+        setShowHistory(false);
         setShowSearchResults(false);
       }}
     >
@@ -78,7 +78,7 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
   );
   const handelPress = () => {
     setShowHistory(false);
-    setShowSearchResults(false); // תציג את התוצאות מהשרת
+    setShowSearchResults(false); 
     saveSearchToHistory();
     onSearch();
   };
@@ -92,7 +92,7 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
           <TextInput
          style={[
           styles.input,
-          { textAlign: isRTL ? 'right' : 'left' }  // כיוון הטקסט בהתאם לשפה
+          { textAlign: isRTL ? 'right' : 'left' }  
         ]}
             placeholder={t("search.placeholder")}
             placeholderTextColor="#A0A0A0"
@@ -101,7 +101,7 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
               setSearch(text);
               if (text !== '') {
                 setShowHistory(false);
-                setShowSearchResults(true); // סגור את ההיסטוריה ברגע שמקלידים
+                setShowSearchResults(true); 
               }
             }}
             onFocus={() => { handleFocus() }}

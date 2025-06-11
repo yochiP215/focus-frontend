@@ -16,7 +16,7 @@ const MyFavorite: React.FC<Props> = ({ hotels,loading,lovedHotels}) => {
   const isRTL = i18n.dir() === 'rtl';
   const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
   if (favoriteHotels.length === 0) {
-    return null; // או החזרי View עם הודעה אם תרצי
+    return null; 
   }
   return (
     <View style={styles.container}>

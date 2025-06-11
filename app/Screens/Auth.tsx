@@ -4,7 +4,6 @@ import { useForm, Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, fetchSignInMethodsForEmail } from 'firebase/auth';
 import app from '../firebase/firebase';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 type FormData = {
@@ -241,7 +240,7 @@ const styles = StyleSheet.create({
     },
     backButton: {
         position: 'absolute',
-        top: 50, // שחקי עם זה לפי הצורך (אפשר גם 40 או 60)
+        top: 50, 
         left: 20,
         zIndex: 10,
     },

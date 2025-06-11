@@ -36,8 +36,6 @@ const styles = StyleSheet.create({
     
   },
   image: {
-    // width: 100,
-    // height: 150,
     marginBottom: 24,
     resizeMode: 'contain',
   },

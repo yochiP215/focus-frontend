@@ -72,7 +72,7 @@ const AllReview: React.FC = ({ }) => {
     }, []);
 
 
-    // פונקציה זו בודקת אם המידע על המשתמש כבר נטען לפני שהיא מרנדרת את הכרטיס
+   
     const renderReviewItem = ({ item }: { item: Review }) => {
         const user = usersMap[item.userId];
         if (!user) {
@@ -102,7 +102,7 @@ const AllReview: React.FC = ({ }) => {
                 <FlatList
                     data={reviews}
                     keyExtractor={(item) => item.id}
-                    renderItem={renderReviewItem} // שימוש בפונקציה החדשה
+                    renderItem={renderReviewItem} 
                     onEndReached={loadMoreReviews}
                     onEndReachedThreshold={0.5}
                     ListFooterComponent={loading ? <Loader /> : null}

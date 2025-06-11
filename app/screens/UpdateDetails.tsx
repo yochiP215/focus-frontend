@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { View, Text, TextInput, StyleSheet, Alert, Image, TouchableOpacity, Pressable } from 'react-native';
@@ -29,12 +30,17 @@ const UpdateDetails: React.FC = () => {
     const user = auth.currentUser;
     const onSubmit = async (data: any) => {
         try {
+            if (!user) {
+                Alert.alert("Error", "You must be logged in to update details.");
+                router.push('../../Screens/Auth');
+                return;
+            }
             const uid = user!.uid;
             const updatedDetails = {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 address: data.address,
-                imageUrl: data.imageUrl,
+                imageUrl: data.imageUrl || image,
 
             };
             const result = await updateUserDetails(uid, updatedDetails);
@@ -64,20 +70,14 @@ const UpdateDetails: React.FC = () => {
         const downloadURL = await getDownloadURL(storageRef);
         return downloadURL;
     };
-    const checkAuth = async () => {
-        if (user) {
-            Alert.alert("You are already logged in");
-
-        }
-        else {
-            router.push('../../Screens/Auth')
-        }
-    }
     useEffect(() => {
         const fetchUserDetails = async () => {
+            if (!user) {
+                console.log("No user logged in, skipping fetchUserDetails.");
+                return;
+            };
             try {
                 const uid = user?.uid;
-                if (!uid) return;
                 const userData = await getUser(uid);
                 console.log(userData);
                 if (!userData) {
@@ -87,10 +87,10 @@ const UpdateDetails: React.FC = () => {
                     firstName: userData?.first_name || '',
                     lastName: userData?.last_name || '',
                     address: userData?.address || '',
-                    imageUrl: userData?.profile_picture || ''
+                    imageUrl: userData?.profilePicture || ''
                 });
-                if (userData?.profile_picture) {
-                    setImage(userData.profile_picture);
+                if (userData?.profilePicture) {
+                    setImage(userData.profilePicture);
                 }
             } catch (error) {
                 Alert.alert('Error', 'Failed to load user details');
@@ -114,9 +114,11 @@ const UpdateDetails: React.FC = () => {
             <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
                 <Ionicons name="arrow-back" size={24} color="gray" />
             </Pressable>
-            <TouchableOpacity onPress={() => { router.push('../../Screens/SettingsScreen') }}>
-                <Ionicons name="settings" size={24} color="#4F63AC" />
-            </TouchableOpacity>
+            {user && (
+                <TouchableOpacity onPress={() => { router.push('../../Screens/SettingsScreen') }}>
+                    <Ionicons name="settings" size={24} color="#4F63AC" />
+                </TouchableOpacity>
+            )}
             <Text style={styles.title}>{t("update.title")}</Text>
             <View style={styles.profileImageWrapper}>
                 <Image
@@ -148,7 +150,7 @@ const UpdateDetails: React.FC = () => {
                             // }
                             setModalVisible(false);
                         }} /> */}
-                        <ProfilePictureUploader onClose={async(imageUri)=>{
+                        <ProfilePictureUploader onClose={async (imageUri) => {
                             setImage(imageUri)
                         }}>
 
@@ -217,13 +219,13 @@ const UpdateDetails: React.FC = () => {
             <TouchableOpacity style={styles.Button} onPress={handleSubmit(onSubmit)}>
                 <Text style={styles.ButtonText}>{t("auth.next")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.Button} onPress={() => router.push('../../Screens/EmailVerification')}>
-                <Text style={styles.ButtonText}>{t("update.EmailVerification")}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.Button} onPress={checkAuth}>
-                <Text style={styles.ButtonText}>{t("update.SignUpOrLogin")}</Text>
-            </TouchableOpacity>
+            {!user && (
+                <>
+                    <TouchableOpacity style={styles.Button} onPress={() => router.push('../../Screens/Auth')}>
+                        <Text style={styles.ButtonText}>{t("update.SignUpOrLogin")}</Text>
+                    </TouchableOpacity>
+                </>
+            )}
 
 
 

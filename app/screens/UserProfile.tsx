@@ -12,9 +12,9 @@ const UserProfile: React.FC<Props> = ({ user }) => {
   const router = useRouter();
   return (
     <View style={styles.container}>
-      <Image source={{ uri: user.profilePic }} style={styles.profileImage} />
+      <Image source={{ uri: user.profile_picture }} style={styles.profileImage} />
       <Text style={styles.name}>
-        {user.userName}
+        {user.first_name}
       </Text>
       <Text style={styles.infoLabel}>Email:</Text>
       <Text style={styles.infoText}>{user.email}</Text>

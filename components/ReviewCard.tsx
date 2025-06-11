@@ -5,7 +5,6 @@ import { Review } from '../types/Review';
 import { Comment } from '../types/Comment';
 import { User } from '../types/User';
 import { addCommentToReview, saveCommentLocally, loadCommentsLocally, loadCommentsFromServer } from '@/services/commentService';
-import { fetchUserByUserId } from '@/services/userServise';
 import { deleteReview } from '@/services/reviewService';
 import { getAuth } from 'firebase/auth';
 import app from '../../focus-frontend/app/firebase/firebase';

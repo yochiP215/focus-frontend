@@ -38,14 +38,12 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
 
     // ----- Load Function -----
     const loadReviews = async (reset: boolean = false) => {
-        // מניעת קריאות כפולות או מיותרות
         if (loading || (!hasMore && !reset)) {
             return;
         }
         setError(null); 
         try {
             setLoading(true);
-            // קביעת העמוד הנוכחי לטעינה
             const currentPage = reset ? 1 : page;
             const LIMIT = filterRating ? 10 : 3;
 
@@ -94,7 +92,7 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
                 usersMap[userId] = userData;
             });
 
-            await Promise.all(promises); // מחכים שכל הקריאות יסיימו
+            await Promise.all(promises);
             return usersMap;
         } catch (error) {
             console.error('Error fetching multiple users:', error);
@@ -102,11 +100,10 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
         }
     };
     useEffect(() => {
-        // בכל פעם שהפילטר או המלון משתנים, נאפס את כל המצבים ונטען מחדש
         setReviews([]);
         setPage(1);
         setHasMore(true);
-        loadReviews(true); // קריאה עם דגל איפוס
+        loadReviews(true); 
     }, [filterRating, hotelId]); 
     if (!fontsLoaded) return null;
     console.log('loading:', loading, 'error:', error, 'reviews length:', reviews.length);

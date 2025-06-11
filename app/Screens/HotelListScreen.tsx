@@ -1,12 +1,11 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { View, FlatList, Text, StyleSheet, ActivityIndicator, Alert, Pressable } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Loader from '@/components/Loader';
 import HotelItem from '@/components/HotelItem';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Hotel } from '../../types/Hotel';
 import ErrorScreen from './ErrorScreen';
-import { getAllHotels, getFavoriteHotels, toggleLovedHotel, getLovedHotelIds } from '@/api/hotelService';
+import { getAllHotels, getFavoriteHotels } from '@/api/hotelService';
 import { useLovedHotels } from '@/hooks/LovedHotelsContext';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
