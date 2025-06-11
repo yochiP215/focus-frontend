@@ -18,32 +18,30 @@ const SearchBar: React.FC<Props> = ({ search, setSearch, onSearch, showHistory, 
   const isRTL = i18n.language === 'he';
   const [searchHistory, setSearchHistory] = useState<Hotel[]>([]);
   const [showSearchResults, setShowSearchResults] = useState(false);
-  const insertDemoHistory = async () => {
-    const demoData = [
-      {name:'Sofia  Bulgaria'},
-      {name:'Sharm El  Sheikh South Sinai, Egypt'},
-      {name:'Seville  Andalucía, Spain'},
-      {name:'Singapore  Singapore'},
-    ];
-    await AsyncStorage.setItem('hotelSearchHistory', JSON.stringify(demoData));
-  };
-
   useEffect(() => {
     loadSearchHistory();
   }, []);
+
   const saveSearchToHistory = async () => {
     try {
+      if( search.trim() === '') return; // אם השדה ריק, לא נשמור כלום
       const existing = await AsyncStorage.getItem("hotelSearchHistory");
-      const history: string[] = existing ? JSON.parse(existing) : [];
-      const updated = [search, ...history.filter(item => item !== search)].slice(0, 10);
+
+      const history: { name: string }[] = existing ? JSON.parse(existing) : [];
+      const updated = [
+        { name: search },
+        ...history.filter(item => item.name !== search)
+      ].slice(0, 10);
+  
       await AsyncStorage.setItem("hotelSearchHistory", JSON.stringify(updated));
     } catch (error) {
       console.error('Error saving search history:', error);
     }
   };
+  
 
   const loadSearchHistory = async () => {
-    insertDemoHistory();
+    
     try {
       const data = await AsyncStorage.getItem('hotelSearchHistory');
       if (data) {

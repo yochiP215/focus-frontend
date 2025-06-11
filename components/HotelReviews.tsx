@@ -107,14 +107,13 @@ const HotelReviews: React.FC<Props> = ({ filterRating, hotelId }) => {
         setPage(1);
         setHasMore(true);
         loadReviews(true); // קריאה עם דגל איפוס
-    }, [filterRating, hotelId]); // הוספתי hotelId כתלות
+    }, [filterRating, hotelId]); 
     if (!fontsLoaded) return null;
     console.log('loading:', loading, 'error:', error, 'reviews length:', reviews.length);
-    if (error) return <ErrorScreen description={error} />;
     if (loading ) return <Loader />;
     return (
         error ? (
-            <ErrorScreen description={error} />
+            <ErrorScreen description={error} isError={false} />
         ) : (
             <View style={styles.container}>
                 <FlatList

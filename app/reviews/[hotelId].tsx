@@ -3,9 +3,9 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAuth } from 'firebase/auth';
 import app from '@/app/firebase/firebase';
-import { getHotelById } from '@/api/hotelService';
 import { Hotel } from '@/types/Hotel';
 import HotelReviews from '@/components/HotelReviews';
 import Loader from '@/components/Loader';
@@ -21,27 +21,8 @@ const HotelDashboard = () => {
   const { t } = useTranslation();
   const params = useLocalSearchParams();
 
-  // useEffect(() => {
+  const hotelDataString = params.hotelData as string;
 
-  //   const fetchHotelData = async () => {
-  //     try {
-  //       setLoading(true);
-  //       setError(null);
-  //       const data = await getHotelById(hotelId);
-  //       setHotelData(data);
-  //     } catch (err: any) {
-  //       console.error("Failed to fetch hotel data:", err);
-  //       setError(err.message || 'Failed to load hotel data.');
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-  //   fetchHotelData();
-
-  // }, [hotelId]);
-  //זמני עד שיהיה API אמיתי
-
-  const hotelDataString = params.hotelData as string
   useEffect(() => {
     try {
       if (hotelDataString) {
@@ -68,6 +49,30 @@ const HotelDashboard = () => {
     }
     setLoading(false);
   }, []);
+
+
+  useEffect(() => {
+    const saveHotelToHistory = async (hotel: Hotel) => {
+      try {
+        const existingHistoryJSON = await AsyncStorage.getItem("recentlyViewedHotels");
+        let history: Hotel[] = existingHistoryJSON ? JSON.parse(existingHistoryJSON) : [];
+        const filteredHistory = history.filter(item => item.id !== hotel.id);
+        const newHistory = [hotel, ...filteredHistory];
+
+        await AsyncStorage.setItem("recentlyViewedHotels", JSON.stringify(newHistory));
+        console.log(`History updated. Total items: ${newHistory.length}.`);
+
+
+      }
+      catch (e) {
+        console.error("Failed to save hotel to AsyncStorage", e);
+      }
+    };
+
+    if (hotelData) {
+      saveHotelToHistory(hotelData);
+    }
+  }, [hotelData]);
 
   const handleNavigate = () => {
     const location = hotelData?.location;
@@ -138,7 +143,7 @@ const HotelDashboard = () => {
   }
 
   if (error) {
-    return <ErrorScreen description={error} />;
+    return <ErrorScreen description={error} isError={true}/>;
 
   }
 
@@ -235,26 +240,26 @@ const HotelDashboard = () => {
 
           </View>
         )}
-          <View style={{
-        bottom: 0,
-        alignSelf: 'center',
-        paddingBottom: 16
-      }}>
-        <TouchableOpacity
-          style={styles.viewMoreButton}
-          onPress={() => router.push(
-            {
-              pathname: '/Screens/AllReviews',
-              params: { hotelId: hotelData.id, hotelName: hotelData.name }
-            }
-          )}
-        >
-          <Text style={styles.buttonText}>{t('hotel.viewMore')}</Text>
+        <View style={{
+          bottom: 0,
+          alignSelf: 'center',
+          paddingBottom: 16
+        }}>
+          <TouchableOpacity
+            style={styles.viewMoreButton}
+            onPress={() => router.push(
+              {
+                pathname: '/Screens/AllReviews',
+                params: { hotelId: hotelData.id, hotelName: hotelData.name }
+              }
+            )}
+          >
+            <Text style={styles.buttonText}>{t('hotel.viewMore')}</Text>
 
-        </TouchableOpacity>
-      </View>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
-    
+
 
     </View>
   );

@@ -6,19 +6,19 @@ import Loader from './Loader';
 import ErrorScreen from '@/app/Screens/ErrorScreen';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
+import { useLovedHotels } from '@/hooks/LovedHotelsContext';
 
 interface Props {
   hotels: Hotel[];
-  lovedHotels: string[];
-  setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
   loading: boolean;
   keyPrefix?: string;
   type?: string;
 }
 
-const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels, loading, keyPrefix, type }) => {
+const HotelList: React.FC<Props> = ({ hotels, loading, keyPrefix, type }) => {
   const [showViewMore, setShowViewMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { lovedHotels } = useLovedHotels();
   const router = useRouter();
 
   useEffect(() => {
@@ -34,7 +34,7 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels, loadi
   }
 
   return error ? (
-    <ErrorScreen description={error} />
+    <ErrorScreen description={error} isError={true} />
   ) : (
     <View style={styles.container}>
       <FlatList
@@ -44,11 +44,9 @@ const HotelList: React.FC<Props> = ({ hotels, setLovedHotels, lovedHotels, loadi
         showsHorizontalScrollIndicator={false}
         renderItem={({ item }) => (
           <HotelItemCarusale
-            hotel={item}
-            lovedHotels={lovedHotels}
-            setLovedHotels={setLovedHotels}
-            isLoved={lovedHotels.includes(item.id)}
-          />
+          hotel={item}
+          isLoved={lovedHotels.includes(item.id)}
+        />
         )}
         onEndReached={() => {
           if (hotels.length >= 10) {

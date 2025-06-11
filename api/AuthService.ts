@@ -25,10 +25,6 @@ export const getUser = async (id: string) => {
         throw new Error('Failed to fetch user');
     }
 };
-
-
-
-
 export const updateUserDetails = async (uid: string, updatedDetails: {
     firstName: string;
     lastName: string;
@@ -55,9 +51,6 @@ export const updateUserDetails = async (uid: string, updatedDetails: {
         throw new Error('Failed to update user details');
     }
 };
-
-
-
 export const sendVerificationCode = async (email: string) => {
     try {
         console.log("Sending to:", `${AUTH_API_URL}/getOTP/${email}`);

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback, ScrollView,Alert } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Keyboard, TouchableWithoutFeedback, ScrollView, Alert } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 import MyFavorite from '../../components/MyFavorite';
 import SearchBar from '../../components/SearchBar';
@@ -20,12 +20,15 @@ import { useTranslation } from 'react-i18next';
 import '../../i18n';
 import { Picker } from '@react-native-picker/picker';
 import app from '../firebase/firebase'
-import { getAuth,sendEmailVerification } from 'firebase/auth';
-import { fetchUserByUserId } from '@/services/userServise';
+import { getAuth, sendEmailVerification } from 'firebase/auth';
 import { getUser } from '../../api/AuthService';
+import { useLovedHotels } from '@/hooks/LovedHotelsContext';
+import { Modal } from 'react-native';
 const UserFeed: React.FC = ({ }) => {
     const { t, i18n } = useTranslation();
+    const { lovedHotels } = useLovedHotels();
     const isRTL = i18n.dir() === 'rtl';
+    const [showLanguageModal, setShowLanguageModal] = useState(false);
     const changeLanguage = (lang: string) => {
         i18n.changeLanguage(lang);
     };
@@ -49,13 +52,14 @@ const UserFeed: React.FC = ({ }) => {
         };
         fetchUserData();
     }, [uid]);
+
     console.log('UserFeed Rendered');
+
     const {
         search, setSearch, onSearch, notFound,
         location,
         address,
         filter, setFilter,
-        lovedHotels, setLovedHotels,
         hotels,
         searchResults,
         loading,
@@ -68,12 +72,6 @@ const UserFeed: React.FC = ({ }) => {
         <TouchableWithoutFeedback onPress={() => setShowHistory(false)}>
             <ScrollView contentContainerStyle={styles.scrollContainer} >
                 <View style={styles.container}>
-                    <View style={styles.languagePickerContainer}>
-                        <Picker selectedValue={i18n.language} onValueChange={changeLanguage} style={styles.languagePicker}>
-                            <Picker.Item label="English" value="en" />
-                            <Picker.Item label="עברית" value="he" />
-                        </Picker>
-                    </View>
                     <View style={[styles.headerContainer, { flexDirection: isRTL ? 'row' : 'row-reverse' }]}>
 
                         <View style={styles.imageWrapper}>
@@ -144,8 +142,33 @@ const UserFeed: React.FC = ({ }) => {
                             <View style={styles.view}>
                                 <Ionicons name="location-sharp" size={24} color="black" />
 
-                                <Text style={styles.address}>{address || location?.latitude}</Text>
-                                <Text style={styles.address}>{address || location?.longitude}</Text>
+                                {/* <Text style={styles.address}>{address || location?.latitude}</Text>
+                                <Text style={styles.address}>{address || location?.longitude}</Text> */}
+                                <Text style={styles.address}>{userData?.address}</Text>
+                                <TouchableOpacity onPress={() => setShowLanguageModal(true)} style={styles.languageIcon}>
+                                    <Ionicons name="globe-outline" size={24} color="black" />
+                                </TouchableOpacity>
+                                <Modal
+                                    visible={showLanguageModal}
+                                    transparent={true}
+                                    animationType="fade"
+                                    onRequestClose={() => setShowLanguageModal(false)}
+                                >
+                                    <TouchableOpacity
+                                        style={styles.modalOverlay}
+                                        activeOpacity={1}
+                                        onPressOut={() => setShowLanguageModal(false)}
+                                    >
+                                        <View style={styles.modalContainer}>
+                                            <TouchableOpacity onPress={() => { changeLanguage('en'); setShowLanguageModal(false); }}>
+                                                <Text style={styles.languageOption}>English</Text>
+                                            </TouchableOpacity>
+                                            <TouchableOpacity onPress={() => { changeLanguage('he'); setShowLanguageModal(false); }}>
+                                                <Text style={styles.languageOption}>עברית</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    </TouchableOpacity>
+                                </Modal>
 
                             </View>
                             <Text style={[styles.header, { textAlign: isRTL ? 'right' : 'left' }]}>
@@ -155,15 +178,15 @@ const UserFeed: React.FC = ({ }) => {
                     </View>
 
                     <SearchBar search={search} setSearch={setSearch} onSearch={onSearch} showHistory={showHistory} setShowHistory={setShowHistory} searchResults={searchResults} />
-                    {notFound && (
-                        <ScreenSearchFailed />
-                    )}
                     {showError &&
-                        <ErrorScreen description={"empty search, please enter your search"} />
+                        <Text style={{ color: "red" }}>empty search, please enter your search</Text>
                     }
-                    <FilterBar filter={filter} setFilter={setFilter} /><HotelList hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} type={'all'} />
+                    <FilterBar filter={filter} setFilter={setFilter} />
+                    <HotelList hotels={hotels} loading={loading} type={'all'} />
+
                     {lovedHotels.length > 0 &&
-                        <MyFavorite hotels={hotels} lovedHotels={lovedHotels} setLovedHotels={setLovedHotels} loading={loading} />
+                        <MyFavorite hotels={hotels} lovedHotels={lovedHotels} loading={loading} />
+
                     }
                     <HotelListScreen type={"all"} />
 
@@ -214,7 +237,7 @@ const styles = StyleSheet.create({
     headerContainer: {
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 16,
+        marginBottom: 16
     },
 
     infoContainer: {
@@ -230,6 +253,34 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         padding: 12,
     },
+    languageIcon: {
+        alignSelf: 'flex-end',
+       left:20,
+        marginBottom: 16  
+        },
+
+    modalOverlay: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    },
+
+    modalContainer: {
+        backgroundColor: '#fff',
+        padding: 20,
+        borderRadius: 10,
+        elevation: 5,
+        width: 200,
+    },
+
+    languageOption: {
+        fontSize: 18,
+        paddingVertical: 10,
+        textAlign: 'center',
+        color: '#333',
+    },
+
 });
 
 export default UserFeed;

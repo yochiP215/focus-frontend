@@ -42,12 +42,10 @@ const AllReview: React.FC = ({ }) => {
                 const usermapres = await fetchUsersByIds(userdids);
                 setUsersMap(prev => ({ ...prev, ...usermapres }));
             }
-
             if (newReviews.length < LIMIT) {
                 setHasMore(false);
             }
         } catch (error) {
-            console.error('Failed to load reviews:', error);
             setError('Failed to load reviews. Please try again later.');
         } finally {
             setLoading(false);
@@ -88,17 +86,18 @@ const AllReview: React.FC = ({ }) => {
     return (
         <View style={styles.container}>
             <View style={styles.header}>
-            <Text style={[styles.headerTitle, { textAlign: isRTL ? 'right' : 'left' }]}>
-                    {`${t('Reviews for')}\n${hotelName}`}
-                </Text>
-                <Pressable onPress={() => router.back()} style={styles.backButton}>
+            <Pressable onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={26} color="#333" />
                 </Pressable>
+            <Text style={[styles.headerTitle, { textAlign: isRTL ? 'right' : 'left' }]}>
+                    {`${hotelName}`}
+                </Text>
+               
                
             </View>
 
             {error ? (
-                <ErrorScreen description={error} />
+                <ErrorScreen description={error} isError={true} />
             ) : (
                 <FlatList
                     data={reviews}
