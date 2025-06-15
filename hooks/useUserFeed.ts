@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Geolocation from 'react-native-geolocation-service';
-import { updateLocationOnServer } from '../services/userServise';
+// import { updateLocationOnServer } from '../services/userServise';
 import { fetchHotelsBySearch } from '../services/hotelService';
 import { getUserFavorites } from '../services/userServise';
 import { getSearches } from '../api/searchesService';
@@ -30,6 +30,7 @@ export const useUserFeed = (uid: string | null) => {
   const [showError, setShowError] = useState(false);
   const [searchResults, setSearchResults] = useState<Hotel[]>([]);
   const [rawHotels, setRawHotels] = useState<Hotel[]>([]);  
+  const router = useRouter();
   // const getUserLocation = () => {
   //   Geolocation.getCurrentPosition(
   //     (position) => {
@@ -42,31 +43,23 @@ export const useUserFeed = (uid: string | null) => {
   //     { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
   //   );
   // };
-
-
-  const router = useRouter();
-
- 
   const getUserLocation = async () => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        alert('לא אושרה גישה למיקום. ודאי שהרשאות פתוחות');
+        alert('Location access not authorized. Make sure permissions are open.');
         return;
       }
       const location = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Highest,
       });
       const { latitude, longitude } = location.coords;
-      const timestamp = new Date(location.timestamp);
-      console.log(' זמן קבלת המיקום:', timestamp.toLocaleString());
-      console.log('מיקום נוכחי שהתקבל:', latitude, longitude);
       setLocation({ latitude, longitude });
       // getAddressFromCoordinates(latitude, longitude);
-      updateLocationOnServer(latitude, longitude);
+      // updateLocationOnServer(latitude, longitude);
     } catch (error) {
-      console.error(' שגיאה בקבלת מיקום:', error);
-      alert('לא הצלחנו לקבל את המיקום. ודאי ש-GPS פעיל ויש הרשאות');
+      console.error(' Error getting location:', error);
+      alert('We were unable to obtain the location. Make sure GPS is active and permissions are granted.');
     }
   };
   //  המרת קואורדינטות לכתובת
@@ -84,8 +77,6 @@ export const useUserFeed = (uid: string | null) => {
   //     console.error('Error fetching address:', error);
   //   }
   // };
-  //❤️
- 
   const loadLovedHotels = async () => {
     try {
       if (uid) {
