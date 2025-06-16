@@ -47,6 +47,8 @@
     "SignUpOrLogin": "הרשמה או התחברות",
     "EmailVerification": "אימות אימייל"
   },
+  "filterRating": "סנן ביקורות לפי דירוג",
+  "Reviews": "ביקורות",
   "back": "חזור",
   "Guest": "אורח",
   "hotels": "מלונות",
@@ -57,7 +59,7 @@
   "Reviews for":"ביקורות עבור",
   "hotel": {
     "reviews": "ביקורות",
-    "likedThisHotel": "אהבו את המלון הזה",
+    "likedThisHotel": "אהבו",
     "photos": "תמונות",
     "addReview": "הוסף ביקורת",
     "viewMore": "הצג עוד"

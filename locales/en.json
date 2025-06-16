@@ -47,6 +47,8 @@
         "SignUpOrLogin":"Sign up or login",
         "EmailVerification": "Email verification"
     },
+    "filterRating":"Filter reviews by rating",
+    "Reviews": "Reviews",
     "back": "back",
     "Guest": "Guest",
     "hotels": "hotels",
@@ -57,7 +59,7 @@
     "Reviews for": "Reviews for \n ",
     "hotel": {
         "reviews": "Reviews",
-        "likedThisHotel": "Liked this hotel",
+        "likedThisHotel": "Liked",
         "photos": "Photos",
         "addReview": "Add Review",
         "viewMore": "View More"

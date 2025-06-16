@@ -139,14 +139,14 @@ const UserFeed: React.FC = ({ }) => {
 
                         </View>
                         <View style={[styles.infoContainer, { alignItems: isRTL ? 'flex-end' : 'flex-start' }]}>
-                            <View style={styles.view}>
+                            <View style={[styles.view, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
                                 <Ionicons name="location-sharp" size={24} color="black" />
 
                                 {/* <Text style={styles.address}>{address || location?.latitude}</Text>
                                 <Text style={styles.address}>{address || location?.longitude}</Text> */}
-                                <Text style={styles.address}>{userData?.address}</Text>
+                                <Text style={styles.address}>{userData?.address || "jerusalem israel"}</Text>
                                 <TouchableOpacity onPress={() => setShowLanguageModal(true)} style={styles.languageIcon}>
-                                    <Ionicons name="globe-outline" size={24} color="black" />
+                                    <Ionicons name="globe-outline" size={24} color="black" style={{ marginRight: 30 }} />
                                 </TouchableOpacity>
                                 <Modal
                                     visible={showLanguageModal}
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
     },
-    address: { fontSize: 16, marginBottom: 16 },
+    address: { fontSize: 16, marginTop: 3 },
     view: { flexDirection: 'row' },
     imageWrapper: {
         width: 70,
@@ -242,8 +242,6 @@ const styles = StyleSheet.create({
 
     infoContainer: {
         flex: 1,
-        paddingHorizontal: 10,
-        justifyContent: 'center',
     },
     header: {
         fontSize: 18,
@@ -272,6 +270,8 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         elevation: 5,
         width: 200,
+        marginRight: 50,
+        
     },
 
     languageOption: {

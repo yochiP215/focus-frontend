@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Image, FlatList, TextInput, TouchableOpacity, StyleSheet ,Alert} from 'react-native';
+import { View, Text, Image, FlatList, TextInput, TouchableOpacity, StyleSheet, Alert, Modal } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { Review } from '../types/Review';
 import { Comment } from '../types/Comment';
@@ -9,21 +9,25 @@ import { deleteReview } from '@/services/reviewService';
 import { getAuth } from 'firebase/auth';
 import app from '../../focus-frontend/app/firebase/firebase';
 import { getUser } from '../api/AuthService';
+import { useRouter } from 'expo-router';
 interface Props {
     review: Review;
     displayedReviews: Review[];
     setDisplayedReviews: React.Dispatch<React.SetStateAction<Review[]>>;
-    user:User;
+    user: User;
 }
 
-const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedReviews,user }) => {
+const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedReviews, user }) => {
     const [commentText, setCommentText] = useState('');
     const [showCommentInput, setShowCommentInput] = useState<string | null>(null);
     const [showComments, setShowComments] = useState<string | null>(null);
     const [usersMap, setUsersMap] = useState<Record<string, User>>({});
     const [commentsOffsetMap, setCommentsOffsetMap] = useState<Record<string, number>>({});
+    const [showLoginModal, setShowLoginModal] = useState(false);
+    const [isImageEnlarged, setIsImageEnlarged] = useState(false);
     const auth = getAuth(app);
-    const currentUser=auth.currentUser;
+    const currentUser = auth.currentUser;
+    const router = useRouter();
     //תאריך
     const formatDateTime = (timestamp: string) => {
         const date = new Date(timestamp);
@@ -35,7 +39,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         const formattedDate = date.toLocaleDateString('he-IL');
         return `${time}, ${formattedDate}`;
     };
-//כוכבים
+    //כוכבים
     const renderStars = (rating: number) => {
         const stars = [];
         const fullStars = Math.floor(rating);
@@ -51,44 +55,39 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         }
         return <View style={{ flexDirection: 'row' }}>{stars}</View>;
     };
-    //מקומי לוקאל סטוראג
-    const loadCommentsForReviews = async (reviewsToLoad: Review[]) => {
-        const reviewsWithComments = await Promise.all(
-            reviewsToLoad.map(async (review) => {
-                const comments = await loadCommentsLocally(review.id);
-                return { ...review, comments };
-            })
-        );
-        return reviewsWithComments;
-    };
+
+
 
     const handleAddComment = async (reviewId: string) => {
         // ודא שהמשתמש מחובר ויש לו UID תקין
         if (!currentUser?.uid) {
-            Alert.alert('You must be logged in to add a comment.');
+            console.log("User is not logged in or UID is missing.");
+
             setCommentText('');
             setShowCommentInput(null);
+            setShowLoginModal(true);
             return;
         }
-    
+        //  setShowLoginModal(true);
+
         // שמירת תוכן התגובה במשתנה מקומי לפני כל שינוי ב-state
         const textToAdd = commentText.trim();
-    
+
         if (!textToAdd) {
             Alert.alert('Please enter a comment before submitting.');
             return;
         }
-    
+
         // 1. הגדרת התגובה החדשה עבור העדכון האופטימי
         const newComment: Comment = {
             // שימוש ב-timestamp כ-ID זמני. זה יותר יציב מ-Math.random()
-            id: new Date().toISOString(), 
+            id: new Date().toISOString(),
             userId: currentUser.uid,
             reviewId: reviewId,
             text: textToAdd,
             timestamp: new Date().toISOString(),
         };
-    
+
         // 2. עדכון אופטימי של הממשק (מראה את התגובה מיד)
         setDisplayedReviews(prevReviews =>
             prevReviews.map(review =>
@@ -97,25 +96,19 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                     : review
             )
         );
-    
-        // 3. איפוס השדות בממשק המשתמש
         setCommentText('');
         setShowCommentInput(null);
-    
-        // 4. שליחת הבקשה לשרת עם הנתונים הנכונים
         try {
             const serverResponse = await addCommentToReview({
                 reviewId: reviewId,
-                text: textToAdd, // <<< שימוש במשתנה המקומי!
+                text: textToAdd,
                 userId: currentUser.uid
             });
-    
-            // 5. עדכון ה-ID של התגובה עם ה-ID האמיתי שחזר מהשרת
+
             setDisplayedReviews(prevReviews =>
                 prevReviews.map(review => {
                     if (review.id === reviewId) {
                         const updatedComments = (review.comments || []).map(c =>
-                            // מזהים את התגובה לפי ה-ID הזמני שלה
                             c.id === newComment.id ? { ...c, id: serverResponse.commentId } : c
                         );
                         return { ...review, comments: updatedComments };
@@ -126,7 +119,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         } catch (error) {
             console.error("Failed to add comment:", error);
             Alert.alert('Error', 'Failed to add comment. Please try again later.');
-    
+
             // Rollback: אם השרת נכשל, הסר את התגובה האופטימית מהממשק
             setDisplayedReviews(prevReviews =>
                 prevReviews.map(review =>
@@ -224,7 +217,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         }
     };
 
-    const handleDeleteReview = async (reviewId: string,userId:string) => {
+    const handleDeleteReview = async (reviewId: string, userId: string) => {
         try {
             await deleteReview({ reviewId, userId });
             setDisplayedReviews(prevReviews => prevReviews.filter(r => r.id !== reviewId));
@@ -234,23 +227,49 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
             Alert.alert('Error deleting review', 'Please try again later.');
         }
     }
+
+
+
+
     return (
         <View style={styles.reviewCard}>
-           
-           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Image source={{ uri: user.profile_picture }} style={styles.profilePic} />
+
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TouchableOpacity onPress={() => setIsImageEnlarged(prev => !prev)}>
+                    <Image source={{ uri: user.profile_picture }}
+                        style={styles.image} />
+                </TouchableOpacity>
+                <Modal
+                    visible={isImageEnlarged}
+                    transparent
+                    animationType="fade"
+                    onRequestClose={() => setIsImageEnlarged(false)}
+                >
+                    <TouchableOpacity
+                        style={styles.modalOverlay}
+                        activeOpacity={1}
+                        onPress={() => setIsImageEnlarged(false)}
+                    >
+                        <View style={styles.centeredView}>
+                            <Image
+                                source={{ uri: user?.profile_picture }}
+                                style={styles.enlargedImage}
+                            />
+                        </View>
+                    </TouchableOpacity>
+                </Modal>
                 <View style={{ flex: 1, marginLeft: 10 }}>
                     <Text style={styles.name}>{user.first_name}</Text>
                     <Text style={styles.country}>{user.address}</Text>
                     {renderStars(review.rating)}
                 </View>
                 {review.userId === auth.currentUser?.uid && (
-                <TouchableOpacity onPress={() => handleDeleteReview(review.id,review.userId)}>
-                    <Icon name="trash" size={20} color="black" style={{ marginLeft: 8 }} />
-                </TouchableOpacity>
-            )}
+                    <TouchableOpacity onPress={() => handleDeleteReview(review.id, review.userId)}>
+                        <Icon name="trash" size={20} color="black" style={{ marginLeft: 8 }} />
+                    </TouchableOpacity>
+                )}
             </View>
- 
+
             <Text style={[styles.reviewText, { flexWrap: 'wrap' }]}>{review.text}</Text>
             <Text style={styles.dateText}>Reviewed: {formatDateTime(review.timestamp)}</Text>
 
@@ -267,8 +286,9 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 />
             )}
 
-            <TouchableOpacity onPress={() => setShowCommentInput(prev => prev === review.id ? null : review.id)}>
-                <Icon name="plus" size={20} color="blue" />
+            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center' }} onPress={() => setShowCommentInput(prev => prev === review.id ? null : review.id)}>
+                <Icon name="plus" size={20} color="green" />
+                <Text style={{ color: 'green' }}> Add Comment</Text>
             </TouchableOpacity>
 
             {showCommentInput && (
@@ -284,6 +304,49 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                     </TouchableOpacity>
                 </View>
             )}
+            <Modal
+                visible={showLoginModal}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setShowLoginModal(false)}
+            >
+                <View style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    backgroundColor: 'rgba(0,0,0,0.4)'
+                }}>
+                    <View style={{
+                        backgroundColor: 'white',
+                        padding: 24,
+                        borderRadius: 12,
+                        alignItems: 'center'
+                    }}>
+                        <Text style={{ fontSize: 16, marginBottom: 16 }}>
+                            You must be logged in to add a comment.
+                        </Text>
+                        <TouchableOpacity
+                            style={{
+                                backgroundColor: '#007AFF',
+                                paddingHorizontal: 24,
+                                paddingVertical: 10,
+                                borderRadius: 8,
+                                marginBottom: 10
+                            }}
+                            onPress={() => {
+                                setShowLoginModal(false);
+                                // נווט לדף התחברות
+                                router.push('../Screens/Auth');
+                            }}
+                        >
+                            <Text style={{ color: 'white', fontWeight: 'bold' }}>Go to Login</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => setShowLoginModal(false)}>
+                            <Text style={{ color: '#007AFF' }}>Cancel</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </Modal>
             <TouchableOpacity onPress={() => handleToggleComments(review.id)}>
                 <Text style={styles.showCommentsText}>View all comments</Text>
             </TouchableOpacity>
@@ -292,11 +355,11 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 keyExtractor={(comment) => comment.id}
                 renderItem={({ item: comment }) => (
                     <View style={styles.comment}>
-                         <View style={styles.commentHeader}>
-            {usersMap[comment.userId] ? (
-                            <Text style={styles.userName}>{usersMap[comment.userId].first_name}</Text>
-                            ):(
-                            <Text style={styles.userName}>Unknown User</Text>)}
+                        <View style={styles.commentHeader}>
+                            {usersMap[comment.userId] ? (
+                                <Text style={styles.userName}>{usersMap[comment.userId].first_name}</Text>
+                            ) : (
+                                <Text style={styles.userName}>Unknown User</Text>)}
                             <Text style={styles.timestamp}>{formatDateTime(comment.timestamp)}</Text>
                         </View>
                         <Text style={styles.commentText}>{comment.text}</Text>
@@ -306,6 +369,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 onEndReachedThreshold={0.5}
             />}
         </View>
+
     );
 };
 
@@ -373,5 +437,27 @@ const styles = StyleSheet.create({
     showCommentsText: {
         marginTop: 8,
         color: 'blue',
+    },
+    image: {
+        width: 70,
+        height: 70,
+        borderRadius: 80,
+    },
+    enlargedImage: {
+        width: 200,
+        height: 200,
+        borderRadius: 100,
+        alignSelf: 'center',
+        zIndex: 10,
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    centeredView: {
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 });

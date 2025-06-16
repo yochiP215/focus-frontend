@@ -40,7 +40,8 @@ const FilterBar: React.FC<FilterBarProps> = ({ setFilter, filter }) => {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 10,
+    paddingTop: 20,
+    paddingLeft: 5,
   },
   filterContainer: {
     flexDirection: 'row',

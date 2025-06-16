@@ -21,24 +21,7 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel ,isLoved, }) => {
   const auth = getAuth(app);
   const user = auth.currentUser;
   const { toggleLovedHotel } = useLovedHotels();
-  // const handleToggleLoveHotel = async () => {
-  //   try { 
-  //     if (user?.uid && hotel?.id) {
-  //       const updatedList = await toggleLoveHotel(user.uid, hotel.id, isLoved ? 'remove' : 'add');
-  //       setLovedHotels(updatedList); // שימוש ברשימה שחוזרת מהשרת
-  //     } else {
-  //       // משתמש לא מחובר – נעדכן ידנית ושומרים ב־AsyncStorage
-  //       const updatedLovedHotels = isLoved
-  //         ? lovedHotels.filter((id) => id !== hotel.id)
-  //         : [...lovedHotels, hotel.id];
-  //       await AsyncStorage.setItem('lovedHotels', JSON.stringify(updatedLovedHotels));
-  //       setLovedHotels(updatedLovedHotels);
-  //     }
-  //   } catch (error) {
-  //     console.error('Failed to toggle loved hotel:', error);
-  //   }
-  // };
-  
+
   const handleToggleLoveHotel = () => {
     toggleLovedHotel(hotel.id, isLoved);
   };
@@ -80,8 +63,9 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel ,isLoved, }) => {
         </TouchableOpacity>
         {/* ������������ ���� ���������� ����������
         <Text style={styles.hotelScore}>Popularity: {hotel.popularityScore}</Text>
-        <Text style={styles.hotelScore}>Location: {hotel.location.latitude}, {hotel.location.longitude}</Text>
-        <Text style={styles.hotelRating}>{hotel.rating}⭐</Text>*/}
+        <Text style={styles.hotelScore}>Location: {hotel.location.latitude}, {hotel.location.longitude}</Text>*/}
+        <Text style={styles.hotelRating}>{(hotel.rating).toFixed(1)}⭐</Text>
+
       </View>
     </View>
   );
@@ -90,7 +74,7 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel ,isLoved, }) => {
 const styles = StyleSheet.create({
   hotelItem: {
     width: 180,
-    height: 180,
+    height: 220,
     backgroundColor: '#fff',
     borderRadius: 15,
     marginRight: 15,
@@ -99,12 +83,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 3,
+    
   },
   hotelImage: {
     width: '100%',
-    height: 120,
-    borderTopLeftRadius: 15,
-    borderTopRightRadius: 15,
+    height: 140,
+    borderRadius: 15,
   },
   hotelInfo: {
     padding: 10,

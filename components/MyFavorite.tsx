@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import HotelList from '../components/HotelList';
-import {Hotel} from '../types/Hotel';
+import { Hotel } from '../types/Hotel';
 import { useTranslation } from 'react-i18next';
 import { useLovedHotels } from '@/hooks/LovedHotelsContext';
 
@@ -11,29 +11,31 @@ interface Props {
   loading: boolean;
 }
 
-const MyFavorite: React.FC<Props> = ({ hotels,loading,lovedHotels}) => {
-  const { t,i18n } = useTranslation();
+const MyFavorite: React.FC<Props> = ({ hotels, loading, lovedHotels }) => {
+  const { t, i18n } = useTranslation();
   const isRTL = i18n.dir() === 'rtl';
   const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
   if (favoriteHotels.length === 0) {
-    return null; 
+    return null;
   }
   return (
     <View style={styles.container}>
-      <Text style={[styles.header,{ textAlign: isRTL ? 'right' : 'left' }]}>{t("love.title")}</Text>
-      <HotelList hotels={favoriteHotels}  loading={loading} type={'favorite'}  />
+      <Text style={[styles.header, { textAlign: isRTL ? 'right' : 'left' }]}>{t("love.title")}</Text>
+      <HotelList hotels={favoriteHotels} loading={loading} type={'favorite'} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-marginTop: 20,
+    marginTop: 40,
+    
   },
   header: {
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 5,
+    marginBottom: 10,
+    paddingLeft:20
   },
 });
 

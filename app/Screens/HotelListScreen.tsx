@@ -189,6 +189,7 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        marginTop: 20,
     },
     backButton: {
         padding: 5,

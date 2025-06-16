@@ -76,7 +76,7 @@ const HotelList: React.FC<Props> = ({ hotels, loading, keyPrefix, type }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 10,
+    paddingTop: 20,
     paddingLeft: 10,
   },
   viewMoreButton: {
