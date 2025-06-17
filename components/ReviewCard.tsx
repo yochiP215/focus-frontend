@@ -62,13 +62,8 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         // ודא שהמשתמש מחובר ויש לו UID תקין
         if (!currentUser?.uid) {
             console.log("User is not logged in or UID is missing.");
-
-            setCommentText('');
-            setShowCommentInput(null);
-            setShowLoginModal(true);
             return;
         }
-        //  setShowLoginModal(true);
 
         // שמירת תוכן התגובה במשתנה מקומי לפני כל שינוי ב-state
         const textToAdd = commentText.trim();
@@ -130,6 +125,16 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
             );
         }
     };
+    const onPressPlus = () => {
+        if (!currentUser?.uid) {
+            console.log("User is not logged in or UID is missing.");
+            setShowLoginModal(true);
+            return;
+        }
+        // פותח או סוגר את האינפוט לפי המצב הנוכחי
+        setShowCommentInput(prev => prev === review.id ? null : review.id);
+    };
+
 
 
     const fetchUsersByIds = async (userIds: string[]) => {
@@ -286,7 +291,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 />
             )}
 
-            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center' }} onPress={() => setShowCommentInput(prev => prev === review.id ? null : review.id)}>
+            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center' }} onPress={onPressPlus}>
                 <Icon name="plus" size={20} color="green" />
                 <Text style={{ color: 'green' }}> Add Comment</Text>
             </TouchableOpacity>
