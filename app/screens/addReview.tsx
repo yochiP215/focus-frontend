@@ -1,8 +1,8 @@
 
+
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert, Pressable, ScrollView } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert, Pressable, ScrollView, FlatList } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
-import Slider from '@react-native-community/slider';
 import { getUser } from '../../api/AuthService';
 import ImagePickerComponent from './ImagePickerComponent';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -27,31 +27,26 @@ type HotelSuggestion = {
 const AddReview: React.FC = () => {
     const params = useLocalSearchParams();
     const hotelId = typeof params.hotelId === 'string' ? params.hotelId : undefined;
-    const hotelName = typeof params.hotelName === 'string' ? params.hotelName : undefined;
-    const { control, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
+    const hotelNameParam = typeof params.hotelName === 'string' ? params.hotelName : undefined;
+    const { control, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
         defaultValues: {
             rating: 1,
-            hotelName: hotelName ?? '',
+            hotelName: hotelNameParam ?? '',
         }
     });
 
     const [cUser, setCuser] = useState<any | null>(null);
     const [currentDate, setCurrentDate] = useState<string>('');
     const [imageUris, setImageUris] = useState<string[]>([]);
-    const [search, setSearch] = useState<string>('');
+    const [search, setSearch] = useState<string>(hotelNameParam ?? '');
     const [searchResults, setSearchResults] = useState<HotelSuggestion[]>([]);
-    const [selectedHotelId, setSelectedHotelId] = useState<string | null>(null);
-    const [hotelSelected, setHotelSelected] = useState(false);
+    const [selectedHotelId, setSelectedHotelId] = useState<string | null>(hotelId ?? null);
+    const [hotelSelected, setHotelSelected] = useState(!!hotelId);
     const auth = getAuth(app);
     const user = auth.currentUser;
     const uid = user?.uid;
-    const ratingValue = watch('rating') ?? 0;
-    const isHotelPreselected = !!hotelId;
-    const [hotelList, setHotelList] = useState<string[]>([])
     const { t, i18n } = useTranslation();
     const isRTL = i18n.language === 'he';
-
-
 
     const debouncedSearch = useMemo(() =>
         debounce(async (text: string) => {
@@ -60,32 +55,29 @@ const AddReview: React.FC = () => {
                 return;
             }
             const results = await getSearches(text);
-            console.log(results.data.hotels.name)
-            setSearchResults(results.data.hotels)
-        }, 400)
-        , []);
+            setSearchResults(results.data.hotels);
+        }, 400),
+        []
+    );
 
     useEffect(() => {
-        console.log('search changed:', search);
-        if (!isHotelPreselected && !hotelSelected) {
+        if (!hotelSelected) {
             debouncedSearch(search);
-            return () => debouncedSearch.cancel();
         }
-    }, [search]);
+        return () => debouncedSearch.cancel();
+    }, [search, hotelSelected, debouncedSearch]);
+
 
     const onSubmit = async (data: FormData) => {
         if (!selectedHotelId || !user?.uid) {
             Alert.alert("Error", "Missing hotelId or user ID");
             return;
         }
-
         const review = {
             rating: data.rating,
             text: data.ratingText,
             pictures: imageUris,
         };
-
-
         try {
             await addReviewToHotel(selectedHotelId, review, uid!);
             Alert.alert('Success', 'Review added successfully!');
@@ -99,22 +91,14 @@ const AddReview: React.FC = () => {
     useEffect(() => {
         const date = new Date();
         const formattedDate = date.toLocaleDateString('en-US', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
         });
         setCurrentDate(formattedDate);
-        console.log(uid);
         if (uid) {
             const fetchUser = async () => {
                 try {
-                    if (typeof uid === 'string') {
-                        const user = await getUser(uid);
-                        setCuser(user);
-                        console.log(cUser);
-                    }
-
+                    const userData = await getUser(uid);
+                    setCuser(userData);
                 } catch (error) {
                     console.error('Error fetching user data:', error);
                 }
@@ -122,26 +106,21 @@ const AddReview: React.FC = () => {
             fetchUser();
         }
     }, [uid]);
+
     useEffect(() => {
         if (hotelId) {
             setSelectedHotelId(hotelId);
             setHotelSelected(true);
+            if (hotelNameParam) {
+                setValue('hotelName', hotelNameParam);
+            }
         }
-    }, [hotelId]);
-
-
+    }, [hotelId, hotelNameParam, setValue]);
 
     return (
         <View style={styles.container}>
             <Pressable
-                onPress={() =>
-                    router.push({
-                        pathname: '../Screens/UserFeed',
-                        params: {
-                            uid: uid || '',
-                        }
-                    })
-                }
+                onPress={() => router.push({ pathname: '../Screens/UserFeed', params: { uid: uid || '' } })}
                 style={{ marginBottom: 16 }}
             >
                 <Ionicons name="arrow-back" size={24} color="gray" />
@@ -162,78 +141,74 @@ const AddReview: React.FC = () => {
                     render={({ field, fieldState: { error } }) => (
                         <>
                             <TextInput
-                                style={[
-                                    styles.input,
-                                    error && { borderColor: 'red', borderWidth: 1 },
-                                    { textAlign: isRTL ? 'right' : 'left' }
-                                ]}
+                                style={[styles.input, error && { borderColor: 'red', borderWidth: 1 }, { textAlign: isRTL ? 'right' : 'left' }]}
                                 placeholder={t("addReview.hotel_name_placeholder")}
                                 placeholderTextColor="#999"
-                                value={hotelName ?? field.value ?? ''}
+                                value={field.value}
                                 onChangeText={(text) => {
-                                    if (!hotelName) { 
-                                        field.onChange(text);
+                                    field.onChange(text);
+                                    if (!hotelSelected) {
                                         setSearch(text);
                                     }
                                 }}
-                                editable={!hotelName} 
+                                editable={!hotelSelected}
                             />
                             {error && <Text style={styles.errorText}>{error.message}</Text>}
-                            {!hotelName && searchResults.length > 0 && (
-                                <ScrollView style={styles.suggestions}>
-                                    {searchResults.map((result, index) => (
+                            {!hotelSelected && searchResults.length > 0 && (
+                                <FlatList
+                                    style={styles.suggestions}
+                                    data={searchResults}
+                                    keyExtractor={(item) => item.id.toString()}
+                                    renderItem={({ item }) => (
                                         <TouchableOpacity
-                                            key={index}
                                             onPress={() => {
-                                                field.onChange(result.name);
-                                                setSearch(result.name);
-                                                setSelectedHotelId(result.id);
+                                                field.onChange(item.name);
+                                                setSearch(item.name);
+                                                setSelectedHotelId(item.id);
                                                 setSearchResults([]);
                                                 setHotelSelected(true);
                                             }}
                                         >
-                                            <Text style={styles.suggestionText}>{result.name}</Text>
+                                            <Text style={styles.suggestionText}>{item.name}</Text>
                                         </TouchableOpacity>
-                                    ))}
-                                </ScrollView>
+                                    )}
+                                />
                             )}
                         </>
                     )}
                 />
-
-
             </View>
-            <Text style={styles.sliderValue}>
-                {Number.isInteger(ratingValue) ? ratingValue : ratingValue.toFixed(1)}
-            </Text>
             <Controller
                 control={control}
                 name="rating"
                 rules={{
                     required: t("addReview.rating_required"),
-                    min: {
-                        value: 1,
-                        message: t("addReview.rating_min"),
-                    },
+                    min: { value: 1, message: t("addReview.rating_min") },
                 }}
                 render={({ field: { value, onChange }, fieldState: { error } }) => (
                     <>
-                        <Text style={styles.dateText}>{t("addReview.rating_label")}</Text>
-                        <Slider
-                            style={{ width: '100%', height: 40 }}
-                            minimumValue={1}
-                            maximumValue={5}
-                            step={1}
-                            value={value ?? 1}
-                            onValueChange={onChange}
-                            minimumTrackTintColor="#007AFF"
-                            maximumTrackTintColor="#d3d3d3"
-                            thumbTintColor="#007AFF"
-                        />
+                        <Text style={styles.label}>{t("addReview.rating_label")}</Text>
+                        <View style={styles.starsContainer}>
+                            {Array.from({ length: 5 }).map((_, index) => {
+                                const ratingValue = index + 1;
+                                return (
+                                    <TouchableOpacity key={ratingValue} onPress={() => onChange(ratingValue)}>
+                                        <Ionicons
+                                            name={value >= ratingValue ? 'star' : 'star-outline'}
+                                            size={32}
+                                            color={value >= ratingValue ? '#ffc107' : '#bdc3c7'}
+                                            style={{ marginHorizontal: 5 }}
+                                        />
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
                         {error && <Text style={styles.errorText}>{error.message}</Text>}
                     </>
                 )}
             />
+
+
 
             <View>
                 <Controller
@@ -243,11 +218,12 @@ const AddReview: React.FC = () => {
                     render={({ field, fieldState: { error } }) => (
                         <>
                             <TextInput
-                                style={[styles.input, error && { borderColor: 'red', borderWidth: 1 }, { textAlign: isRTL ? 'right' : 'left' }]}
+                                style={[styles.input, { height: 100, textAlignVertical: 'top' }, error && { borderColor: 'red', borderWidth: 1 }, { textAlign: isRTL ? 'right' : 'left' }]}
                                 placeholder={t("addReview.rating_text_placeholder")}
                                 placeholderTextColor="#999"
                                 value={field.value ?? ''}
                                 onChangeText={field.onChange}
+                                multiline={true}
                             />
                             {error && <Text style={styles.errorText}>{error.message}</Text>}
                         </>
@@ -281,26 +257,17 @@ const styles = StyleSheet.create({
         color: '#333',
     },
     label: {
-        fontSize: 16,
-        marginBottom: 6,
-        color: '#444',
-        fontWeight: '500',
-    },
-    ratingValue: {
-        fontSize: 18,
-        fontWeight: '600',
-        marginBottom: 10,
-        color: '#007AFF',
-    },
-    sliderValue: {
         fontSize: 18,
         fontWeight: '600',
         color: '#333',
-        textAlign: 'center',
-        marginTop: 8,
+        marginBottom: 10,
+    },
+    starsContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        marginBottom: 20,
     },
     dateText: {
-
         marginBottom: 5,
         fontSize: 18,
         fontWeight: '600',
@@ -331,14 +298,20 @@ const styles = StyleSheet.create({
         fontSize: 14,
         marginTop: -15,
         marginBottom: 10,
+        textAlign: 'center'
     },
     suggestions: {
         backgroundColor: '#fff',
         borderColor: '#ccc',
         borderWidth: 1,
-        maxHeight: 150, 
+        maxHeight: 150,
         padding: 10,
         marginBottom: 10,
+        position: 'absolute',
+        top: 55,
+        left: 20,
+        right: 20,
+        zIndex: 1,
     },
     suggestionText: {
         paddingVertical: 5,

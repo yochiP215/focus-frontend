@@ -32,7 +32,13 @@
         "sent": "We sent you a verification email. Once you've verified it, press Next to continue.",
         "next": "Next",
         "signUp": "Sign Up",
-        "forget":"forget password?"
+        "forget": "forget password?",
+        "loginTitle": "Welcome Back!",
+        "signUpTitle": "Create Account",
+        "noAccount": "Don't have an account? ",
+        "signUpLink": "Sign Up",
+        "hasAccount": "Already have an account? ",
+        "loginLink": "Login"
     },
     "update": {
         "title": "Enter your personal details",
@@ -44,10 +50,10 @@
         "addressRequired": "Address is required",
         "errorUploadImage": "Something went wrong while uploading the image",
         "errorUpdateDetails": "Something went wrong, please try again later",
-        "SignUpOrLogin":"Sign up or login",
+        "SignUpOrLogin": "Sign up or login",
         "EmailVerification": "Email verification"
     },
-    "filterRating":"Filter reviews by rating",
+    "filterRating": "Filter reviews by rating",
     "Reviews": "Reviews",
     "back": "back",
     "Guest": "Guest",

@@ -6,6 +6,7 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, se
 import app from '../firebase/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+
 type FormData = {
     email: string;
     password: string;
@@ -16,7 +17,10 @@ const Auth: React.FC = () => {
     const [pendingVerificationUser, setPendingVerificationUser] = useState<any>(null);
     const { control, handleSubmit, setError, formState: { errors }, watch } = useForm<FormData>();
     const [emailExists, setEmailExists] = useState<boolean>(false);
-    const [isLogin, setIsLogin] = useState<boolean | null>(null);
+
+ 
+    const [isLogin, setIsLogin] = useState<boolean>(true);
+
     const [loginError, setLoginError] = useState<string | null>(null);
     const router = useRouter();
     const password = watch('password');
@@ -24,6 +28,8 @@ const Auth: React.FC = () => {
     const auth = getAuth(app);
     const { t, i18n } = useTranslation();
     const isRTL = i18n.language === 'he';
+
+   
     const handleNext = async (data: FormData) => {
         const { email, password, confirmPassword } = data;
         const processedEmail = email.trim().toLowerCase();
@@ -51,13 +57,13 @@ const Auth: React.FC = () => {
                 if (!userCredential.user.emailVerified) {
                     await sendEmailVerification(userCredential.user);
                     Alert.alert(
-                        t('userFeed.emailVerificationTitle'), 
+                        t('userFeed.emailVerificationTitle'),
                         t('userFeed.emailVerificationMessage'),
                         [
                             { text: t('userFeed.closeButton'), style: "cancel" }
                         ]
                     );
-                    return; 
+                    return;
                 }
                 console.log('Login successful. User UID:', userCredential.user.uid);
                 router.back();
@@ -69,7 +75,6 @@ const Auth: React.FC = () => {
                 }
             }
         } else {
-            // מצב הרשמה
             if (!confirmPassword || confirmPassword !== password) {
                 Alert.alert("Password Confirmation", "Please confirm your password to continue.");
                 return;
@@ -95,140 +100,124 @@ const Auth: React.FC = () => {
             >
                 <Ionicons name="arrow-back" size={24} color="gray" />
             </Pressable>
-            {
-                isLogin === null && (
-                    <View style={styles.switchButtons}>
-                        <Pressable
-                            style={[styles.switchButton, isLogin === true && styles.activeSwitch]}
-                            onPress={() => setIsLogin(true)}
-                        >
-                            <Text style={[styles.switchText, isLogin === true && styles.activeSwitchText]}>Login</Text>
-                        </Pressable>
-                        <Pressable
-                            style={[styles.switchButton, isLogin === false && styles.activeSwitch]}
-                            onPress={() => setIsLogin(false)}
-                        >
-                            <Text style={[styles.switchText, isLogin === false && styles.activeSwitchText]}>Sign Up</Text>
-                        </Pressable>
-                    </View>
-                )
-            }
-            {
-                isLogin !== null && (
-                    <>
-                        <Text style={styles.label}>{t("auth.email")}</Text>
-                        <Controller
-                            control={control}
-                            name="email"
-                            rules={{
-                                required: "Email is required",
-                                pattern: {
-                                    value: emailPattern,
-                                    message: "Please enter a valid email address"
-                                }
-                            }}
-                            render={({ field }) => (
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder={t("auth.ph1")}
-                                    value={field.value || ''}
-                                    onChangeText={field.onChange}
-                                    keyboardType="email-address"
-                                    autoCapitalize="none"
-                                />
-                            )}
-                        />
-                        {errors.email && <Text style={styles.errorText}>{errors.email.message}</Text>}
+            <Text style={styles.title}>{isLogin ? t("auth.loginTitle") : t("auth.signUpTitle")}</Text>
 
-                        <Text style={styles.label}>{t("auth.password")}</Text>
-                        <Controller
-                            control={control}
-                            name="password"
-                            rules={
-                                emailExists
-                                    ? { required: "Password is required" }
-                                    : {
-                                        required: "Password is required",
-                                        pattern: {
-                                            value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-                                            message:
-                                                "Password must have at least 8 characters, one uppercase, one lowercase, one number, and one special character",
-                                        },
-                                    }
-                            }
-                            render={({ field }) => (
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder={t("auth.ph2")}
-                                    value={field.value ?? ''}
-                                    onChangeText={(text) => {
-                                        field.onChange(text);
-                                        setLoginError(null);
-                                    }}
-                                    secureTextEntry
-                                />
-                            )}
-                        />
-                        {errors.password && <Text style={styles.errorText}>{errors.password.message}</Text>}
-                        {loginError && <Text style={styles.errorText}>{loginError}</Text>}
-                        {isLogin && (
-                            <View style={{ alignItems: 'flex-end', marginBottom: 20 }}>
-                                <Text
-                                    style={styles.forgotPasswordText}
-                                    onPress={() => router.push('../Screens/ForgotPassword')}
-                                >
-                                    {t("auth.forget")}
-                                </Text>
-                            </View>
+            <Text style={styles.label}>{t("auth.email")}</Text>
+            <Controller
+                control={control}
+                name="email"
+                rules={{
+                    required: "Email is required",
+                    pattern: {
+                        value: emailPattern,
+                        message: "Please enter a valid email address"
+                    }
+                }}
+                render={({ field }) => (
+                    <TextInput
+                        style={styles.input}
+                        placeholder={t("auth.ph1")}
+                        value={field.value || ''}
+                        onChangeText={field.onChange}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                    />
+                )}
+            />
+            {errors.email && <Text style={styles.errorText}>{errors.email.message}</Text>}
 
-                        )}
+            <Text style={styles.label}>{t("auth.password")}</Text>
+            <Controller
+                control={control}
+                name="password"
+                rules={
+                    emailExists
+                        ? { required: "Password is required" }
+                        : {
+                            required: "Password is required",
+                            pattern: {
+                                value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+                                message:
+                                    "Password must have at least 8 characters, one uppercase, one lowercase, one number, and one special character",
+                            },
+                        }
+                }
+                render={({ field }) => (
+                    <TextInput
+                        style={styles.input}
+                        placeholder={t("auth.ph2")}
+                        value={field.value ?? ''}
+                        onChangeText={(text) => {
+                            field.onChange(text);
+                            setLoginError(null);
+                        }}
+                        secureTextEntry
+                    />
+                )}
+            />
+            {errors.password && <Text style={styles.errorText}>{errors.password.message}</Text>}
+            {loginError && <Text style={styles.errorText}>{loginError}</Text>}
 
-                        {!isLogin && (
-                            <>
-                                <Text style={styles.label}>{t("auth.confirmPassword")}</Text>
-                                <Controller
-                                    control={control}
-                                    name="confirmPassword"
-                                    rules={{
-                                        required: "Confirm Password is required",
-                                        validate: (value) =>
-                                            value === password || 'Passwords do not match',
-                                    }}
-                                    render={({ field }) => (
-                                        <TextInput
-                                            style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
-                                            placeholder={t("auth.ph3")}
-                                            value={field.value || ''}
-                                            onChangeText={field.onChange}
-                                            secureTextEntry
-                                        />
-                                    )}
-                                />
-                                {errors.confirmPassword && (
-                                    <Text style={styles.errorText}>{errors.confirmPassword.message}</Text>
-                                )}
-                            </>
-                        )}
-
-                        <Button title={isLogin ? t("auth.next") : t("auth.signUp")} onPress={handleSubmit(handleNext)} />
-
-                    </>
-                )
-            }
-
-            {
-                pendingVerificationUser && (
-                    <Text style={styles.infoText}>
-                        {t("auth.sent")}
+            {isLogin && (
+                <View style={{ alignItems: 'flex-end', marginBottom: 20 }}>
+                    <Text
+                        style={styles.forgotPasswordText}
+                        onPress={() => router.push('../Screens/ForgotPassword')}
+                    >
+                        {t("auth.forget")}
                     </Text>
+                </View>
 
-                )
-            }
+            )}
 
+            {!isLogin && (
+                <>
+                    <Text style={styles.label}>{t("auth.confirmPassword")}</Text>
+                    <Controller
+                        control={control}
+                        name="confirmPassword"
+                        rules={{
+                            required: "Confirm Password is required",
+                            validate: (value) =>
+                                value === password || 'Passwords do not match',
+                        }}
+                        render={({ field }) => (
+                            <TextInput
+                                style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
+                                placeholder={t("auth.ph3")}
+                                value={field.value || ''}
+                                onChangeText={field.onChange}
+                                secureTextEntry
+                            />
+                        )}
+                    />
+                    {errors.confirmPassword && (
+                        <Text style={styles.errorText}>{errors.confirmPassword.message}</Text>
+                    )}
+                </>
+            )}
+
+            <Button title={isLogin ? t("auth.next") : t("auth.signUp")} onPress={handleSubmit(handleNext)} />
+
+            <View style={styles.toggleContainer}>
+                <Text style={styles.toggleText}>
+                    {isLogin ? t("auth.noAccount") : t("auth.hasAccount")}
+                </Text>
+                <Pressable onPress={() => setIsLogin(!isLogin)}>
+                    <Text style={styles.toggleLink}>
+                        {isLogin ? t("auth.signUpLink") : t("auth.loginLink")}
+                    </Text>
+                </Pressable>
+            </View>
+
+            {pendingVerificationUser && (
+                <Text style={styles.infoText}>
+                    {t("auth.sent")}
+                </Text>
+            )}
         </View >
     );
 }
-
 
 const styles = StyleSheet.create({
     container: {
@@ -236,16 +225,20 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: 20,
         backgroundColor: '#fff',
-        paddingTop: 100,
     },
     backButton: {
         position: 'absolute',
-        top: 50, 
+        top: 50,
         left: 20,
         zIndex: 10,
     },
-
-
+    title: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        color: '#333',
+        textAlign: 'center',
+        marginBottom: 30,
+    },
     label: {
         fontSize: 16,
         fontWeight: 'bold',
@@ -262,51 +255,37 @@ const styles = StyleSheet.create({
     errorText: {
         color: 'red',
         fontSize: 12,
+        marginBottom: 10,
     },
     infoText: {
         color: 'blue',
         fontSize: 14,
-        marginBottom: 10,
-    },
-    switchButtons: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        marginBottom: 30,
-        gap: 10,
-    },
-    switchButton: {
-        paddingVertical: 10,
-        paddingHorizontal: 25,
-        borderRadius: 20,
-        backgroundColor: '#e0e0e0',
-    },
-    activeSwitch: {
-        backgroundColor: '#4a90e2',
-    },
-    switchText: {
-        color: '#333',
-        fontWeight: 'bold',
-        fontSize: 16,
-    },
-    activeSwitchText: {
-        color: 'white',
-    },
-    modeTitle: {
         textAlign: 'center',
-        fontSize: 24,
-        fontWeight: 'bold',
-        marginBottom: 20,
-        color: '#4a90e2',
+        marginTop: 15,
     },
     forgotPasswordText: {
         color: '#4a90e2',
         textAlign: 'right',
-        marginBottom: 20,
         textDecorationLine: 'underline',
     },
-
-
-
+    // סגנונות חדשים לחלק התחתון
+    toggleContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 25,
+    },
+    toggleText: {
+        fontSize: 16,
+        color: '#666',
+    },
+    toggleLink: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#4a90e2',
+        marginLeft: 5,
+        textDecorationLine: 'underline',
+    },
 
 });
 

@@ -116,7 +116,7 @@ const UpdateDetails: React.FC = () => {
             </Pressable>
             {user && (
                 <TouchableOpacity onPress={() => { router.push('../../Screens/SettingsScreen') }}>
-                    <Ionicons name="settings" size={24} color="#4F63AC" />
+                    <Ionicons name="settings" size={24} color="#007AFF" />
                 </TouchableOpacity>
             )}
             <Text style={styles.title}>{t("update.title")}</Text>
@@ -249,12 +249,14 @@ const styles = StyleSheet.create({
         width: 100,
         height: 100,
         borderRadius: 50,
+          backgroundColor: '#007AFF', 
+        
     },
     editIcon: {
         position: 'absolute',
         bottom: 5,
         right: 5,
-        backgroundColor: '#4F63AC',
+        backgroundColor: '#007AFF',
         borderRadius: 50,
         padding: 6,
     },
@@ -282,7 +284,7 @@ const styles = StyleSheet.create({
         paddingVertical: 2,
     },
     Button: {
-        backgroundColor: '#4F63AC',
+        backgroundColor: '#007AFF',
         paddingVertical: 8,
         borderRadius: 5,
         alignItems: 'center',

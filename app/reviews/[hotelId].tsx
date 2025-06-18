@@ -167,7 +167,7 @@ const HotelDashboard = () => {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.container}>
-        <Pressable onPress={() => router.back()} style={{ marginTop: 16 }}>
+        <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
           <Ionicons name="arrow-back" size={24} color="gray" />
         </Pressable>
         <View style={styles.headerRow}>
@@ -279,7 +279,7 @@ const HotelDashboard = () => {
 
         <View style={{ alignSelf: 'center', paddingBottom: 16, marginTop: 16 }}>
           <TouchableOpacity style={styles.viewMoreButton} onPress={() => router.push({ pathname: '/Screens/AllReviews', params: { hotelId: hotelData.id, hotelName: hotelData.name } })}>
-            <Text style={styles.buttonText}>{t('hotel.viewAll')}</Text>
+            <Text style={styles.buttonText}>{t('hotel.viewMore')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -290,21 +290,36 @@ const HotelDashboard = () => {
           transparent={true}
           animationType="fade"
           onRequestClose={() => setGalleryVisible(false)}
+          statusBarTranslucent={true}
         >
-          <ImageGalleryModal
-            pictures={hotelData.pictures}
-            startIndex={galleryStartIndex}
-            onClose={() => setGalleryVisible(false)}
-          />
+          <View style={{
+            flex: 1,
+            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+            justifyContent: 'center'
+          }}>
+            <ImageGalleryModal
+              pictures={hotelData.pictures}
+              startIndex={galleryStartIndex}
+              onClose={() => setGalleryVisible(false)}
+            />
+          </View>
         </Modal>
       )}
 
-      <Modal animationType="fade" transparent={true} visible={isPopupVisible} onRequestClose={() => setPopupVisible(false)}>
-        <View style={styles.popupOverlay}>
-          <View style={styles.popupContainer}>
-            <Ionicons name={popupContent.icon} size={32} color={getPopupIconColor(popupContent.icon)} style={styles.popupIcon} />
-            <Text style={styles.popupTitle}>{popupContent.title}</Text>
-            <Text style={styles.popupMessage}>{popupContent.message}</Text>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={isPopupVisible}
+        onRequestClose={() => setPopupVisible(false)}
+        statusBarTranslucent={true}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
+          <View style={styles.popupOverlay}>
+            <View style={styles.popupContainer}>
+              <Ionicons name={popupContent.icon} size={32} color={getPopupIconColor(popupContent.icon)} style={styles.popupIcon} />
+              <Text style={styles.popupTitle}>{popupContent.title}</Text>
+              <Text style={styles.popupMessage}>{popupContent.message}</Text>
+            </View>
           </View>
         </View>
       </Modal>
@@ -445,7 +460,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     padding: 30,
   },
   popupContainer: {

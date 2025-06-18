@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, Dimensions, SafeAreaView, Modal } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -17,16 +16,16 @@ const AllHotelPhotosScreen = () => {
 
   const [isGalleryVisible, setGalleryVisible] = useState(false);
   const [galleryStartIndex, setGalleryStartIndex] = useState(0);
-  
+
   const { hotelName, pictures, hotelDataString } = useMemo(() => {
     const name = params.hotelName as string;
     const picString = params.pictures as string;
-    const dataString = params.hotelData as string; 
+    const dataString = params.hotelData as string;
     try {
-      return { 
-        hotelName: name, 
+      return {
+        hotelName: name,
         pictures: picString ? JSON.parse(picString) : [],
-        hotelDataString: dataString 
+        hotelDataString: dataString
       };
     } catch (e) {
       console.error("Failed to parse parameters:", e);
@@ -46,11 +45,11 @@ const AllHotelPhotosScreen = () => {
       router.back();
       return;
     }
-    
+
     try {
       const hotelDataObject: Hotel = JSON.parse(hotelDataString);
       router.replace({
-        pathname: '/reviews/[hotelId]', 
+        pathname: '/reviews/[hotelId]',
         params: {
           hotelData: hotelDataString,
           hotelId: hotelDataObject.id,
@@ -103,12 +102,15 @@ const AllHotelPhotosScreen = () => {
         transparent={true}
         animationType="fade"
         onRequestClose={() => setGalleryVisible(false)}
+        statusBarTranslucent={true}
       >
-        <ImageGalleryModal
-          pictures={pictures}
-          startIndex={galleryStartIndex}
-          onClose={() => setGalleryVisible(false)}
-        />
+        <View style={{ flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.85)' }}>
+          <ImageGalleryModal
+            pictures={pictures}
+            startIndex={galleryStartIndex}
+            onClose={() => setGalleryVisible(false)}
+          />
+        </View>
       </Modal>
     </SafeAreaView>
   );
