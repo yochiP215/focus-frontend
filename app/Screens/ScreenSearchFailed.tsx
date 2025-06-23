@@ -114,8 +114,8 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 20,
         backgroundColor: '#ffffff',
-        justifyContent: 'center',
-
+        paddingLeft:0,
+        paddingRight:0
     },
     notFoundMessage: {
         fontSize: 18,
@@ -143,26 +143,6 @@ const styles = StyleSheet.create({
     previousSearchesList: {
         paddingHorizontal: 10,
         paddingBottom: 20,
-    },
-    goBackButton: {
-        alignSelf: 'center',
-        marginTop: 30,
-        borderWidth: 1,
-        borderColor: '#d0d0d0',
-        backgroundColor: '#ffffff',
-        paddingVertical: 14,
-        paddingHorizontal: 40,
-        borderRadius: 14,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 3,
-        elevation: 1,
-    },
-    goBackText: {
-        color: '#1a1a1a',
-        fontSize: 16,
-        fontWeight: '600',
     },
 });
 
