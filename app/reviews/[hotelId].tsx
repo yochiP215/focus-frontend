@@ -287,7 +287,7 @@ const HotelDashboard = () => {
 
             <View style={{ alignSelf: 'center', paddingBottom: 16, marginTop: 16 }}>
               <TouchableOpacity style={styles.viewMoreButton} onPress={() => router.push({ pathname: '/Screens/AllReviews', params: { hotelId: hotelData.id, hotelName: hotelData.name } })}>
-                <Text style={styles.buttonText}>{t('hotel.viewMore')}</Text>
+                <Text style={styles.buttonText}>{t('hotel.viewAll')}</Text>
               </TouchableOpacity>
             </View>
           </>
