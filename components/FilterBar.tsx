@@ -1,6 +1,9 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, I18nManager } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, I18nManager } from 'react-native';
+import { Menu, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
+import { TouchableOpacity } from 'react-native';
 
 interface FilterBarProps {
   filter: string;
@@ -9,6 +12,7 @@ interface FilterBarProps {
 
 const FilterBar: React.FC<FilterBarProps> = ({ setFilter, filter }) => {
   const { t, i18n } = useTranslation();
+  const isRTL = i18n.language === 'he';
 
   const filters = [
     { label: t('filter.bestReviews'), value: 'bestReviews' },
@@ -16,50 +20,70 @@ const FilterBar: React.FC<FilterBarProps> = ({ setFilter, filter }) => {
     { label: t('filter.nearby'), value: 'nearby' },
   ];
 
-  const isRTL = i18n.language === 'he';
+  const [visible, setVisible] = useState(false);
+  const openMenu = () => setVisible(true);
+  const closeMenu = () => setVisible(false);
+
+  const handleSelect = (value: string) => {
+    setFilter(value);
+    closeMenu();
+  };
+
+  const currentLabel = filters.find(f => f.value === filter)?.label || t('filter.sortBy');
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.filterContainer, isRTL ? styles.rtl : styles.ltr]}>
-        {filters.map(({ label, value }) => (
-          <TouchableOpacity key={value} onPress={() => setFilter(value)}>
-            <Text
-              style={[
-                styles.allButtonText,
-                filter === value && styles.activeButtonText,
-              ]}
-            >
-              {label}
-            </Text>
+    <View style={[styles.container, isRTL ? styles.rtl : styles.ltr]}>
+         <Text style={styles.selected}>{currentLabel}</Text>
+      <Menu
+        visible={visible}
+        onDismiss={closeMenu}
+        anchor={
+          <TouchableOpacity onPress={openMenu} style={styles.iconButton}>
+            <Ionicons name="filter-outline" size={24} color="#007AFF" />
           </TouchableOpacity>
+        }
+      >
+        {filters.map(({ label, value }) => (
+          <Menu.Item
+            key={value}
+            onPress={() => handleSelect(value)}
+            title={label}
+            titleStyle={filter === value ? styles.active : undefined}
+          />
         ))}
-      </View>
+      </Menu>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
+    
     paddingTop: 20,
-    paddingLeft: 5,
-  },
-  filterContainer: {
     flexDirection: 'row',
-    gap: 20,
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   rtl: {
-    justifyContent: 'flex-end',
+    flexDirection: 'row-reverse',
   },
   ltr: {
-    justifyContent: 'flex-start',
+    flexDirection: 'row',
   },
-  allButtonText: {
+  label: {
     fontSize: 16,
-    color: 'gray',
+    color: '#000',
   },
-  activeButtonText: {
-    color: 'blue',
+  selected: {
+    color: '#007AFF',
     fontWeight: 'bold',
+  },
+  iconButton: {
+    padding: 8,
+  },
+  active: {
+    fontWeight: 'bold',
+    color: '#007AFF',
   },
 });
 

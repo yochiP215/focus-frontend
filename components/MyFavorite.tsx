@@ -29,13 +29,11 @@ const MyFavorite: React.FC<Props> = ({ hotels, loading, lovedHotels }) => {
 const styles = StyleSheet.create({
   container: {
     marginTop: 40,
-    
   },
   header: {
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 10,
-    paddingLeft:20
   },
 });
 

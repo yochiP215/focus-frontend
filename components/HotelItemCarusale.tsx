@@ -12,11 +12,9 @@ import { useLovedHotels } from '@/hooks/LovedHotelsContext';
 interface Props {
   isLoved: boolean;
   hotel: Hotel;
-  // lovedHotels: string[];
-  // setLovedHotels: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
-const HotelItemCarusale: React.FC<Props> = ({ hotel ,isLoved, }) => {
+const HotelItemCarusale: React.FC<Props> = ({ hotel, isLoved, }) => {
   const router = useRouter();
   const auth = getAuth(app);
   const user = auth.currentUser;
@@ -27,15 +25,15 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel ,isLoved, }) => {
   };
 
 
-    const handleHotelPress = (hotel: Hotel) => {
-        router.push({
-            pathname: "/reviews/[hotelId]",
-            params: {
-                hotelId: hotel.id,
-                hotelData: JSON.stringify(hotel)
-            }
-        });
-    };
+  const handleHotelPress = (hotel: Hotel) => {
+    router.push({
+      pathname: "/reviews/[hotelId]",
+      params: {
+        hotelId: hotel.id,
+        hotelData: JSON.stringify(hotel)
+      }
+    });
+  };
 
   return (
     <View style={styles.hotelItem}>
@@ -75,20 +73,19 @@ const styles = StyleSheet.create({
   hotelItem: {
     width: 180,
     height: 220,
-    backgroundColor: '#fff',
     borderRadius: 15,
     marginRight: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
     elevation: 3,
-    
+    borderWidth: 1, // מסגרת דקה
+    borderColor: '#e0e0e0', // צבע אפור עדין
   },
   hotelImage: {
     width: '100%',
     height: 140,
-    borderRadius: 15,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
   },
   hotelInfo: {
     padding: 10,

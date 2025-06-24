@@ -5,6 +5,7 @@ import { toggleLoveHotel,getUserFavorites } from '@/services/userServise';
 import app from '@/app/firebase/firebase';
 import { getAuth } from 'firebase/auth';
 import { Alert } from 'react-native';
+import Toast from 'react-native-toast-message';
 interface LovedHotelsContextType {
   lovedHotels: string[];
   toggleLovedHotel: (hotelId: string, isLoved: boolean) => Promise<void>;
@@ -38,18 +39,20 @@ export const LovedHotelsProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (user?.uid) {
       const updated = await toggleLoveHotel(user.uid, hotelId, isLoved ? 'remove' : 'add');
       setLovedHotels(updated);
-      Alert.alert(
-        isLoved ? 'Removed from Favorites' : 'Added to Favorites'
-      );
+      Toast.show({
+        type: 'success',
+        text1: isLoved ? 'Removed from Favorites' : 'Added to Favorites',
+      });
     } else {
       const updated = isLoved
         ? lovedHotels.filter(id => id !== hotelId)
         : [...lovedHotels, hotelId];
       await AsyncStorage.setItem('lovedHotels', JSON.stringify(updated));
       setLovedHotels(updated);
-      Alert.alert(
-        isLoved ? 'Removed from Favorites' : 'Added to Favorites'
-      );
+      Toast.show({
+        type: 'success',
+        text1: isLoved ? 'Removed from Favorites' : 'Added to Favorites',
+      });
     }
    
   };

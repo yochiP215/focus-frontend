@@ -8,6 +8,7 @@
         "noRecentSearches": "No recent searches"
     },
     "filter": {
+        "sortBy": "Sort display by",
         "bestReviews": "Best Reviews",
         "popular": "Popular",
         "nearby": "Near"
@@ -99,5 +100,13 @@
         "errorTitle": "Error",
         "emailSendErrorMessage": "Could not send the verification email. Please try again later.",
         "closeButton": "Close"
+    },
+    "review": {
+        "title": "Filter reviews by rating",
+        "add": "Add Comment",
+        "placeholder": "Add your comment",
+       "all": "View all comments",
+       "Reviewed": "Reviewed"
+
     }
 }

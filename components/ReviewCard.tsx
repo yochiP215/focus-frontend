@@ -10,6 +10,9 @@ import { getAuth } from 'firebase/auth';
 import app from '../../focus-frontend/app/firebase/firebase';
 import { getUser } from '../api/AuthService';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { I18nManager } from 'react-native';
+
 interface Props {
     review: Review;
     displayedReviews: Review[];
@@ -28,6 +31,9 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
     const auth = getAuth(app);
     const currentUser = auth.currentUser;
     const router = useRouter();
+    const { t, i18n } = useTranslation();
+    const isRTL = I18nManager.isRTL; // משתמש בזה לסגנון לפי כיוון השפה
+
     //תאריך
     const formatDateTime = (timestamp: string) => {
         const date = new Date(timestamp);
@@ -382,11 +388,7 @@ export default ReviewCard;
 
 const styles = StyleSheet.create({
     reviewCard: {
-        backgroundColor: '#fff',
-        borderRadius: 10,
         padding: 12,
-        marginVertical: 8,
-        marginHorizontal: 16,
         elevation: 2,
     },
     profilePic: {

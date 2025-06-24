@@ -53,7 +53,7 @@ const UserFeed: React.FC = ({ }) => {
         fetchUserData();
     }, [uid]);
 
-    console.log('UserFeed Rendered');
+  
 
     const {
         search, setSearch, onSearch, notFound,
@@ -188,7 +188,9 @@ const UserFeed: React.FC = ({ }) => {
                         <MyFavorite hotels={hotels} lovedHotels={lovedHotels} loading={loading} />
 
                     }
-                    <HotelListScreen type={"all"} />
+                    <View style={{ marginTop: 20 }}>
+                        <HotelListScreen type={"all"} />
+                        </View>
 
                 </View>
             </ScrollView>

@@ -398,7 +398,8 @@ const HotelDashboard = () => {
 
               <View style={styles.section}>
                 <Text style={[styles.sectionTitle, { paddingLeft: 0 }]}>{t('Reviews')}</Text>
-                <Text style={styles.filterInstruction}>Filter reviews by rating</Text>
+                <Text style={styles.filterInstruction}>{t('review.title')}</Text>
+
                 <View style={styles.starsRow}>
                   {Array.from({ length: 5 }).map((_, index) => (
                     <TouchableOpacity key={index} onPress={() => handleStarPress(index + 1)}>
@@ -413,13 +414,14 @@ const HotelDashboard = () => {
                 </View>
               </View>
 
-              {hotelData.id && <HotelReviews hotelId={hotelData.id} filterRating={selectedRating} />}
 
-              <View style={{ alignSelf: 'center', paddingBottom: 16, marginTop: 16 }}>
-                <TouchableOpacity style={styles.viewMoreButton} onPress={() => router.push({ pathname: '/Screens/AllReviews', params: { hotelId: hotelData.id, hotelName: hotelData.name } })}>
-                  <Text style={styles.buttonText}>{t('hotel.viewAll')}</Text>
-                </TouchableOpacity>
-              </View>
+            </View>
+            {hotelData.id && <HotelReviews hotelId={hotelData.id} filterRating={selectedRating} />}
+
+            <View style={{ alignSelf: 'center', paddingBottom: 16, marginTop: 16 }}>
+              <TouchableOpacity style={styles.viewMoreButton} onPress={() => router.push({ pathname: '/Screens/AllReviews', params: { hotelId: hotelData.id, hotelName: hotelData.name } })}>
+                <Text style={styles.buttonText}>{t('hotel.viewAll')}</Text>
+              </TouchableOpacity>
             </View>
           </>
         )}
@@ -492,7 +494,7 @@ const styles = StyleSheet.create({
 
   image: {
     width: '100%',
-    height: 220, 
+    height: 220,
     backgroundColor: '#e0e0e0',
   },
   locationContainer: {
@@ -585,7 +587,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   viewMoreButton: {
-    backgroundColor: '#007bff',
+    backgroundColor: '#54a0ff',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 25,

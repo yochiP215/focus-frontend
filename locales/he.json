@@ -8,6 +8,7 @@
     "noRecentSearches": "אין חיפושים אחרונים"
   },
   "filter": {
+    "sortBy": "מיין תצוגה לפי",
     "bestReviews": "ביקורות טובות",
     "popular": "פופולרי",
     "nearby": "קרוב"
@@ -99,5 +100,13 @@
     "errorTitle": "שגיאה",
     "emailSendErrorMessage": "לא ניתן היה לשלוח את מייל האימות. נסה שוב מאוחר יותר.",
     "closeButton": "סגור"
+  },
+
+  "review": {
+    "title": "סנן ביקורות לפי דירוג",
+    "add": "הוסף תגובה",
+    "placeholder": "הוסף את התגובה שלך",
+    "all": "הצג את כל התגובות",
+    "Reviewed": "נבדק"
   }
 }

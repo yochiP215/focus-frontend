@@ -145,6 +145,7 @@ const styles = StyleSheet.create({
   container: {
     position: 'relative',
     zIndex: 10,
+    marginTop: 20,
   },
   inputWrapper: {
     flexDirection: 'row',
