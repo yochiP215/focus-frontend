@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Shadow } from 'react-native-shadow-2';
 import { getAuth } from 'firebase/auth';
 import app from '@/app/firebase/firebase';
-import { Hotel } from '@/types/Hotel';
+import { Hotel, RoomType } from '@/types/Hotel';
 import HotelReviews from '@/components/HotelReviews';
 import HotelFAQs from '@/components/HotelFAQs';
 import Loader from '@/components/Loader';
@@ -16,8 +16,11 @@ import ImageGalleryModal from '@/components/ImageGalleryModal';
 import HotelDescription from '@/components/HotelDescription';
 import HotelPolicies from '@/components/HotelPolicies';
 import RoomList from '@/components/RoomList';
-import HotelFacilities from '@/components/HotelFacilities';
+import HotelHighlightsGrid from '@/components/HotelHighlightsGrid';
+import HotelFacilitiesList from '@/components/HotelFacilitiesList';
 import { useLovedHotels } from '@/hooks/LovedHotelsContext';
+import { getHotelRooms } from '@/api/hotelService';
+
 
 const HotelDashboard = () => {
   const [hotelData, setHotelData] = useState<Hotel | null>(null);
@@ -28,6 +31,11 @@ const HotelDashboard = () => {
   const [isPopupVisible, setPopupVisible] = useState(false);
   const [popupContent, setPopupContent] = useState({ icon: 'information-circle-outline' as keyof typeof Ionicons.glyphMap, title: '', message: '' });
   const popupTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const [rooms, setRooms] = useState<RoomType[]>([]);
+  const [roomsLoading, setRoomsLoading] = useState(true);
+  const [roomsError, setRoomsError] = useState<string | null>(null);
+
 
   const [isGalleryVisible, setGalleryVisible] = useState(false);
   const [galleryStartIndex, setGalleryStartIndex] = useState(0);
@@ -46,87 +54,8 @@ const HotelDashboard = () => {
   useEffect(() => {
     try {
       if (hotelDataString) {
-        /////////////////////////////////// -----------------------------------------------------------------                          קשור לFAQs וגם לסוגי חדרים וגם לטקסט תיאור של המלון                 ----------------------------------------------------------------------------------
         const parsedData = JSON.parse(hotelDataString) as Hotel;
-        parsedData.description = "Welcome to The Grand Plaza, a sanctuary of luxury and comfort nestled in the heart of the city. Our hotel offers breathtaking views, world-class amenities, and unparalleled service. Each room is designed with your comfort in mind, featuring plush bedding, modern technology, and elegant decor. Whether you're here for business or leisure, our dedicated staff is here to make your stay unforgettable.";
-
-        parsedData.faqs = [
-          { question: 'Is breakfast included?', answer: 'Yes, a continental breakfast is included with all bookings.' },
-          { question: 'What are the check-in and check-out times?', answer: 'Check-in is from 3:00 PM onwards, and check-out is until 11:00 AM.' },
-          { question: 'Do you offer airport shuttle service?', answer: 'Yes, we offer a paid airport shuttle service. Please contact the front desk to arrange it.' },
-          { question: 'Is there parking available?', answer: 'Yes, we have a private parking garage available for guests at a daily rate.' },
-        ];
-        parsedData.roomTypes = [
-          {
-            id: 'room1',
-            name: 'Deluxe Queen Room',
-            pricePerNight: 150,
-            details: [
-              { icon: 'people-outline', text: '2 Guests' },
-              { icon: 'bed-outline', text: '1 Queen Bed' }
-            ]
-          },
-          {
-            id: 'room2',
-            name: 'Ocean View Suite',
-            pricePerNight: 280,
-            details: [
-              { icon: 'people-outline', text: '4 Guests' },
-              { icon: 'bed-outline', text: '1 King Bed' },
-              { icon: 'analytics-outline', text: 'Sea View' }
-            ]
-          },
-          {
-            id: 'room3',
-            name: 'Family Room with Balcony',
-            pricePerNight: 220,
-            details: [
-              { icon: 'people-outline', text: '4 Guests' },
-              { icon: 'bed-outline', text: '1 King Bed' }
-            ]
-          }
-        ];
-
-        parsedData.policies = [
-          {
-            icon: 'time-outline',
-            title: 'Check-in / Check-out',
-            description: 'Check-in from 3:00 PM. Check-out until 11:00 AM. Early check-in subject to availability.'
-          },
-          {
-            icon: 'card-outline',
-            title: 'Security Deposit',
-            description: 'A refundable security deposit of $100 is required upon arrival for incidentals.'
-          },
-          {
-            icon: 'paw-outline',
-            title: 'Pets',
-            description: 'Pets are not allowed at this property.'
-          },
-          {
-            icon: 'ban-outline',
-            title: 'Cancellation',
-            description: 'Cancellation policy varies by room type. Please check the room conditions when booking.'
-          }
-        ];
-        parsedData.facilities = [
-          { icon: 'wifi', name: 'Free WiFi' },
-          { icon: 'restaurant-outline', name: 'Restaurant' },
-          { icon: 'fitness-outline', name: 'Fitness Center' },
-          { icon: 'car-sport-outline', name: 'Free Parking' },
-          { icon: 'cafe-outline', name: 'Bar / Lounge' },
-          { icon: 'water-outline', name: 'Swimming Pool' },
-          { icon: 'business-outline', name: 'Business Center' },
-          { icon: 'paw-outline', name: 'Pet Friendly' }
-        ];
-
         setHotelData(parsedData);
-
-
-        /////////////////////////////////// -----------------------------------------------------------------------------------------------------------------------------------------------------
-
-
-        // setHotelData(JSON.parse(hotelDataString) as Hotel);
 
       } else {
         setError("Hotel data is missing.");
@@ -153,6 +82,30 @@ const HotelDashboard = () => {
       saveHotelToHistory(hotelData);
     }
   }, [hotelData]);
+
+  useEffect(() => {
+    const fetchRoomsData = async () => {
+      if (!hotelData?.id) return;
+
+      setRoomsLoading(true);
+      setRoomsError(null);
+      try {
+        const fetchedRooms = await getHotelRooms(hotelData.id);
+        setRooms(fetchedRooms);
+      } catch (err: any) {
+        console.error("!!! FAILED TO FETCH ROOMS, ERROR: ", JSON.stringify(err, null, 2));
+
+        setRoomsError('Error loading rooms. Please try again later.');
+        console.error(err);
+      } finally {
+        setRoomsLoading(false);
+      }
+    };
+
+    fetchRoomsData();
+  }, [hotelData]);
+
+
 
   const handleNavigate = () => {
     const location = hotelData?.location;
@@ -246,6 +199,7 @@ const HotelDashboard = () => {
   }, [lovedHotels, hotelData]);
 
 
+
   if (loading) return <Loader />;
   if (error) return <ErrorScreen description={error} isError={true} />;
   if (!hotelData) return <Text>Hotel not found.</Text>;
@@ -333,7 +287,7 @@ const HotelDashboard = () => {
                   </TouchableOpacity>
                 </View>
               </Shadow>
-              <View style={styles.section}>
+              <View style={[styles.section, { marginHorizontal: -16 }]}>
                 <Text style={[styles.sectionTitle, { paddingHorizontal: 16 }]}>{t('hotel.photos')}</Text>
                 <FlatList
                   data={carouselData}
@@ -369,25 +323,46 @@ const HotelDashboard = () => {
                 <HotelDescription description={hotelData.description} />
               )}
 
-              {hotelData.facilities && (
-                <HotelFacilities facilities={hotelData.facilities} />
+              {hotelData.highlights && hotelData.highlights.length > 0 && (
+                <HotelHighlightsGrid highlights={hotelData.highlights} />
               )}
 
-              {hotelData.roomTypes && (
-                <RoomList rooms={hotelData.roomTypes} />
+
+
+              {roomsLoading ? (
+                <View style={{ marginTop: 32, alignItems: 'center', padding: 20 }}>
+                  <Loader />
+                  <Text style={{ color: '#667085' }}>Loading room options...</Text>
+                </View>
+              ) : roomsError ? (
+                <View style={{ marginTop: 32, paddingHorizontal: 16, alignItems: 'center' }}>
+                  <Text style={{ color: 'red', textAlign: 'center' }}>{roomsError}</Text>
+                </View>
+              ) : rooms.length > 0 ? (
+                <RoomList rooms={rooms} />
+              ) : (
+                <View style={{ marginTop: 32, paddingHorizontal: 16 }}>
+                </View>
               )}
+
             </View>
 
 
 
             <View style={{ paddingHorizontal: 16 }}>
-              {hotelData.faqs && hotelData.faqs.length > 0 && (
-                <HotelFAQs faqs={hotelData.faqs} />
+              {hotelData.qa && hotelData.qa.length > 0 && (
+                <HotelFAQs faqs={hotelData.qa} />
               )}
 
-              {hotelData.policies && (
-                <HotelPolicies policies={hotelData.policies} />
+              {hotelData.rules && (
+                <HotelPolicies rules={hotelData.rules} />
               )}
+
+              {hotelData.facilities_by_category && hotelData.facilities_by_category.length > 0 && (
+                <HotelFacilitiesList facilities={hotelData.facilities_by_category} />
+              )}
+
+
 
               <View style={styles.addReviewContainer}>
                 <TouchableOpacity style={styles.addReviewButton} onPress={onAddReview}>

@@ -1,26 +1,26 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { highlights } from '@/types/Hotel';
 import { Ionicons } from '@expo/vector-icons';
-import { Facility } from '@/types/Hotel';
 
-interface HotelFacilitiesProps {
-  facilities: Facility[];
+interface HotelHighlightsGridProps {
+  highlights: highlights[];
 }
 
-const HotelFacilities: React.FC<HotelFacilitiesProps> = ({ facilities }) => {
-  if (!facilities || facilities.length === 0) {
+const HotelHighlightsGrid: React.FC<HotelHighlightsGridProps> = ({ highlights }) => {
+  if (!highlights || highlights.length === 0) {
     return null;
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.mainTitle}>What This Place Offers</Text>
+      <Text style={styles.mainTitle}>Hotel Highlights</Text>
       <View style={styles.gridContainer}>
-        {facilities.map((facility, index) => (
+        {highlights.map((highlight, index) => (
           <View key={index} style={styles.facilityItem}>
-            <Ionicons name={facility.icon} size={28} color="#475467" />
+            <Ionicons name={highlight.icon as any} size={28} color="#475467" />
             <Text style={styles.facilityName} numberOfLines={2}>
-              {facility.name}
+              {highlight.text}
             </Text>
           </View>
         ))}
@@ -44,6 +44,7 @@ const styles = StyleSheet.create({
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'flex-start',
   },
   facilityItem: {
     width: '33.33%',
@@ -61,4 +62,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HotelFacilities;
+export default HotelHighlightsGrid;

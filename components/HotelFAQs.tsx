@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, LayoutAnimation, UIManager } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { FAQ } from '@/types/Hotel';
+import { qa } from '@/types/Hotel';
 
 if (UIManager.setLayoutAnimationEnabledExperimental) {
     UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const HotelFAQs = ({ faqs }: { faqs: FAQ[] }) => {
+const HotelFAQs = ({ faqs }: { faqs: qa[] }) => {
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
     if (!faqs || faqs.length === 0) {
