@@ -101,12 +101,14 @@
         "emailSendErrorMessage": "Could not send the verification email. Please try again later.",
         "closeButton": "Close"
     },
+    "cancel": "Cancel",
     "review": {
         "title": "Filter reviews by rating",
-        "add": "Add Comment",
+        "add_comment": "Add Comment",
         "placeholder": "Add your comment",
-       "all": "View all comments",
-       "Reviewed": "Reviewed"
-
+        "all_comments": "View all comments",
+        "Reviewed": "Reviewed",
+        "must_login": "You must be logged in to add a comment.",
+        "unknown_user": "Anonymous"
     }
 }

@@ -53,7 +53,7 @@ const UserFeed: React.FC = ({ }) => {
         fetchUserData();
     }, [uid]);
 
-  
+
 
     const {
         search, setSearch, onSearch, notFound,
@@ -75,8 +75,14 @@ const UserFeed: React.FC = ({ }) => {
                     <View style={[styles.headerContainer, { flexDirection: isRTL ? 'row' : 'row-reverse' }]}>
 
                         <View style={styles.imageWrapper}>
-                            <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() =>
-                                router.push(`../Screens/UpdateDetails`)
+                            <TouchableOpacity style={{ width: 70, height: 70 }} onPress={() => {
+                                {
+                                    user ?
+                                        router.push(`../Screens/UpdateDetails`)
+                                        :
+                                        router.push(`../Screens/Auth`)
+                                }
+                            }
                             }>
                                 {userData && userData.profile_picture ? (
                                     <Image source={{ uri: userData.profile_picture }} style={styles.image} />
@@ -190,7 +196,7 @@ const UserFeed: React.FC = ({ }) => {
                     }
                     <View style={{ marginTop: 20 }}>
                         <HotelListScreen type={"all"} />
-                        </View>
+                    </View>
 
                 </View>
             </ScrollView>
@@ -255,9 +261,9 @@ const styles = StyleSheet.create({
     },
     languageIcon: {
         alignSelf: 'flex-end',
-       left:20,
-        marginBottom: 16  
-        },
+        left: 20,
+        marginBottom: 16
+    },
 
     modalOverlay: {
         flex: 1,
@@ -273,7 +279,7 @@ const styles = StyleSheet.create({
         elevation: 5,
         width: 200,
         marginRight: 50,
-        
+
     },
 
     languageOption: {
