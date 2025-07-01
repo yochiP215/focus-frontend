@@ -9,17 +9,20 @@ interface RoomListItemProps {
 
 const RoomListItem: React.FC<RoomListItemProps> = ({ room }) => {
   return (
-    
     <View style={styles.card}>
       <View style={styles.infoContainer}>
         <Text style={styles.roomName}>{room.name}</Text>
         <View style={styles.detailsContainer}>
           {room.details.map((detail, index) => (
-              <View key={index} style={styles.detailItem}>
-                <Ionicons name={detail.icon} size={15} color="#667085" />
+            <View key={index} style={styles.detailItem}>
+              <Ionicons
+                name={detail.icon as any}
+                size={15}
+                color="#667085"
+              />
                 <Text style={styles.detailText}>{detail.text}</Text>
               </View>
-          ))}
+         ))}
         </View>
       </View>
 

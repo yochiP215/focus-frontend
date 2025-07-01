@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-export interface FAQ {
+
+export interface qa {
   question: string;
   answer: string;
 }
@@ -10,18 +10,23 @@ export interface RoomType {
   details: RoomDetail[];
 }
 export interface RoomDetail {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: string;
   text: string;
 }
-export interface Policy {
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  description: string;
+export interface rules {
+  text: string;
+  icon: string;
 }
-export interface Facility {
-  icon: keyof typeof Ionicons.glyphMap;
-  name: string;
+export interface highlights {
+  text: string;
+  icon: string;
 }
+export interface FacilityCategory {
+  category: string;
+  icon: string;
+  items: string[];
+}
+
 export interface Hotel {
   id: string;
   name: string;
@@ -37,9 +42,10 @@ export interface Hotel {
     latitude: number;
     longitude: number;
   };
-  faqs?: FAQ[];
+  qa?: qa[];
   description?: string;
   roomTypes?: RoomType[];
-  policies?: Policy[];
-  facilities?: Facility[];
+  rules?: rules[];
+  highlights?: highlights[];
+  facilities_by_category?: FacilityCategory[]; 
 }
