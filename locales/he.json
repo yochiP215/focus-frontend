@@ -101,12 +101,14 @@
     "emailSendErrorMessage": "לא ניתן היה לשלוח את מייל האימות. נסה שוב מאוחר יותר.",
     "closeButton": "סגור"
   },
-
+  "cancel": "ביטול",
   "review": {
     "title": "סנן ביקורות לפי דירוג",
-    "add": "הוסף תגובה",
+    "add_comment": "הוסף תגובה",
     "placeholder": "הוסף את התגובה שלך",
-    "all": "הצג את כל התגובות",
-    "Reviewed": "נבדק"
+    "all_comments": "הצג את כל התגובות",
+    "Reviewed": "נבדק",
+    "must_login": "עליך להתחבר כדי להוסיף תגובה",
+    "unknown_user":"אנונימי"
   }
 }

@@ -59,7 +59,7 @@ const HotelItemCarusale: React.FC<Props> = ({ hotel, isLoved, }) => {
             <Text style={styles.hotelCity}>{hotel.city}</Text>
           </TouchableOpacity>
         </TouchableOpacity>
-        {/* ������������ ���� ���������� ����������
+        {/* 
         <Text style={styles.hotelScore}>Popularity: {hotel.popularityScore}</Text>
         <Text style={styles.hotelScore}>Location: {hotel.location.latitude}, {hotel.location.longitude}</Text>*/}
         <Text style={styles.hotelRating}>{(hotel.rating).toFixed(1)}⭐</Text>
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     height: 220,
     borderRadius: 15,
     marginRight: 15,
-    elevation: 3,
+    // elevation: 3,
     borderWidth: 1, // מסגרת דקה
     borderColor: '#e0e0e0', // צבע אפור עדין
   },

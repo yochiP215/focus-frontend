@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Image, FlatList, TextInput, TouchableOpacity, StyleSheet, Alert, Modal } from 'react-native';
+import { View, Text, Image, FlatList, TextInput, TouchableOpacity, StyleSheet, Alert, Modal, I18nManager } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { Review } from '../types/Review';
 import { Comment } from '../types/Comment';
@@ -11,7 +11,6 @@ import app from '../../focus-frontend/app/firebase/firebase';
 import { getUser } from '../api/AuthService';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { I18nManager } from 'react-native';
 
 interface Props {
     review: Review;
@@ -32,7 +31,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
     const currentUser = auth.currentUser;
     const router = useRouter();
     const { t, i18n } = useTranslation();
-    const isRTL = I18nManager.isRTL; // משתמש בזה לסגנון לפי כיוון השפה
+    const isRTL = i18n.language === 'he'; // קובע את הכיווניות לפי השפה הנבחרת
 
     //תאריך
     const formatDateTime = (timestamp: string) => {
@@ -59,37 +58,27 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 stars.push(<Icon key={i} name="star-o" size={16} color="#ccc" />);
             }
         }
-        return <View style={{ flexDirection: 'row' }}>{stars}</View>;
+        // שינוי כיוון הכוכבים לפי השפה
+        return <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }}>{stars}</View>;
     };
 
-
-
     const handleAddComment = async (reviewId: string) => {
-        // ודא שהמשתמש מחובר ויש לו UID תקין
         if (!currentUser?.uid) {
             console.log("User is not logged in or UID is missing.");
             return;
         }
-
-        // שמירת תוכן התגובה במשתנה מקומי לפני כל שינוי ב-state
         const textToAdd = commentText.trim();
-
         if (!textToAdd) {
             Alert.alert('Please enter a comment before submitting.');
             return;
         }
-
-        // 1. הגדרת התגובה החדשה עבור העדכון האופטימי
         const newComment: Comment = {
-            // שימוש ב-timestamp כ-ID זמני. זה יותר יציב מ-Math.random()
             id: new Date().toISOString(),
             userId: currentUser.uid,
             reviewId: reviewId,
             text: textToAdd,
             timestamp: new Date().toISOString(),
         };
-
-        // 2. עדכון אופטימי של הממשק (מראה את התגובה מיד)
         setDisplayedReviews(prevReviews =>
             prevReviews.map(review =>
                 review.id === reviewId
@@ -105,7 +94,6 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                 text: textToAdd,
                 userId: currentUser.uid
             });
-
             setDisplayedReviews(prevReviews =>
                 prevReviews.map(review => {
                     if (review.id === reviewId) {
@@ -120,8 +108,6 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
         } catch (error) {
             console.error("Failed to add comment:", error);
             Alert.alert('Error', 'Failed to add comment. Please try again later.');
-
-            // Rollback: אם השרת נכשל, הסר את התגובה האופטימית מהממשק
             setDisplayedReviews(prevReviews =>
                 prevReviews.map(review =>
                     review.id === reviewId
@@ -131,70 +117,53 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
             );
         }
     };
+
     const onPressPlus = () => {
         if (!currentUser?.uid) {
             console.log("User is not logged in or UID is missing.");
             setShowLoginModal(true);
             return;
         }
-        // פותח או סוגר את האינפוט לפי המצב הנוכחי
         setShowCommentInput(prev => prev === review.id ? null : review.id);
     };
-
-
 
     const fetchUsersByIds = async (userIds: string[]) => {
         try {
             const usersMap: Record<string, any> = {};
             const promises = userIds.map(async (userId) => {
-                console.log("userData", userId);
                 const userData = await getUser(userId);
                 usersMap[userId] = userData;
             });
-            await Promise.all(promises); // מחכים שכל הקריאות יסיימו
+            await Promise.all(promises);
             return usersMap;
         } catch (error) {
             console.error('Error fetching multiple users:', error);
             throw error;
         }
     };
+
     const COMMENTS_LIMIT = 5;
     const loadInitialComments = async (reviewId: string) => {
         const comments = await loadCommentsFromServer(reviewId, 1, COMMENTS_LIMIT);
         const userIds = [...new Set(comments.map(c => c.userId))];
         const newUsersMap = await fetchUsersByIds(userIds);
-        // עדכון תגובות בתוך מערך הביקורות
         setDisplayedReviews(prev =>
             prev.map(r =>
                 r.id === reviewId ? { ...r, comments } : r
             )
         );
-
-        // עדכון usersMap (גלובלי)
-        setUsersMap(prev => ({
-            ...prev,
-            ...newUsersMap,
-        }));
-
-        // עדכון offset
-        setCommentsOffsetMap(prev => ({
-            ...prev,
-            [reviewId]: COMMENTS_LIMIT,
-        }));
+        setUsersMap(prev => ({ ...prev, ...newUsersMap }));
+        setCommentsOffsetMap(prev => ({ ...prev, [reviewId]: COMMENTS_LIMIT }));
     };
 
     const loadMoreComments = async (reviewId: string) => {
         const review = displayedReviews.find(r => r.id === reviewId);
         if (!review) return;
-
         const currentOffset = commentsOffsetMap[reviewId] || 0;
         const newComments = await loadCommentsFromServer(reviewId, currentOffset, COMMENTS_LIMIT);
         if (newComments.length === 0) return;
-
         const userIds = [...new Set(newComments.map(c => c.userId))];
         const newUsersMap = await fetchUsersByIds(userIds);
-
-        // עדכון תגובות בתוך מערך הביקורות
         setDisplayedReviews(prev =>
             prev.map(r =>
                 r.id === reviewId
@@ -202,19 +171,9 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                     : r
             )
         );
-        // עדכון usersMap (גלובלי)
-        setUsersMap(prev => ({
-            ...prev,
-            ...newUsersMap,
-        }));
-
-        // עדכון offset
-        setCommentsOffsetMap(prev => ({
-            ...prev,
-            [reviewId]: currentOffset + COMMENTS_LIMIT,
-        }));
+        setUsersMap(prev => ({ ...prev, ...newUsersMap }));
+        setCommentsOffsetMap(prev => ({ ...prev, [reviewId]: currentOffset + COMMENTS_LIMIT }));
     };
-
 
     const handleToggleComments = async (reviewId: string) => {
         if (showComments === reviewId) {
@@ -237,15 +196,23 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
             console.error('Failed to delete review:', error);
             Alert.alert('Error deleting review', 'Please try again later.');
         }
-    }
+    };
 
+    // יוצרים אובייקט סגנון דינמי עבור הרווח לצד התמונה
+    const userInfoStyle = {
+        flex: 1,
+        [isRTL ? 'marginRight' : 'marginLeft']: 10,
+    };
 
-
+    // יוצרים אובייקט סגנון דינמי עבור הרווח לצד אייקון הפח
+    const trashIconStyle = {
+        [isRTL ? 'marginRight' : 'marginLeft']: 8,
+    };
 
     return (
         <View style={styles.reviewCard}>
-
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {/* שינוי כיוון השורה הראשית לפי השפה */}
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center' }}>
                 <TouchableOpacity onPress={() => setIsImageEnlarged(prev => !prev)}>
                     <Image source={{ uri: user.profile_picture }}
                         style={styles.image} />
@@ -269,20 +236,22 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                         </View>
                     </TouchableOpacity>
                 </Modal>
-                <View style={{ flex: 1, marginLeft: 10 }}>
-                    <Text style={styles.name}>{user.first_name}</Text>
-                    <Text style={styles.country}>{user.address}</Text>
+                {/* שימוש בסגנון הדינמי שיצרנו */}
+                <View style={userInfoStyle}>
+                    <Text style={[styles.name, { textAlign: isRTL ? 'right' : 'left' }]}>{user.first_name}</Text>
+                    <Text style={[styles.country, { textAlign: isRTL ? 'right' : 'left' }]}>{user.address}</Text>
                     {renderStars(review.rating)}
                 </View>
                 {review.userId === auth.currentUser?.uid && (
                     <TouchableOpacity onPress={() => handleDeleteReview(review.id, review.userId)}>
-                        <Icon name="trash" size={20} color="black" style={{ marginLeft: 8 }} />
+                        {/* שימוש בסגנון הדינמי שיצרנו */}
+                        <Icon name="trash" size={20} color="black" style={trashIconStyle} />
                     </TouchableOpacity>
                 )}
             </View>
 
-            <Text style={[styles.reviewText, { flexWrap: 'wrap' }]}>{review.text}</Text>
-            <Text style={styles.dateText}>Reviewed: {formatDateTime(review.timestamp)}</Text>
+            <Text style={[styles.reviewText, { textAlign: isRTL ? 'right' : 'left' }]}>{review.text}</Text>
+            <Text style={[styles.dateText, { textAlign: isRTL ? 'right' : 'left' }]}>{t("review.Reviewed")}: {formatDateTime(review.timestamp)}</Text>
 
             {review.pictures.length > 0 && (
                 <FlatList
@@ -290,23 +259,26 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                     keyExtractor={(uri, index) => `${review.id}-pic-${index}`}
                     horizontal
                     showsHorizontalScrollIndicator={false}
+                    // FlatList יטפל בכיווניות אוטומטית כאשר isRTL פעיל
                     renderItem={({ item: uri }) => (
-                        <Image source={{ uri }} style={styles.reviewImage} resizeMode="cover" />
+                        <Image source={{ uri }} style={[styles.reviewImage, { [isRTL ? 'marginLeft' : 'marginRight']: 8 }]} resizeMode="cover" />
                     )}
                     contentContainerStyle={{ paddingVertical: 10 }}
                 />
             )}
 
-            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center' }} onPress={onPressPlus}>
+            {/* שינוי כיוון כפתור הוספת תגובה */}
+            <TouchableOpacity style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', alignSelf: isRTL ? 'flex-end' : 'flex-start' }} onPress={onPressPlus}>
                 <Icon name="plus" size={20} color="green" />
-                <Text style={{ color: 'green' }}> Add Comment</Text>
+                <Text style={{ color: 'green' }}> {t('review.add_comment')}</Text>
             </TouchableOpacity>
 
             {showCommentInput && (
-                <View style={styles.commentInputContainer}>
+                // שינוי כיוון שדה הכנסת תגובה
+                <View style={[styles.commentInputContainer, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
                     <TextInput
-                        style={styles.commentInput}
-                        placeholder="Add your comment"
+                        style={[styles.commentInput, { textAlign: isRTL ? 'right' : 'left', [isRTL ? 'marginLeft' : 'marginRight']: 8 }]}
+                        placeholder={t('review.placeholder')}
                         value={commentText}
                         onChangeText={setCommentText}
                     />
@@ -334,7 +306,7 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                         alignItems: 'center'
                     }}>
                         <Text style={{ fontSize: 16, marginBottom: 16 }}>
-                            You must be logged in to add a comment.
+                            {t('review.must_login')}
                         </Text>
                         <TouchableOpacity
                             style={{
@@ -346,34 +318,34 @@ const ReviewCard: React.FC<Props> = ({ review, setDisplayedReviews, displayedRev
                             }}
                             onPress={() => {
                                 setShowLoginModal(false);
-                                // נווט לדף התחברות
                                 router.push('../Screens/Auth');
                             }}
                         >
-                            <Text style={{ color: 'white', fontWeight: 'bold' }}>Go to Login</Text>
+                            <Text style={{ color: 'white', fontWeight: 'bold' }}>{t('go')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={() => setShowLoginModal(false)}>
-                            <Text style={{ color: '#007AFF' }}>Cancel</Text>
+                            <Text style={{ color: '#007AFF' }}>{t('cancel')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
             </Modal>
-            <TouchableOpacity onPress={() => handleToggleComments(review.id)}>
-                <Text style={styles.showCommentsText}>View all comments</Text>
+            <TouchableOpacity onPress={() => handleToggleComments(review.id)} style={{ alignSelf: isRTL ? 'flex-end' : 'flex-start' }}>
+                <Text style={styles.showCommentsText}>{t('review.all_comments')}</Text>
             </TouchableOpacity>
             {showComments === review.id && <FlatList
                 data={(review.comments || []).slice().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())}
                 keyExtractor={(comment) => comment.id}
                 renderItem={({ item: comment }) => (
                     <View style={styles.comment}>
-                        <View style={styles.commentHeader}>
+                        {/* שינוי כיוון כותרת התגובה */}
+                        <View style={[styles.commentHeader, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
                             {usersMap[comment.userId] ? (
-                                <Text style={styles.userName}>{usersMap[comment.userId].first_name}</Text>
+                                <Text style={[styles.userName, { textAlign: isRTL ? 'right' : 'left' }]}>{usersMap[comment.userId].first_name}</Text>
                             ) : (
-                                <Text style={styles.userName}>Unknown User</Text>)}
+                                <Text style={[styles.userName, { textAlign: isRTL ? 'right' : 'left' }]}>{t('review.unknown_user')}</Text>)}
                             <Text style={styles.timestamp}>{formatDateTime(comment.timestamp)}</Text>
                         </View>
-                        <Text style={styles.commentText}>{comment.text}</Text>
+                        <Text style={[styles.commentText, { textAlign: isRTL ? 'right' : 'left' }]}>{comment.text}</Text>
                     </View>
                 )}
                 onEndReached={() => loadMoreComments(review.id)}
@@ -396,31 +368,45 @@ const styles = StyleSheet.create({
         height: 40,
         borderRadius: 20,
     },
-    name: { fontWeight: 'bold' },
-    country: { color: '#888' },
-    reviewText: { marginTop: 10 },
-    dateText: { color: '#aaa', marginTop: 5 },
+    name: {
+        fontWeight: 'bold',
+        // textAlign יוגדר בתוך הקומפוננטה
+    },
+    country: {
+        color: '#888',
+        // textAlign יוגדר בתוך הקומפוננטה
+    },
+    reviewText: {
+        marginTop: 10,
+        // textAlign יוגדר בתוך הקומפוננטה
+    },
+    dateText: {
+        color: '#aaa',
+        marginTop: 5,
+        // textAlign יוגדר בתוך הקומפוננטה
+    },
     reviewImage: {
         width: 80,
         height: 80,
         borderRadius: 8,
-        marginRight: 8,
+        // marginRight/marginLeft יוגדר בתוך הקומפוננטה
     },
     commentInputContainer: {
-        flexDirection: 'row',
         alignItems: 'center',
         marginTop: 10,
+        // flexDirection יוגדר בתוך הקומפוננטה
     },
     commentInput: {
         flex: 1,
         borderBottomWidth: 1,
         borderColor: '#ccc',
-        marginRight: 8,
         paddingVertical: 4,
+        // marginRight/marginLeft ו-textAlign יוגדרו בתוך הקומפוננטה
     },
     commentText: {
         fontSize: 14,
         color: '#000',
+        // textAlign יוגדר בתוך הקומפוננטה
     },
     comment: {
         backgroundColor: '#f0f0f0',
@@ -429,13 +415,14 @@ const styles = StyleSheet.create({
         borderRadius: 8,
     },
     commentHeader: {
-        flexDirection: 'row',
         justifyContent: 'space-between',
         marginBottom: 5,
+        // flexDirection יוגדר בתוך הקומפוננטה
     },
     userName: {
         fontWeight: 'bold',
         color: '#333',
+        // textAlign יוגדר בתוך הקומפוננטה
     },
     timestamp: {
         fontSize: 12,
