@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAuth, signOut, deleteUser, User } from 'firebase/auth';
 import app from '@/app/firebase/firebase';
 import axios from 'axios';
-const API_BASE_URL = "http://10.0.2.2:8080/api/user";
-// const API_BASE_URL = "http://localhost:8080/api/user";
+// const API_BASE_URL = "http://10.0.2.2:8080/api/user";
+const API_BASE_URL = "http://localhost:8080/api/user";
 
 const auth = getAuth(app);
 

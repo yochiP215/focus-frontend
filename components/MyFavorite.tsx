@@ -1,20 +1,28 @@
 import React from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import HotelList from '../components/HotelList';
 import { Hotel } from '../types/Hotel';
 import { useTranslation } from 'react-i18next';
 import { useLovedHotels } from '@/hooks/LovedHotelsContext';
+import {getHotelsByIds} from '@/services/hotelService'
 
-interface Props {
-  hotels: Hotel[];
-  lovedHotels: string[];
-  loading: boolean;
-}
-
-const MyFavorite: React.FC<Props> = ({ hotels, loading, lovedHotels }) => {
+const MyFavorite: React.FC = () => {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.dir() === 'rtl';
-  const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
+  const { lovedHotels } = useLovedHotels();
+  const [favoriteHotels, setFavoriteHotels] = useState<Hotel[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // const favoriteHotels = hotels.filter((hotel) => lovedHotels.includes(hotel.id));
+   useEffect(() => {
+  if (lovedHotels.length === 0) {
+    setFavoriteHotels([]);
+    return;
+  }
+  getHotelsByIds(lovedHotels).then(setFavoriteHotels).catch(() => setFavoriteHotels([]));
+}, [lovedHotels]);
+
   if (favoriteHotels.length === 0) {
     return null;
   }

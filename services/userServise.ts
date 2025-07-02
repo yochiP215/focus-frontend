@@ -1,7 +1,7 @@
 import axios from "axios"
-const API_URL = "http://10.0.2.2:8080/api/user";
+// const API_URL = "http://10.0.2.2:8080/api/user";
 
-// const API_URL = "http://localhost:8080/api/user";
+const API_URL = "http://localhost:8080/api/user";
 //אין מפתח של גוגל-מפות אז לא נעדכן את פרטי המשתמש במיקום הנוכחי שלו
 //  export const updateLocationOnServer = async (latitude: number, longitude: number) => {
 //     try {

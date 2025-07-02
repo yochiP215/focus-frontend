@@ -18,7 +18,7 @@ const Auth: React.FC = () => {
     const { control, handleSubmit, setError, formState: { errors }, watch } = useForm<FormData>();
     const [emailExists, setEmailExists] = useState<boolean>(false);
 
- 
+
     const [isLogin, setIsLogin] = useState<boolean>(true);
 
     const [loginError, setLoginError] = useState<string | null>(null);
@@ -29,7 +29,7 @@ const Auth: React.FC = () => {
     const { t, i18n } = useTranslation();
     const isRTL = i18n.language === 'he';
 
-   
+
     const handleNext = async (data: FormData) => {
         const { email, password, confirmPassword } = data;
         const processedEmail = email.trim().toLowerCase();
@@ -115,7 +115,7 @@ const Auth: React.FC = () => {
                 }}
                 render={({ field }) => (
                     <TextInput
-                        style={styles.input}
+                        style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
                         placeholder={t("auth.ph1")}
                         value={field.value || ''}
                         onChangeText={field.onChange}
@@ -144,7 +144,7 @@ const Auth: React.FC = () => {
                 }
                 render={({ field }) => (
                     <TextInput
-                        style={styles.input}
+                        style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
                         placeholder={t("auth.ph2")}
                         value={field.value ?? ''}
                         onChangeText={(text) => {

@@ -12,6 +12,8 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getAuth } from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
+import MyFavorite from '@/components/MyFavorite';
+import { useLovedHotels } from '@/hooks/LovedHotelsContext';
 
 const UpdateDetails: React.FC = () => {
     const router = useRouter();
@@ -28,6 +30,8 @@ const UpdateDetails: React.FC = () => {
     });
     const auth = getAuth(app);
     const user = auth.currentUser;
+    const { lovedHotels } = useLovedHotels();
+
     const onSubmit = async (data: any) => {
         try {
             if (!user) {
@@ -226,9 +230,7 @@ const UpdateDetails: React.FC = () => {
                     </TouchableOpacity>
                 </>
             )}
-
-
-
+            {lovedHotels.length > 0 && <MyFavorite />}
         </View>
     );
 };
@@ -249,8 +251,8 @@ const styles = StyleSheet.create({
         width: 100,
         height: 100,
         borderRadius: 50,
-          backgroundColor: '#007AFF', 
-        
+        backgroundColor: '#007AFF',
+
     },
     editIcon: {
         position: 'absolute',

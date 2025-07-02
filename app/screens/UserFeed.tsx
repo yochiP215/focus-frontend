@@ -191,8 +191,7 @@ const UserFeed: React.FC = ({ }) => {
                     <HotelList hotels={hotels} loading={loading} type={'all'} />
 
                     {lovedHotels.length > 0 &&
-                        <MyFavorite hotels={hotels} lovedHotels={lovedHotels} loading={loading} />
-
+                        <MyFavorite />
                     }
                     <View style={{ marginTop: 20 }}>
                         <HotelListScreen type={"all"} />
