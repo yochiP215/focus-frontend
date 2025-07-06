@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation for Focus code</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f7f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #1a253c;
+            border-bottom: 2px solid #eef2f5;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            margin-top: 40px;
+        }
+
+        h3 {
+            font-size: 1.3em;
+            border-bottom: none;
+            color: #2c3e50;
+            margin-top: 25px;
+        }
+
+        h4 {
+            font-size: 1.1em;
+            color: #1a253c;
+            margin-top: 20px;
+            padding-bottom: 5px;
+            border-bottom: 1px dotted #ccc;
+        }
+
+        .component-section {
+            background-color: #fdfdfe;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        code {
+            background-color: #e8f0fe;
+            color: #34495e;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+            font-size: 0.9em;
+        }
+
+        p,
+        li {
+            color: #555;
+        }
+
+        .prop-name {
+            font-weight: bold;
+        }
+
+        .toc {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 40px;
+        }
+
+        .toc ul {
+            padding-left: 0;
+            list-style-type: none;
+        }
+
+        .toc>ul>li ul {
+            padding-left: 20px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .toc h4 {
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: none;
+        }
+
+        .toc a {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Documentation for Focus code</h1>
+
+        <div class="toc">
+            <h2>Table of Contents</h2>
+            <ul>
+                <li>
+                    <h4>API</h4>
+                    <ul>
+                        <li><a href="#hotelService">hotelService.ts</a></li>
+                        <li><a href="#userService">userService.ts</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <h4>Components</h4>
+                    <ul>
+                        <li><a href="#HotelDescription">HotelDescription.tsx</a></li>
+                        <li><a href="#HotelFacilitiesList">HotelFacilitiesList.tsx</a></li>
+                        <li><a href="#HotelFAQs">HotelFAQs.tsx</a></li>
+                        <li><a href="#HotelHighlightsGrid">HotelHighlightsGrid.tsx</a></li>
+                        <li><a href="#HotelItem">HotelItem.tsx</a></li>
+                        <li><a href="#HotelPolicies">HotelPolicies.tsx</a></li>
+                        <li><a href="#Loader">Loader.tsx</a></li>
+                        <li><a href="#LocationButton">LocationButton.tsx</a></li>
+                        <li><a href="#PhotoGridItem">PhotoGridItem.tsx</a></li>
+                        <li><a href="#PreviousHotelItem">PreviousHotelItem.tsx</a></li>
+                        <li><a href="#RoomList">RoomList.tsx</a></li>
+                        <li><a href="#RoomListItem">RoomListItem.tsx</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <h4>Hooks</h4>
+                    <ul>
+                        <li><a href="#useDataLoader">useDataLoader.ts</a></li>
+                    </ul>
+                    <h4>Reviews</h4>
+                    <ul>
+                        <li><a href="#HotelDashboard">[hotelId].tsx</a></li>
+                    </ul>
+
+                </li>
+                <li>
+                    <h4>Screens</h4>
+                    <ul>
+                        <li><a href="#SplashScreen">SplashScreen.tsx</a></li>
+                        <li><a href="#OnboardingScreen">OnboardingScreen.tsx</a></li>
+                        <li><a href="#HotelListScreen">HotelListScreen.tsx</a></li>
+                        <li><a href="#HotelDashboard">HotelDashboard.tsx</a></li>
+                        <li><a href="#AllHotelPhotosScreen">AllHotelPhotosScreen.tsx</a></li>
+                        <li><a href="#SettingsScreen">SettingsScreen.tsx</a></li>
+                        <li><a href="#DeleteAccountScreen">DeleteAccountScreen.tsx</a></li>
+                        <li><a href="#LogoutScreen">LogOut.tsx</a></li>
+                        <li><a href="#ScreenSearchFailed">ScreenSearchFailed.tsx</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <h4>Types</h4>
+                    <ul>
+                        <li><a href="#types">Type Definitions</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <h4>Utils</h4>
+                    <ul>
+                        <li><a href="#cameraPermission">cameraPermission.ts</a></li>
+                        <li><a href="#locationPermission">locationPermission.ts</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <div id="hotelService" class="component-section">
+            <h2>api/hotelService.ts</h2>
+            <h3>General Description:</h3>
+            <p>This service is responsible for all hotel-related API communication. It manages fetching data from the
+                server, handling favorites, and automatically managing user authentication with the server. The file
+                uses <code>axios</code> for HTTP communication and <code>AsyncStorage</code> for saving local
+                information on the device.</p>
+
+            <h3>Key Functions (Exports):</h3>
+            <ul>
+                <li>
+                    <h4><code>getHotelRooms(hotelId)</code></h4>
+                    <p><strong>Performs:</strong> Fetches all available rooms for a specific hotel from the API.</p>
+                    <p><strong>Receives:</strong> <code>hotelId (string)</code> - a unique hotel identifier.</p>
+                    <p><strong>Returns:</strong> <code>Promise<RoomType[]></code> - an array of room objects. If the
+                        hotel is not found (404 error), the function will return an empty array.</p>
+                </li>
+                <li>
+                    <h4><code>getAllHotels(page, limit, city)</code></h4>
+                    <p><strong>Performs:</strong> Fetches a list of hotels from the server by city and pagination
+                        parameters. After receiving the list, it checks against local storage to see which hotels the
+                        user has marked as favorites, and adds the <code>isFavorite</code> field to each hotel object.
+                    </p>
+                    <p><strong>Receives:</strong> <code>page (number)</code>, <code>limit (number)</code>,
+                        <code>city (string)</code>
+                    </p>
+                    <p><strong>Returns:</strong> <code>Promise<Hotel[]></code> - an array of hotel objects, with each
+                        hotel including information on whether it is a favorite or not.</p>
+                </li>
+                <li>
+                    <h4><code>getFavoriteHotels()</code></h4>
+                    <p><strong>Performs:</strong> Fetches the full data list of all hotels that the current user has
+                        marked as favorites from the server. The function adds the <code>isFavorite: true</code> field
+                        to each hotel received.</p>
+                    <p><strong>Returns:</strong> <code>Promise<Hotel[]></code> - an array of favorite hotel objects.</p>
+                </li>
+                <li>
+                    <h4><code>getLovedHotelIds()</code></h4>
+                    <p><strong>Performs:</strong> Reads the list of hotel IDs that the user has marked as favorites from
+                        the device's local storage.</p>
+                    <p><strong>Returns:</strong> <code>Promise<string[]></code> - an array of favorite hotel IDs.</p>
+                </li>
+            </ul>
+
+            <h3>Special Notes:</h3>
+            <p><strong>Automatic Authentication (Axios Interceptor):</strong> The file defines an "interceptor" that
+                automatically adds the Firebase authentication token to every outgoing request to the server.</p>
+            <p><strong>Global Error Handling (Axios Interceptor):</strong> There is also an interceptor for server
+                responses, which globally catches network or API errors and formats the error message.</p>
+        </div>
+
+        <div id="userService" class="component-section">
+            <h2>api/userService.ts</h2>
+            <h3>General Description:</h3>
+            <p>This service is responsible for managing the user's lifecycle and details with the API. It includes
+                functions for logging out, deleting an account, and fetching and updating user profile details from the
+                server.</p>
+
+            <h3>Key Functions (Exports):</h3>
+            <ul>
+                <li>
+                    <h4><code>deleteUserAccount()</code></h4>
+                    <p><strong>Performs:</strong> A complete and irreversible deletion of the user's account from the
+                        dedicated server and Firebase.</p>
+                    <p><strong>Returns:</strong> <code>Promise<void></code>.</p>
+                    <p><strong>Notes:</strong> Requires re-authentication if a long time has passed since the last
+                        login.</p>
+                </li>
+                <li>
+                    <h4><code>logoutUser()</code></h4>
+                    <p><strong>Performs:</strong> Signs the user out from Firebase and clears all data stored in
+                        AsyncStorage.</p>
+                    <p><strong>Returns:</strong> <code>Promise<void></code>.</p>
+                </li>
+                <li>
+                    <h4><code>getUser(id)</code></h4>
+                    <p><strong>Performs:</strong> Fetches the profile details of a specific user from the server.</p>
+                    <p><strong>Receives:</strong> <code>id (string)</code> - the user's unique identifier (UID).</p>
+                    <p><strong>Returns:</strong> <code>Promise<any | null></code> - an object with user details, or
+                        <code>null</code> if not found.
+                    </p>
+                </li>
+                <li>
+                    <h4><code>updateUserDetails(uid, updatedDetails)</code></h4>
+                    <p><strong>Performs:</strong> Adds or updates user details on the server.</p>
+                    <p><strong>Receives:</strong> <code>uid (string)</code>, <code>updatedDetails (object)</code></p>
+                    <p><strong>Returns:</strong> <code>Promise<any></code> - the response from the server.</p>
+                </li>
+            </ul>
+
+            <h3>Special Notes:</h3>
+            <p><strong>Header <code>x-user-uid</code>:</strong> Some functions send a custom header named
+                <code>x-user-uid</code>. Ensure the server supports and expects this header.
+            </p>
+        </div>
+
+        <div id="HotelDescription" class="component-section">
+            <h2>HotelDescription.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A visual component whose purpose is to display the hotel's description. It is adapted to handle long
+                texts by showing a shortened version with an option to expand ("Read More") and collapse ("Show Less")
+                to view the full text.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>description</code>:</span> (string) - The full description of the
+                    hotel.</li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>A "About This Hotel" title, the hotel description (truncated if longer than 180 characters), and a "Read
+                More" / "Show Less" button as needed.</p>
+            <h3>Performs:</h3>
+            <p>Manages an internal state (`isExpanded`) to track the display state, and on click, triggers a smooth
+                `LayoutAnimation` to show/hide the full text.</p>
+            <h3>Returns:</h3>
+            <p>A <code>View</code> component with the description, or <code>null</code> if no description is provided.
+            </p>
+        </div>
+
+        <div id="HotelFacilitiesList" class="component-section">
+            <h2>HotelFacilitiesList.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A visual component whose purpose is to display the list of facilities and services the hotel offers. The
+                list is displayed organized by categories and in a two-column layout.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>facilities</code>:</span> (array) - An array of
+                    <code>FacilityCategory</code> objects, each with a category name, icon, and list of items.
+                </li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>A "What this place offers" title, and below it, a two-column grid with facility categories. Each
+                facility is displayed with a "check" icon.</p>
+            <h3>Performs:</h3>
+            <p>Uses <code>react-i18next</code> to translate all texts. It loops through the categories and items to
+                render them to the screen.</p>
+            <h3>Special Notes:</h3>
+            <p>Depends on the <code>react-i18next</code> translation library and the <code>Ionicons</code> icon
+                library.</p>
+        </div>
+
+        <div id="HotelFAQs" class="component-section">
+            <h2>HotelFAQs.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A visual component for displaying frequently asked questions (FAQ) in an accordion format. Only one
+                question can be open at any given time.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>faqs</code>:</span> (array) - An array of <code>qa</code> objects,
+                    each with a question and answer.</li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>A "Frequently Asked Questions" title and a list of questions. Next to each question is an arrow that
+                changes according to the state (open/closed). The answer is displayed below the question when it is
+                open.</p>
+            <h3>Performs:</h3>
+            <p>Manages an internal state (`activeIndex`) of the currently open question. Triggers a `LayoutAnimation`
+                on each open and close.</p>
+        </div>
+
+        <div id="HotelHighlightsGrid" class="component-section">
+            <h2>HotelHighlightsGrid.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A visual component whose purpose is to clearly and concisely display the main features (Highlights) of a
+                hotel in a grid format, usually three columns.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>highlights</code>:</span> (array) - An array of objects, each with an
+                    <code>icon</code> and <code>text</code>.
+                </li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>A "Hotel Highlights" title and a three-column grid. Each cell in the grid contains an icon and short text
+                below it.</p>
+            <h3>Performs:</h3>
+            <p>Loops through the <code>highlights</code> array and renders each item as a cell in the grid.</p>
+            <h3>Special Notes:</h3>
+            <p>The text is limited to two lines and given a fixed height to ensure horizontal alignment of all items in
+                the grid.</p>
+        </div>
+
+        <div id="HotelItem" class="component-section">
+            <h2>HotelItem.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A visual component representing a single hotel "card" within a list. The card displays an image, name,
+                city, and star rating, and includes a heart button to add/remove from favorites.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>hotel</code>:</span> (<code>Hotel</code> object) - All information
+                    about the hotel.
+                </li>
+                <li><span class="prop-name"><code>isLoved</code>:</span> (boolean) - Determines if the hotel is in
+                    favorites.</li>
+                <li><span class="prop-name"><code>onPress</code>:</span> (function) - The action to be performed when
+                    the card is pressed.
+                </li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>An image, name, city, star rating (including half stars), and a heart icon (full/empty).</p>
+            <h3>Performs:</h3>
+            <p>On card press, triggers <code>onPress</code>. On heart press, calls a function from
+                <code>LovedHotelsContext</code> to update favorites. Uses a helper function
+                <code>renderRatingStars</code> for visual representation of the rating.
+            </p>
+            <h3>Special Notes:</h3>
+            <p>Depends on <code>LovedHotelsContext</code> and must be wrapped in its Provider.</p>
+        </div>
+
+        <div id="HotelPolicies" class="component-section">
+            <h2>HotelPolicies.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A visual component that displays the hotel's policies and rules in a vertical list, wrapped in a styled
+                frame. Each rule consists of an icon and a description.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>rules</code>:</span> (array) - An array of objects, each with an
+                    <code>icon</code> and <code>text</code>.
+                </li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>A "Hotel Policies" title and a list of rules. A subtle separator line is placed between each item in the
+                list.</p>
+            <h3>Performs:</h3>
+            <p>Loops through the rules and renders them. Dynamically adds a separator line to all items except the
+                last one.</p>
+        </div>
+
+        <div id="Loader" class="component-section">
+            <h2>Loader.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A reusable loading component (spinner) that displays a rotating circle as a visual indicator to the user
+                while the application performs a background action.</p>
+            <h3>Receives (Props):</h3>
+            <p>The component does not receive any props.</p>
+            <h3>Displays:</h3>
+            <p>A rotating circle in the center of the available space.</p>
+            <h3>Performs:</h3>
+            <p>Uses React Native's <code>Animated</code> API to create a continuous rotation animation. The animation
+                starts and stops automatically. Uses <code>useNativeDriver: true</code> for high performance.</p>
+        </div>
+
+        <div id="LocationButton" class="component-section">
+            <h2>LocationButton.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A simple demonstration component that displays a button. The button's purpose is to trigger the
+                permission request process for using the device's location services.</p>
+            <h3>Receives (Props):</h3>
+            <p>The component does not receive any props.</p>
+            <h3>Displays:</h3>
+            <p>A button with the title "Enable Location". After being pressed, it displays an <code>Alert</code> with
+                the result.</p>
+            <h3>Performs:</h3>
+            <p>On press, it calls the helper function <code>requestLocationPermission</code> and displays an
+                appropriate alert.</p>
+            <h3>Special Notes:</h3>
+            <p>Depends on the <code>../utils/locationPermission.ts</code> file. This is a dummy component.</p>
+        </div>
+
+        <div id="PhotoGridItem" class="component-section">
+            <h2>PhotoGridItem.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A component that represents a single cell within a photo grid. It is performance-optimized and includes
+                a "placeholder" while the image is loading, a "fade-in" animation when the image appears, and a subtle
+                press effect.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>item</code>:</span> (string) - The URL of the image.</li>
+                <li><span class="prop-name"><code>size</code>:</span> (number) - The size of the square cell.</li>
+                <li><span class="prop-name"><code>onPress</code>:</span> (function) - The action to be performed on
+                    press.</li>
+            </ul>
+            <h3>Performs:</h3>
+            <p>Manages image loading state. Uses the <code>Animated</code> API for the fade-in effect. Uses
+                <code>Pressable</code> for the press effect.
+            </p>
+            <h3>Special Notes:</h3>
+            <p>Wrapped in <code>React.memo</code> for optimization and to prevent unnecessary re-renders.</p>
+        </div>
+
+        <div id="PreviousHotelItem" class="component-section">
+            <h2>PreviousHotelItem.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A component that displays a compact hotel "card", intended for use in horizontal lists (like "Recently
+                Viewed Hotels").</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>item</code>:</span> (<code>Hotel</code> object) - Hotel details.</li>
+                <li><span class="prop-name"><code>width</code>:</span> (number) - Width of the card.</li>
+                <li><span class="prop-name"><code>onPress</code>:</span> (function) - Action on press.</li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>A vertical card with an image, name, city, and star rating.</p>
+            <h3>Performs:</h3>
+            <p>On press, triggers <code>onPress</code>. Calculates and displays full and half stars.</p>
+            <h3>Special Notes:</h3>
+            <p>Primarily intended for horizontal scroll lists.</p>
+        </div>
+
+        <div id="RoomList" class="component-section">
+            <h2>RoomList.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A "container" component designed to display a list of room options in a hotel. It is responsible for
+                displaying a general title and rendering the list of rooms using the `RoomListItem` component.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>rooms</code>:</span> (array) - An array of <code>RoomType</code>
+                    objects.
+                </li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>A "Room Options" title and a vertical list of rooms below it.</p>
+            <h3>Special Notes:</h3>
+            <p>Demonstrates separation of concerns: <code>RoomList</code> is responsible for the list, and
+                <code>RoomListItem</code> for a single item.
+            </p>
+        </div>
+
+        <div id="RoomListItem" class="component-section">
+            <h2>RoomListItem.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A visual component representing a single item in the room list (a room card). It displays the room name,
+                its features, and the price per night.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>room</code>:</span> (<code>RoomType</code> object) - Room details.
+                </li>
+            </ul>
+            <h3>Displays:</h3>
+            <p>A card divided in two by a vertical line: on one side, the room name and its features, and on the other
+                side, the price.</p>
+            <h3>Special Notes:</h3>
+            <p>The use of <code>flexWrap: 'wrap'</code> allows the features to wrap automatically.</p>
+        </div>
+
+        <div id="HotelDashboard" class="component-section">
+            <h2>screens/HotelDashboard.tsx</h2>
+            <h3>General Description:</h3>
+            <p>This is a central screen in the application, serving as the hotel dashboard or "hotel details page". It
+                displays all relevant information about a selected hotel, organizing it in a visual and interactive
+                manner. The screen acts as an "Orchestrator", fetching data and passing it to many child components.
+            </p>
+            <h3>Receives (Props):</h3>
+            <p>Does not receive props directly. It fetches a <code>hotelData</code> parameter (as a JSON string) from
+                navigation using <code>useLocalSearchParams</code>.</p>
+            <h3>Displays:</h3>
+            <p>A wide range of information: a top section with basic details, photos, statistics, detailed information
+                (description, facilities, rooms, etc. via dedicated components), a reviews section with filtering, and
+                action buttons.</p>
+            <h3>Performs:</h3>
+            <p>Loading and parsing data from navigation, fetching room data from the API, saving to local history,
+                managing loading and error states, and handling a wide range of user interactions (navigation,
+                favorites, adding reviews, etc.).</p>
+            <h3>Special Notes:</h3>
+            <p>This is a screen component that manages logic and state. It depends on <code>LovedHotelsContext</code>
+                and <code>i18next</code>.</p>
+        </div>
+
+        <div id="AllHotelPhotosScreen" class="component-section">
+            <h2>Screens/AllHotelPhotosScreen.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A dedicated screen that displays all of the hotel's photos in a grid layout. It includes a modern
+                interface with a floating header with a blur effect, a floating back button, and the option to open
+                each photo for fullscreen viewing.</p>
+            <h3>Receives (Props):</h3>
+            <p>Fetches parameters from navigation: <code>pictures</code> (as a JSON string), <code>hotelName</code>,
+                and <code>hotelDataString</code>.</p>
+            <h3>Displays:</h3>
+            <p>A two-column photo grid, a floating header with <code>BlurView</code>, a floating back button, and a
+                fullscreen gallery modal.</p>
+            <h3>Performs:</h3>
+            <p>Loads parameters, dynamically calculates image sizes, manages the gallery modal, and handles back
+                navigation. It strongly emphasizes performance using <code>FlatList</code>, <code>useMemo</code>, and
+                <code>useCallback</code>.
+            </p>
+        </div>
+
+        <div id="DeleteAccountScreen" class="component-section">
+            <h2>Screens/DeleteAccountScreen.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A screen component that allows a user to permanently delete their account. The process includes showing a
+                clear warning, requiring an additional confirmation via a modal window, and performing a complete
+                deletion from the server and Firebase.</p>
+            <h3>Receives (Props):</h3>
+            <p>The component does not receive props.</p>
+            <h3>Displays:</h3>
+            <p>A simple interface with a title, a warning text about the consequences of deletion, and a main delete
+                button. Pressing the button opens a modal window for final confirmation, containing 'Cancel' and
+                'Delete' buttons. During the deletion process, a loading indicator (spinner) is displayed.</p>
+            <h3>Performs:</h3>
+            <p>Manages internal state to track the deletion process and prevent double clicks. Upon final confirmation,
+                it calls the <code>deleteUserAccount</code> function from <code>userService</code>. After a successful
+                deletion, it logs the user out using <code>logoutUser</code>, displays a success message, and navigates
+                the user out of the personal area.</p>
+            <h3>Special Notes:</h3>
+            <p>The component depends on the <code>userService</code> to perform critical operations. The two-step
+                confirmation process is designed to protect the user from accidental deletion.</p>
+        </div>
+
+        <div id="HotelListScreen" class="component-section">
+            <h2>Screens/HotelListScreen.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A versatile screen for displaying a list of hotels. It can show a full list of hotels with support for
+                search and pagination, or it can display only the hotels that the user has marked as favorites.</p>
+            <h3>Receives (Props):</h3>
+            <p>Receives parameters from navigation (<code>query</code>, <code>type</code>, <code>search</code>) to
+                determine its mode of operation. The <code>type</code> parameter can be 'all' or 'favorites'.</p>
+            <h3>Displays:</h3>
+            <p>A list of <code>HotelItem</code> components. Includes a loading indicator, an error screen, or a "no
+                results" message. Displays a dynamic title and a back button depending on the context.</p>
+            <h3>Performs:</h3>
+            <p>Loads hotels from the API using <code>getAllHotels</code> or <code>getFavoriteHotels</code>. Manages
+                pagination logic ("lazy loading") when the user scrolls to the bottom of the list. Handles navigation
+                to the hotel details page on press.</p>
+            <h3>Special Notes:</h3>
+            <p>Depends on the <code>useLovedHotels</code> Context to display the correct favorite status. It is a core
+                component for displaying lists in the application.</p>
+        </div>
+
+        <div id="LogoutScreen" class="component-section">
+            <h2>Screens/LogOut.tsx</h2>
+            <h3>General Description:</h3>
+            <p>An operational screen that manages the logout process. The screen is not intended for prolonged display,
+                but rather to show a confirmation dialog and perform the action.</p>
+            <h3>Receives (Props):</h3>
+            <p>The component does not receive props.</p>
+            <h3>Displays:</h3>
+            <p>Immediately upon loading, it shows an <code>Alert</code> to the user asking if they are sure they want
+                to log out. During logout, it displays a loading indicator.</p>
+            <h3>Performs:</h3>
+            <p>If the user confirms logout, the component calls the <code>logoutUser</code> function from
+                <code>userService</code>. After a successful logout, it navigates the user to the main screen. If the
+                user cancels or an error occurs, it returns to the previous screen.
+            </p>
+            <h3>Special Notes:</h3>
+            <p>The main logic is executed within <code>useEffect</code>, making the screen automatic from the moment
+                it is navigated to.</p>
+        </div>
+
+        <div id="OnboardingScreen" class="component-section">
+            <h2>Screens/OnboardingScreen.tsx</h2>
+            <h3>General Description:</h3>
+            <p>An onboarding screen displayed to new users. It consists of a series of pages aimed at introducing the
+                key features of the application.</p>
+            <h3>Receives (Props):</h3>
+            <p>The component does not receive props.</p>
+            <h3>Displays:</h3>
+            <p>An interface that changes according to the stage in the tutorial (1-3). Each stage includes an image,
+                title, explanatory text, and buttons. There is an option to skip the tutorial at any stage.</p>
+            <h3>Performs:</h3>
+            <p>Manages an internal state (`currentPage`) to track the current stage. Clicking "Next" advances to the
+                next stage, and clicking "Skip" or "Let's Start" navigates the user to the main screen of the
+                application.</p>
+        </div>
+
+        <div id="ScreenSearchFailed" class="component-section">
+            <h2>Screens/ScreenSearchFailed.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A screen displayed when a hotel search yields no results. It provides feedback to the user and suggests
+                alternatives based on their browsing history.</p>
+            <h3>Receives (Props):</h3>
+            <p>The component does not receive props.</p>
+            <h3>Displays:</h3>
+            <p>A "No Hotels Found" message, a back button, and a horizontal list of recently viewed hotels (if any).
+                The list can be hidden and shown.</p>
+            <h3>Performs:</h3>
+            <p>On load, it fetches the "recentlyViewedHotels" list from <code>AsyncStorage</code>. Displays a loading
+                indicator during the fetch. Allows navigation to a specific hotel from the list or back to the main
+                screen.</p>
+        </div>
+
+        <div id="SettingsScreen" class="component-section">
+            <h2>Screens/SettingsScreen.tsx</h2>
+            <h3>General Description:</h3>
+            <p>The user settings screen, which serves as a hub for account management. It provides the user with easy
+                access to important actions such as changing their password, deleting their account, and logging out.
+            </p>
+            <h3>Receives (Props):</h3>
+            <p>The component does not receive props.</p>
+            <h3>Displays:</h3>
+            <p>A clean interface with a "User Settings" title, a back button, and a clear list of buttons for various
+                actions: "Change Password", "Delete Account", and "Logout".</p>
+            <h3>Performs:</h3>
+            <p>Each button triggers navigation to the appropriate screen using `expo-router`: navigating to the change
+                password screen, the delete account screen, or the logout screen that begins the logout process.</p>
+            <h3>Special Notes:</h3>
+            <p>Depends on the `i18next` translation library to display texts in the correct language.</p>
+        </div>
+
+        <div id="SplashScreen" class="component-section">
+            <h2>SplashScreen.tsx</h2>
+            <h3>General Description:</h3>
+            <p>A splash screen displayed when the application starts. Its role is to show the app's brand for a short
+                time, while also checking if the user is new or returning to route them to the appropriate screen.</p>
+            <h3>Receives (Props):</h3>
+            <p>The component does not receive props.</p>
+            <h3>Displays:</h3>
+            <p>A central logo image (`FocusSplash.png`) on a white background.</p>
+            <h3>Performs:</h3>
+            <p>On load, it starts a 4-second timer. After the time passes, it checks `AsyncStorage` for the key
+                `isFirstTimeUser`. If the key does not exist, the user is considered new, and is navigated to the
+                onboarding screen (`OnboardingScreen`). If the key exists, the user is considered returning and is
+                navigated directly to the main feed (`UserFeed`).</p>
+            <h3>Special Notes:</h3>
+            <p>The logic is time-dependent (4 seconds) and does not wait for any data to load, but only checks a flag
+                in local storage. This is a simple mechanism to distinguish between the first launch and subsequent
+                launches.</p>
+        </div>
+
+        <div id="useDataLoader" class="component-section">
+            <h2>hooks/useDataLoader.ts</h2>
+            <h3>General Description:</h3>
+            <p>A reusable Custom Hook that simplifies the process of asynchronous data loading in React components. It
+                manages all intermediate states: loading, success (with data), and error.</p>
+            <h3>Receives (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>loaderFn</code>:</span> (function) - An asynchronous function
+                    (returns a <code>Promise</code>) responsible for actually fetching the data.</li>
+            </ul>
+            <h3>Returns:</h3>
+            <p>An object containing three fields:</p>
+            <ul>
+                <li><span class="prop-name"><code>data</code>:</span> The data received after the Promise resolves
+                    successfully. Its initial value is <code>null</code>.</li>
+                <li><span class="prop-name"><code>loading</code>:</span> (boolean) - A flag indicating if the data
+                    loading process is still in progress. <code>true</code> at the beginning, <code>false</code> at
+                    the end.</li>
+                <li><span class="prop-name"><code>error</code>:</span> The error object received in case of failure.
+                    Its initial value is <code>null</code>.</li>
+            </ul>
+            <h3>Performs:</h3>
+            <p>Uses <code>useEffect</code> to call the <code>loaderFn</code> function once when the component that uses
+                it is loaded. It wraps the call in a <code>try...catch...finally</code> block to safely manage success,
+                failure, and completion states.</p>
+            <h3>Special Notes:</h3>
+            <p>Includes a protection mechanism (`isMounted`) to prevent state updates on a component that has already
+                unmounted, which prevents memory leaks and error messages.</p>
+        </div>
+
+        <div id="cameraPermission" class="component-section">
+            <h2>utils/cameraPermission.ts</h2>
+            <h3>General Description:</h3>
+            <p>A helper function for requesting camera permission on Android devices. It manages the entire request
+                process, including checking if the permission already exists and handling the user's response.</p>
+            <h3>Receives:</h3>
+            <p>The function does not receive any parameters.</p>
+            <h3>Returns:</h3>
+            <p><code>Promise<boolean></code> - The value is <code>true</code> if permission was granted, and
+                <code>false</code> if not.
+            </p>
+            <h3>Performs:</h3>
+            <p>First, it checks using <code>PermissionsAndroid.check</code> if the permission already exists. If not,
+                it displays a standard request dialog to the user. The function knows how to handle different
+                situations: granted, denied, and permanently denied ('Never Ask Again').</p>
+            <h3>Special Notes:</h3>
+            <p>This function is specifically for the Android platform and uses the <code>PermissionsAndroid</code>
+                module of React Native.</p>
+        </div>
+
+        <div id="locationPermission" class="component-section">
+            <h2>utils/locationPermission.ts</h2>
+            <h3>General Description:</h3>
+            <p>A helper function for requesting location permission from the user. The function provides a good user
+                experience by guiding the user on how to grant the permission even if they refused the first time.</p>
+            <h3>Receives:</h3>
+            <p>The function does not receive any parameters.</p>
+            <h3>Returns:</h3>
+            <p><code>Promise<boolean></code> - The value is <code>true</code> if permission was granted, and
+                <code>false</code> if not.
+            </p>
+            <h3>Performs:</h3>
+            <p>Calls the <code>Location.requestForegroundPermissionsAsync</code> function from the
+                <code>expo-location</code> library. If the user refuses, an Alert is displayed explaining the need for
+                the permission and offering an "Open Settings" button that takes them directly to the app's settings
+                screen on the device.
+            </p>
+            <h3>Special Notes:</h3>
+            <p>The function depends on the <code>expo-location</code> library. Using
+                <code>Linking.openSettings()</code> is a common design pattern for handling permission denials.
+            </p>
+        </div>
+
+        <div id="types" class="component-section">
+            <h2>app/types (Type Definitions)</h2>
+            <p>This section describes all the main data structures (interfaces) used in the application.</p>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>User.ts</h3>
+            <p>Defines the data structure for a User.</p>
+            <h4>Interface: <code>User</code></h4>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - Unique identifier for the user.</li>
+                <li><span class="prop-name"><code>first_name</code>:</span> (string) - First name.</li>
+                <li><span class="prop-name"><code>last_name</code>:</span> (string) - Last name.</li>
+                <li><span class="prop-name"><code>profile_picture</code>:</span> (string, optional) - URL for the
+                    profile picture.</li>
+                <li><span class="prop-name"><code>country</code>:</span> (string, optional) - User's country.</li>
+                <li><span class="prop-name"><code>email</code>:</span> (string, optional) - User's email address.</li>
+                <li><span class="prop-name"><code>address</code>:</span> (string, optional) - Home address.</li>
+            </ul>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>Hotel.ts</h3>
+            <p>Defines all data structures related to a hotel.</p>
+
+            <h4>Interface: <code>qa</code></h4>
+            <p>Represents a single question and answer.</p>
+            <ul>
+                <li><span class="prop-name"><code>question</code>:</span> (string) - The question.</li>
+                <li><span class="prop-name"><code>answer</code>:</span> (string) - The answer.</li>
+            </ul>
+
+            <h4>Interface: <code>RoomDetail</code></h4>
+            <p>Represents a piece of information about a room (e.g., icon and text).</p>
+            <ul>
+                <li><span class="prop-name"><code>icon</code>:</span> (string) - The name or path of the icon.</li>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - The text describing the detail.</li>
+            </ul>
+
+            <h4>Interface: <code>RoomType</code></h4>
+            <p>Represents a type of room in a hotel.</p>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - Unique identifier for the room type.
+                </li>
+                <li><span class="prop-name"><code>name</code>:</span> (string) - Room name (e.g., "Presidential
+                    Suite").</li>
+                <li><span class="prop-name"><code>pricePerNight</code>:</span> (number) - Price per night.</li>
+                <li><span class="prop-name"><code>details</code>:</span> (RoomDetail[]) - Array of room details.</li>
+            </ul>
+
+            <h4>Interface: <code>rules</code></h4>
+            <p>Represents a rule or policy of the hotel.</p>
+            <ul>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - The content of the rule.</li>
+                <li><span class="prop-name"><code>icon</code>:</span> (string) - Corresponding icon.</li>
+            </ul>
+
+            <h4>Interface: <code>highlights</code></h4>
+            <p>Represents a prominent feature of the hotel.</p>
+            <ul>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - Description of the feature.</li>
+                <li><span class="prop-name"><code>icon</code>:</span> (string) - Corresponding icon.</li>
+            </ul>
+
+            <h4>Interface: <code>FacilityCategory</code></h4>
+            <p>Represents a category of facilities in the hotel.</p>
+            <ul>
+                <li><span class="prop-name"><code>category</code>:</span> (string) - The name of the category (e.g.,
+                    "Sports").</li>
+                <li><span class="prop-name"><code>icon</code>:</span> (string) - The category's icon.</li>
+                <li><span class="prop-name"><code>items</code>:</span> (string[]) - List of facilities in the
+                    category.</li>
+            </ul>
+
+            <h4>Interface: <code>Hotel</code> (Main)</h4>
+            <p>The main structure representing all information about a hotel.</p>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - Unique identifier for the hotel.</li>
+                <li><span class="prop-name"><code>name</code>:</span> (string) - Hotel name.</li>
+                <li><span class="prop-name"><code>city</code>:</span> (string) - City.</li>
+                <li><span class="prop-name"><code>country</code>:</span> (string) - Country.</li>
+                <li><span class="prop-name"><code>imageUrl</code>:</span> (string) - URL for the main image.</li>
+                <li><span class="prop-name"><code>pictures</code>:</span> (string[]) - List of additional images.</li>
+                <li><span class="prop-name"><code>rating</code>:</span> (number) - Average rating.</li>
+                <li><span class="prop-name"><code>reviews</code>:</span> (string[]) - Array of review identifiers.
+                </li>
+                <li><span class="prop-name"><code>popularityScore</code>:</span> (number) - Popularity score.</li>
+                <li><span class="prop-name"><code>isFavorite</code>:</span> (boolean) - Whether the hotel is marked as
+                    a favorite.</li>
+                <li><span class="prop-name"><code>location</code>:</span> (object) - Coordinates: <code>latitude</code>
+                    and <code>longitude</code>.</li>
+                <li><span class="prop-name"><code>qa</code>:</span> (qa[], optional) - List of questions and answers.
+                </li>
+                <li><span class="prop-name"><code>description</code>:</span> (string, optional) - Hotel description.
+                </li>
+                <li><span class="prop-name"><code>roomTypes</code>:</span> (RoomType[], optional) - Available room
+                    types.</li>
+                <li><span class="prop-name"><code>rules</code>:</span> (rules[], optional) - Hotel rules.</li>
+                <li><span class="prop-name"><code>highlights</code>:</span> (highlights[], optional) - Prominent
+                    features.</li>
+                <li><span class="prop-name"><code>facilities_by_category</code>:</span> (FacilityCategory[], optional)
+                    - Facilities by category.</li>
+            </ul>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>Review.ts</h3>
+            <p>Defines the data structure for a user's Review of a hotel.</p>
+            <h4>Interface: <code>Review</code></h4>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - Unique identifier for the review.</li>
+                <li><span class="prop-name"><code>hotelId</code>:</span> (string) - Identifier of the reviewed hotel.
+                </li>
+                <li><span class="prop-name"><code>userId</code>:</span> (string) - Identifier of the user who wrote
+                    the review.</li>
+                <li><span class="prop-name"><code>rating</code>:</span> (number) - The rating given (e.g., 1-5).</li>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - The content of the review.</li>
+                <li><span class="prop-name"><code>timestamp</code>:</span> (string) - Creation timestamp of the
+                    review.</li>
+                <li><span class="prop-name"><code>pictures</code>:</span> (string[]) - List of images attached to the
+                    review.</li>
+                <li><span class="prop-name"><code>comments</code>:</span> (Comment[], optional) - List of comments on
+                    the review.</li>
+            </ul>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>Comment.ts</h3>
+            <p>Defines the data structure for a Comment on a review.</p>
+            <h4>Interface: <code>Comment</code></h4>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - Unique identifier for the comment.</li>
+                <li><span class="prop-name"><code>reviewId</code>:</span> (string) - Identifier of the review the
+                    comment belongs to.</li>
+                <li><span class="prop-name"><code>userId</code>:</span> (string) - Identifier of the user who wrote
+                    the comment.</li>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - The content of the comment.</li>
+                <li><span class="prop-name"><code>timestamp</code>:</span> (string) - Creation timestamp of the
+                    comment.</li>
+            </ul>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,3 +1,29 @@
+// -------------------------------------------------------------
+// ScreenSearchFailed (app/Screens/ScreenSearchFailed.tsx)
+// -------------------------------------------------------------
+// A screen for handling an empty or failed search result.
+//
+// Responsibilities:
+// - Displays a "No hotels found" message.
+// - Provides a way to navigate back to the main feed.
+// - Suggests alternative hotels by displaying a list of the user's recently viewed items.
+// - Allows the user to toggle the visibility of the recently viewed list.
+//
+// Key Dependencies:
+// - React Native, expo-router, AsyncStorage, and internal components (Loader, PreviousHotelItem).
+//
+// Main State:
+// - `previousSearchesHotels`: An array of hotels from the viewing history.
+// - `isLoading`: Tracks the loading state from AsyncStorage.
+// - `showPreviousSearches`: Toggles the visibility of the recent searches list.
+//
+// Core Logic:
+// - On mount, it loads the `recentlyViewedHotels` from AsyncStorage.
+// - Displays a loader while fetching data.
+// - Renders a horizontal list of recently viewed hotels that can be selected.
+// - The visibility of this list can be toggled by the user.
+// -------------------------------------------------------------
+
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, Text, FlatList, TouchableOpacity, Pressable } from 'react-native';
 import { useWindowDimensions } from 'react-native';
@@ -18,6 +44,9 @@ const ScreenSearchFailed: React.FC = ({ }) => {
     const router = useRouter();
     const itemWidth = (width - 60) / 2;
 
+    /**
+     * Fetches recently viewed hotels from AsyncStorage on component mount.
+     */
     useEffect(() => {
         const fetchPreviousSearches = async () => {
             setIsLoading(true);
@@ -40,6 +69,10 @@ const ScreenSearchFailed: React.FC = ({ }) => {
         fetchPreviousSearches();
     }, []);
 
+    /**
+     * Navigates to the detail screen for the selected hotel.
+     * @param {Hotel} hotel - The hotel object to navigate to.
+     */
     const handleHotelPress = (hotel: Hotel) => {
         router.push({
             pathname: '/reviews/[hotelId]',

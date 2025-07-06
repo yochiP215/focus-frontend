@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation for Focus code</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f7f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #1a253c;
+            border-bottom: 2px solid #eef2f5;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            margin-top: 40px;
+        }
+
+        h3 {
+            font-size: 1.3em;
+            border-bottom: none;
+            color: #2c3e50;
+            margin-top: 25px;
+        }
+
+        h4 {
+            font-size: 1.1em;
+            color: #1a253c;
+            margin-top: 20px;
+            padding-bottom: 5px;
+            border-bottom: 1px dotted #ccc;
+        }
+
+        .component-section {
+            background-color: #fdfdfe;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+        }
+
+        ul {
+            list-style-type: none;
+            padding-right: 20px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        code {
+            background-color: #e8f0fe;
+            color: #34495e;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+            font-size: 0.9em;
+        }
+
+        p,
+        li {
+            color: #555;
+        }
+
+        .prop-name {
+            font-weight: bold;
+        }
+
+        .toc {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 40px;
+        }
+
+        .toc ul {
+            padding-right: 0;
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .toc>ul>li ul {
+            padding-right: 20px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .toc h4 {
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: none;
+        }
+
+        .toc a {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Documentation for Focus code</h1>
+
+        <div class="toc">
+            <h2>תוכן עניינים</h2>
+            <ul>
+                <li>
+                    <h4>API</h4>
+                    <ul>
+                        <li><a href="#hotelService">hotelService.ts</a></li>
+                        <li><a href="#userService">userService.ts</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <h4>Components</h4>
+                    <ul>
+                        <li><a href="#HotelDescription">HotelDescription.tsx</a></li>
+                        <li><a href="#HotelFacilitiesList">HotelFacilitiesList.tsx</a></li>
+                        <li><a href="#HotelFAQs">HotelFAQs.tsx</a></li>
+                        <li><a href="#HotelHighlightsGrid">HotelHighlightsGrid.tsx</a></li>
+                        <li><a href="#HotelItem">HotelItem.tsx</a></li>
+                        <li><a href="#HotelPolicies">HotelPolicies.tsx</a></li>
+                        <li><a href="#Loader">Loader.tsx</a></li>
+                        <li><a href="#LocationButton">LocationButton.tsx</a></li>
+                        <li><a href="#PhotoGridItem">PhotoGridItem.tsx</a></li>
+                        <li><a href="#PreviousHotelItem">PreviousHotelItem.tsx</a></li>
+                        <li><a href="#RoomList">RoomList.tsx</a></li>
+                        <li><a href="#RoomListItem">RoomListItem.tsx</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <h4>Hooks</h4>
+                    <ul>
+                        <li><a href="#useDataLoader">useDataLoader.ts</a></li>
+                    </ul>
+                    <h4>Reviews</h4>
+                    <ul>
+                        <li><a href="#HotelDashboard">[hotelId].tsx</a></li>
+                    </ul>
+
+                </li>
+                <li>
+                    <h4>Screens</h4>
+                    <ul>
+                        <li><a href="#SplashScreen">SplashScreen.tsx</a></li>
+                        <li><a href="#OnboardingScreen">OnboardingScreen.tsx</a></li>
+                        <li><a href="#HotelListScreen">HotelListScreen.tsx</a></li>
+                        <li><a href="#HotelDashboard">HotelDashboard.tsx</a></li>
+                        <li><a href="#AllHotelPhotosScreen">AllHotelPhotosScreen.tsx</a></li>
+                        <li><a href="#SettingsScreen">SettingsScreen.tsx</a></li>
+                        <li><a href="#DeleteAccountScreen">DeleteAccountScreen.tsx</a></li>
+                        <li><a href="#LogoutScreen">LogOut.tsx</a></li>
+                        <li><a href="#ScreenSearchFailed">ScreenSearchFailed.tsx</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <h4>Types</h4>
+                    <ul>
+                        <li><a href="#types">הגדרות טיפוסים</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <h4>Utils</h4>
+                    <ul>
+                        <li><a href="#cameraPermission">cameraPermission.ts</a></li>
+                        <li><a href="#locationPermission">locationPermission.ts</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <div id="hotelService" class="component-section">
+            <h2>api/hotelService.ts</h2>
+            <h3>תיאור כללי:</h3>
+            <p>שירות זה אחראי על כל התקשורת עם ה-API בנושא מלונות. הוא מנהל שליפת נתונים מהשרת, טיפול במועדפים, וניהול
+                אימות משתמש באופן אוטומטי מול השרת. הקובץ משתמש ב-<code>axios</code> לתקשורת HTTP
+                וב-<code>AsyncStorage</code> לשמירת מידע מקומי על המכשיר.</p>
+
+            <h3>פונקציות מרכזיות (Exports):</h3>
+            <ul>
+                <li>
+                    <h4><code>getHotelRooms(hotelId)</code></h4>
+                    <p><strong>מבצעת:</strong> שולפת מה-API את כל החדרים הזמינים עבור מלון ספציפי.</p>
+                    <p><strong>מקבלת:</strong> <code>hotelId (string)</code> - מזהה ייחודי של המלון.</p>
+                    <p><strong>מחזירה:</strong> <code>Promise<RoomType[]></code> - מערך של אובייקטי חדרים. אם המלון לא
+                        נמצא (שגיאת 404), הפונקציה תחזיר מערך ריק.</p>
+                </li>
+                <li>
+                    <h4><code>getAllHotels(page, limit, city)</code></h4>
+                    <p><strong>מבצעת:</strong> שולפת רשימת מלונות מהשרת לפי עיר ופרמטרים של דפדוף. לאחר קבלת הרשימה, היא
+                        בודקת מול הזיכרון המקומי אילו מלונות המשתמש סימן כמועדפים, ומוסיפה לכל אובייקט מלון את השדה
+                        <code>isFavorite</code>.
+                    </p>
+                    <p><strong>מקבלת:</strong> <code>page (number)</code>, <code>limit (number)</code>,
+                        <code>city (string)</code>
+                    </p>
+                    <p><strong>מחזירה:</strong> <code>Promise<Hotel[]></code> - מערך של אובייקטי מלונות, כאשר לכל מלון
+                        מצורף מידע אם הוא מועדף או לא.</p>
+                </li>
+                <li>
+                    <h4><code>getFavoriteHotels()</code></h4>
+                    <p><strong>מבצעת:</strong> שולפת מהשרת את רשימת הנתונים המלאה של כל המלונות שהמשתמש הנוכחי סימן
+                        כמועדפים. הפונקציה מוסיפה לכל מלון שמתקבל את השדה <code>isFavorite: true</code>.</p>
+                    <p><strong>מחזירה:</strong> <code>Promise<Hotel[]></code> - מערך של אובייקטי המלונות המועדפים.</p>
+                </li>
+                <li>
+                    <h4><code>getLovedHotelIds()</code></h4>
+                    <p><strong>מבצעת:</strong> קוראת מהזיכרון המקומי של המכשיר את רשימת מזהי המלונות שהמשתמש סימן
+                        כמועדפים.</p>
+                    <p><strong>מחזירה:</strong> <code>Promise<string[]></code> - מערך של מזהי המלונות המועדפים.</p>
+                </li>
+            </ul>
+
+            <h3>הערות מיוחדות:</h3>
+            <p><strong>אימות אוטומטי (Axios Interceptor):</strong> הקובץ מגדיר "מיירט" אשר מוסיף אוטומטית את טוקן האימות
+                של Firebase לכל בקשה שיוצאת לשרת.</p>
+            <p><strong>טיפול גלובלי בשגיאות (Axios Interceptor):</strong> קיים גם "מיירט" לתגובות מהשרת, אשר תופס שגיאות
+                רשת או שגיאות מה-API באופן גלובלי ומפרמט את הודעת השגיאה.</p>
+        </div>
+
+        <div id="userService" class="component-section">
+            <h2>api/userService.ts</h2>
+            <h3>תיאור כללי:</h3>
+            <p>שירות זה אחראי על ניהול מחזור החיים של המשתמש ופרטיו מול ה-API. הוא כולל פונקציות ליציאה מהמערכת, מחיקת
+                חשבון, שליפה ועדכון של פרטי פרופיל המשתמש מהשרת.</p>
+
+            <h3>פונקציות מרכזיות (Exports):</h3>
+            <ul>
+                <li>
+                    <h4><code>deleteUserAccount()</code></h4>
+                    <p><strong>מבצעת:</strong> מחיקה מלאה ובלתי הפיכה של חשבון המשתמש מהשרת הייעודי ומ-Firebase.</p>
+                    <p><strong>מחזירה:</strong> <code>Promise<void></code>.</p>
+                    <p><strong>הערות:</strong> דורשת אימות מחדש אם עבר זמן רב מההתחברות האחרונה.</p>
+                </li>
+                <li>
+                    <h4><code>logoutUser()</code></h4>
+                    <p><strong>מבצעת:</strong> מנתקת את המשתמש מ-Firebase ומנקה את הנתונים השמורים ב-AsyncStorage.</p>
+                    <p><strong>מחזירה:</strong> <code>Promise<void></code>.</p>
+                </li>
+                <li>
+                    <h4><code>getUser(id)</code></h4>
+                    <p><strong>מבצעת:</strong> שולפת את פרטי הפרופיל של משתמש ספציפי מהשרת.</p>
+                    <p><strong>מקבלת:</strong> <code>id (string)</code> - מזהה המשתמש הייחודי (UID).</p>
+                    <p><strong>מחזירה:</strong> <code>Promise<any | null></code> - אובייקט עם פרטי המשתמש, או
+                        <code>null</code> אם לא נמצא.
+                    </p>
+                </li>
+                <li>
+                    <h4><code>updateUserDetails(uid, updatedDetails)</code></h4>
+                    <p><strong>מבצעת:</strong> מוסיפה או מעדכנת פרטי משתמש בשרת.</p>
+                    <p><strong>מקבלת:</strong> <code>uid (string)</code>, <code>updatedDetails (object)</code></p>
+                    <p><strong>מחזירה:</strong> <code>Promise<any></code> - התגובה מהשרת.</p>
+                </li>
+            </ul>
+
+            <h3>הערות מיוחדות:</h3>
+            <p><strong>Header <code>x-user-uid</code>:</strong> חלק מהפונקציות שולחות header מותאם אישית בשם
+                <code>x-user-uid</code>. יש לוודא שהשרת תומך ומצפה לקבל header זה.
+            </p>
+        </div>
+
+        <div id="HotelDescription" class="component-section">
+            <h2>HotelDescription.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה ויזואלית שמטרתה להציג את התיאור של המלון. היא מותאמת לטיפול בטקסטים ארוכים על ידי הצגת גרסה
+                מקוצרת עם אפשרות הרחבה ("Read More") וצמצום ("Show Less") לצפייה בטקסט המלא.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>description</code>:</span> (טקסט) - התיאור המלא של המלון.</li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>כותרת "About This Hotel", את תיאור המלון (מקוצר אם הוא ארוך מ-180 תווים), וכפתור "Read More" / "Show
+                Less" במידת הצורך.</p>
+            <h3>מבצעת:</h3>
+            <p>מנהלת מצב פנימי (`isExpanded`) כדי לעקוב אחר מצב התצוגה, ובלחיצה מפעילה אנימציית `LayoutAnimation` חלקה
+                כדי להציג/להסתיר את הטקסט המלא.</p>
+            <h3>מחזירה:</h3>
+            <p>רכיב <code>View</code> עם התיאור, או <code>null</code> אם לא סופק תיאור.</p>
+        </div>
+
+        <div id="HotelFacilitiesList" class="component-section">
+            <h2>HotelFacilitiesList.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה ויזואלית שמטרתה להציג את רשימת המתקנים והשירותים שהמלון מציע. הרשימה מוצגת בצורה מאורגנת לפי
+                קטגוריות ובפריסה של שתי עמודות.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>facilities</code>:</span> (מערך) - מערך של אובייקטי
+                    <code>FacilityCategory</code>, כל אחד עם שם קטגוריה, אייקון, ורשימת פריטים.
+                </li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>כותרת "What this place offers", ומתחתיה גריד של שתי עמודות עם קטגוריות המתקנים. כל מתקן מוצג עם אייקון
+                "וי".</p>
+            <h3>מבצעת:</h3>
+            <p>משתמשת ב-<code>react-i18next</code> כדי לתרגם את כל הטקסטים. מבצעת לולאה על הקטגוריות והפריטים כדי לרנדר
+                אותם למסך.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>תלויה בספריית התרגום <code>react-i18next</code> ובספריית האייקונים <code>Ionicons</code>.</p>
+        </div>
+
+        <div id="HotelFAQs" class="component-section">
+            <h2>HotelFAQs.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה ויזואלית להצגת שאלות ותשובות נפוצות (FAQ) במבנה של אקורדיון. בכל רגע נתון רק שאלה אחת יכולה
+                להיות פתוחה.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>faqs</code>:</span> (מערך) - מערך של אובייקטי <code>qa</code>, כל אחד
+                    עם שאלה ותשובה.</li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>כותרת "Frequently Asked Questions" ורשימת שאלות. ליד כל שאלה יש חץ המשתנה בהתאם למצב (פתוח/סגור). התשובה
+                מוצגת מתחת לשאלה כאשר היא פתוחה.</p>
+            <h3>מבצעת:</h3>
+            <p>מנהלת מצב פנימי (`activeIndex`) של השאלה הפתוחה. מפעילה אנימציית <code>LayoutAnimation</code> בכל פתיחה
+                וסגירה.</p>
+        </div>
+
+        <div id="HotelHighlightsGrid" class="component-section">
+            <h2>HotelHighlightsGrid.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה ויזואלית שמטרתה להציג באופן ברור ותמציתי את המאפיינים הבולטים (Highlights) של מלון בפורמט של
+                רשת (גריד), בדרך כלל שלוש עמודות.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>highlights</code>:</span> (מערך) - מערך אובייקטים, כל אחד עם
+                    <code>icon</code> ו-<code>text</code>.
+                </li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>כותרת "Hotel Highlights" וגריד של שלוש עמודות. כל תא בגריד מכיל אייקון ומתחתיו טקסט קצר.</p>
+            <h3>מבצעת:</h3>
+            <p>מבצעת לולאה על מערך ה-<code>highlights</code> ומרנדרת כל פריט כתא בגריד.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>הטקסט מוגבל לשתי שורות וניתן לו גובה קבוע כדי להבטיח יישור אופקי של כל הפריטים בגריד.</p>
+        </div>
+
+        <div id="HotelItem" class="component-section">
+            <h2>HotelItem.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה ויזואלית המייצגת "כרטיס" של מלון בודד בתוך רשימה. הכרטיס מציג תמונה, שם, עיר, ודירוג כוכבים,
+                וכולל כפתור לב להוספה/הסרה ממועדפים.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>hotel</code>:</span> (אובייקט <code>Hotel</code>) - כל המידע על המלון.
+                </li>
+                <li><span class="prop-name"><code>isLoved</code>:</span> (בוליאני) - קובע אם המלון במועדפים.</li>
+                <li><span class="prop-name"><code>onPress</code>:</span> (פונקציה) - הפעולה שתתבצע בלחיצה על הכרטיס.
+                </li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>תמונה, שם, עיר, דירוג כוכבים (כולל חצאי כוכבים), ואייקון לב (מלא/ריק).</p>
+            <h3>מבצעת:</h3>
+            <p>בלחיצה על הכרטיס, מפעילה <code>onPress</code>. בלחיצה על הלב, קוראת לפונקציה
+                מ-<code>LovedHotelsContext</code> לעדכון המועדפים. משתמשת בפונקציית עזר <code>renderRatingStars</code>
+                לייצוג ויזואלי של הדירוג.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>תלויה ב-<code>LovedHotelsContext</code> וצריכה להיות עטופה ב-Provider שלו.</p>
+        </div>
+
+        <div id="HotelPolicies" class="component-section">
+            <h2>HotelPolicies.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה ויזואלית המציגה את מדיניות וכללי המלון ברשימה אנכית, עטופה במסגרת מעוצבת. כל כלל מורכב מאייקון
+                ותיאור.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>rules</code>:</span> (מערך) - מערך אובייקטים, כל אחד עם
+                    <code>icon</code> ו-<code>text</code>.
+                </li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>כותרת "Hotel Policies" ורשימת כללים. בין כל פריט ברשימה יש קו הפרדה עדין.</p>
+            <h3>מבצעת:</h3>
+            <p>מבצעת לולאה על הכללים ומרנדרת אותם. מוסיפה קו הפרדה באופן דינמי לכל הפריטים פרט לאחרון.</p>
+        </div>
+
+        <div id="Loader" class="component-section">
+            <h2>Loader.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטת טעינה (spinner) רב-שימושית המציגה עיגול מסתובב כחיווי ויזואלי למשתמש בזמן שהאפליקציה מבצעת
+                פעולה ברקע.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>הקומפוננטה אינה מקבלת props.</p>
+            <h3>מציגה:</h3>
+            <p>עיגול מסתובב במרכז השטח הפנוי.</p>
+            <h3>מבצעת:</h3>
+            <p>משתמשת ב-<code>Animated</code> API של React Native ליצירת אנימציית סיבוב רציפה. האנימציה מופעלת ונעצרת
+                אוטומטית. משתמשת ב-<code>useNativeDriver: true</code> לביצועים גבוהים.</p>
+        </div>
+
+        <div id="LocationButton" class="component-section">
+            <h2>LocationButton.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטת הדגמה פשוטה המציגה כפתור. מטרת הכפתור היא להפעיל את תהליך בקשת ההרשאה לשימוש בשירותי המיקום של
+                המכשיר.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>הקומפוננטה אינה מקבלת props.</p>
+            <h3>מציגה:</h3>
+            <p>כפתור עם הכותרת "Enable Location". לאחר לחיצה, מציגה <code>Alert</code> עם התוצאה.</p>
+            <h3>מבצעת:</h3>
+            <p>בלחיצה, קוראת לפונקציית העזר <code>requestLocationPermission</code> ומציגה התראה מתאימה.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>תלויה בקובץ <code>../utils/locationPermission.ts</code>. זוהי קומפוננטת "דמה" (dummy).</p>
+        </div>
+
+        <div id="PhotoGridItem" class="component-section">
+            <h2>PhotoGridItem.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה המייצגת תא בודד בתוך גריד של תמונות. היא מותאמת לביצועים וכוללת הצגת "שומר מקום" (placeholder)
+                בזמן טעינת התמונה, אנימציית "fade-in" כשהתמונה מופיעה, ואפקט לחיצה עדין.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>item</code>:</span> (טקסט) - כתובת ה-URL של התמונה.</li>
+                <li><span class="prop-name"><code>size</code>:</span> (מספר) - גודל התא הריבועי.</li>
+                <li><span class="prop-name"><code>onPress</code>:</span> (פונקציה) - הפעולה שתתבצע בלחיצה.</li>
+            </ul>
+            <h3>מבצעת:</h3>
+            <p>מנהלת מצב טעינת תמונה. משתמשת ב-<code>Animated</code> API לאפקט fade-in. משתמשת ב-<code>Pressable</code>
+                לאפקט לחיצה.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>עטופה ב-<code>React.memo</code> לאופטימיזציה ומניעת רינדורים מיותרים.</p>
+        </div>
+
+        <div id="PreviousHotelItem" class="component-section">
+            <h2>PreviousHotelItem.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה המציגה "כרטיס" קומפקטי של מלון, המיועד לשימוש ברשימות אופקיות (כמו "מלונות שצפית בהם לאחרונה").
+            </p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>item</code>:</span> (אובייקט <code>Hotel</code>) - פרטי המלון.</li>
+                <li><span class="prop-name"><code>width</code>:</span> (מספר) - רוחב הכרטיס.</li>
+                <li><span class="prop-name"><code>onPress</code>:</span> (פונקציה) - פעולה בלחיצה.</li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>כרטיס אנכי עם תמונה, שם, עיר, ודירוג כוכבים.</p>
+            <h3>מבצעת:</h3>
+            <p>בלחיצה, מפעילה את <code>onPress</code>. מחשבת ומציגה כוכבים מלאים וחצאי כוכבים.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>מיועדת בעיקר לרשימות אופקיות (Horizontal Scroll).</p>
+        </div>
+
+        <div id="RoomList" class="component-section">
+            <h2>RoomList.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטת "קונטיינר" המיועדת להציג רשימה של אפשרויות חדרים במלון. היא אחראית להצגת כותרת כללית ולרנדר את
+                רשימת החדרים באמצעות קומפוננטת `RoomListItem`.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>rooms</code>:</span> (מערך) - מערך של אובייקטי <code>RoomType</code>.
+                </li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>כותרת "Room Options" ומתחתיה רשימה אנכית של חדרים.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>מדגימה הפרדת אחריות: <code>RoomList</code> אחראית על הרשימה, ו-<code>RoomListItem</code> על פריט בודד.
+            </p>
+        </div>
+
+        <div id="RoomListItem" class="component-section">
+            <h2>RoomListItem.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטה ויזואלית המייצגת פריט בודד ברשימת החדרים (כרטיס חדר). היא מציגה את שם החדר, מאפייניו, והמחיר
+                ללילה.</p>
+            <h3>מקבלת (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>room</code>:</span> (אובייקט <code>RoomType</code>) - פרטי החדר.</li>
+            </ul>
+            <h3>מציגה:</h3>
+            <p>כרטיס המחולק לשניים עם קו אנכי: בצד אחד שם החדר ומאפייניו, ובצד השני המחיר.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>השימוש ב-<code>flexWrap: 'wrap'</code> מאפשר למאפיינים לרדת שורה אוטומטית.</p>
+        </div>
+
+        <div id="HotelDashboard" class="component-section">
+            <h2>screens/HotelDashboard.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>זהו מסך מרכזי באפליקציה, המשמש כדשבורד המלון- "עמוד פרטי מלון". הוא מציג את כל המידע הרלוונטי על מלון
+                שנבחר, מארגן אותו בצורה ויזואלית ואינטראקטיבית. המסך מתפקד כ"מארגן" (Orchestrator), השולף נתונים ומעביר
+                אותם לקומפוננטות-ילד רבות.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>לא מקבלת props ישירות. שולפת פרמטר <code>hotelData</code> (כ-JSON string) מהניווט באמצעות
+                <code>useLocalSearchParams</code>.
+            </p>
+            <h3>מציגה:</h3>
+            <p>מגוון רחב של מידע: חלק עליון עם פרטים בסיסיים, תמונות, סטטיסטיקות, מידע מפורט (תיאור, מתקנים, חדרים וכו'
+                באמצעות קומפוננטות ייעודיות), אזור חוות דעת עם סינון, וכפתורי פעולה.</p>
+            <h3>מבצעת:</h3>
+            <p>טעינת ופיענוח נתונים מהניווט, שליפת נתוני חדרים מה-API, שמירה מקומית להיסטוריה, ניהול מצבי טעינה ושגיאה,
+                וטיפול במגוון רחב של אינטראקציות משתמש (ניווט, מועדפים, הוספת חוות דעת וכו').</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>זוהי קומפוננטת מסך המנהלת לוגיקה ומצב. תלויה ב-<code>LovedHotelsContext</code> וב-<code>i18next</code>.
+            </p>
+        </div>
+
+        <div id="AllHotelPhotosScreen" class="component-section">
+            <h2>Screens/AllHotelPhotosScreen.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>מסך ייעודי המציג את כל תמונות המלון בפריסת רשת (גריד). כולל ממשק מודרני עם כותרת צפה בעלת אפקט טשטוש,
+                כפתור חזרה צף, ואפשרות לפתוח כל תמונה לצפייה במסך מלא.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>שולפת פרמטרים מהניווט: <code>pictures</code> (כ-JSON string), <code>hotelName</code>,
+                ו-<code>hotelDataString</code>.</p>
+            <h3>מציגה:</h3>
+            <p>גריד תמונות של שתי עמודות, כותרת צפה עם <code>BlurView</code>, כפתור חזרה צף, ומודאל של גלריה במסך מלא.
+            </p>
+            <h3>מבצעת:</h3>
+            <p>טוענת פרמטרים, מחשבת דינמית את גודל התמונות, מנהלת את מודאל הגלריה, ומטפלת בניווט חזרה. שמה דגש חזק על
+                ביצועים באמצעות <code>FlatList</code>, <code>useMemo</code>, ו-<code>useCallback</code>.</p>
+        </div>
+
+        <div id="DeleteAccountScreen" class="component-section">
+            <h2>Screens/DeleteAccountScreen.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>קומפוננטת מסך המאפשרת למשתמש למחוק את חשבונו לצמיתות. התהליך כולל הצגת אזהרה ברורה, דרישת אישור נוסף
+                באמצעות חלון מודאלי, וביצוע מחיקה מלאה מהשרת ומ-Firebase.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>הקומפוננטה אינה מקבלת props.</p>
+            <h3>מציגה:</h3>
+            <p>ממשק פשוט עם כותרת, טקסט אזהרה על ההשלכות של המחיקה, וכפתור מחיקה ראשי. לחיצה על הכפתור פותחת חלון מודאלי
+                לאישור סופי, המכיל כפתורי 'בטל' ו'מחק'. בזמן תהליך המחיקה, מוצג חיווי טעינה (spinner).</p>
+            <h3>מבצעת:</h3>
+            <p>מנהלת מצב פנימי כדי לעקוב אחר תהליך המחיקה ולמנוע לחיצות כפולות. בלחיצה על כפתור האישור הסופי, היא קוראת
+                לפונקציה <code>deleteUserAccount</code> מ-<code>userService</code>. לאחר מחיקה מוצלחת, היא מנתקת את
+                המשתמש באמצעות <code>logoutUser</code>, מציגה הודעת הצלחה, ומנווטת את המשתמש מחוץ לאזור האישי.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>הקומפוננטה תלויה בשירות <code>userService</code> לביצוע הפעולות הקריטיות. תהליך האישור הדו-שלבי נועד להגן
+                על המשתמש ממחיקה בשוגג.</p>
+        </div>
+
+        <div id="HotelListScreen" class="component-section">
+            <h2>Screens/HotelListScreen.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>מסך רב-תכליתי להצגת רשימת מלונות. הוא יכול להציג רשימה מלאה של מלונות עם תמיכה בחיפוש ודפדוף
+                (pagination), או להציג רק את המלונות שהמשתמש סימן כמועדפים.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>מקבל פרמטרים מהניווט (<code>query</code>, <code>type</code>, <code>search</code>) כדי לקבוע את אופן
+                הפעולה שלו. הפרמטר <code>type</code> יכול להיות 'all' או 'favorites'.</p>
+            <h3>מציגה:</h3>
+            <p>רשימה של רכיבי <code>HotelItem</code>. כולל חיווי טעינה, מסך שגיאה, או הודעה על "אין תוצאות". מציג כותרת
+                דינמית וכפתור חזרה בהתאם להקשר.</p>
+            <h3>מבצעת:</h3>
+            <p>טוענת מלונות מה-API באמצעות <code>getAllHotels</code> או <code>getFavoriteHotels</code>. מנהלת לוגיקת
+                דפדוף ("טעינה עצלה") כאשר המשתמש גולל לתחתית הרשימה. מטפלת בניווט לעמוד פרטי המלון בלחיצה.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>תלויה ב-<code>useLovedHotels</code> Context כדי להציג את סטטוס המועדפים הנכון. זהו רכיב ליבה להצגת רשימות
+                באפליקציה.</p>
+        </div>
+
+        <div id="LogoutScreen" class="component-section">
+            <h2>Screens/LogOut.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>מסך תפעולי המנהל את תהליך היציאה מהמערכת (Logout). המסך אינו מיועד להצגה ממושכת, אלא להצגת דיאלוג אישור
+                וביצוע הפעולה.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>הקומפוננטה אינה מקבלת props.</p>
+            <h3>מציגה:</h3>
+            <p>מיד עם טעינתו, הוא מציג <code>Alert</code> למשתמש עם שאלה האם הוא בטוח שברצונו להתנתק. בזמן ההתנתקות, הוא
+                מציג חיווי טעינה.</p>
+            <h3>מבצעת:</h3>
+            <p>אם המשתמש מאשר את היציאה, הקומפוננטה קוראת לפונקציה <code>logoutUser</code> מ-<code>userService</code>.
+                לאחר התנתקות מוצלחת, היא מנווטת את המשתמש למסך הראשי. אם המשתמש מבטל או מתרחשת שגיאה, הוא מוחזר למסך
+                הקודם.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>הלוגיקה המרכזית מתבצעת בתוך <code>useEffect</code>, מה שהופך את המסך לאוטומטי מרגע הניווט אליו.</p>
+        </div>
+
+        <div id="OnboardingScreen" class="component-section">
+            <h2>Screens/OnboardingScreen.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>מסך הדרכה (Onboarding) המוצג למשתמשים חדשים. הוא מורכב מסדרת עמודים שמטרתם להציג את תכונות המפתח של
+                האפליקציה.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>הקומפוננטה אינה מקבלת props.</p>
+            <h3>מציגה:</h3>
+            <p>ממשק המשתנה בהתאם לשלב בהדרכה (1-3). כל שלב כולל תמונה, כותרת, טקסט הסבר, וכפתורים. קיימת אפשרות לדלג על
+                ההדרכה בכל שלב.</p>
+            <h3>מבצעת:</h3>
+            <p>מנהל מצב פנימי (`currentPage`) כדי לעקוב אחר השלב הנוכחי. לחיצה על "Next" מקדמת לשלב הבא, ולחיצה על
+                "Skip" או "Let's Start" מנווטת את המשתמש למסך הראשי של האפליקציה.</p>
+        </div>
+
+        <div id="ScreenSearchFailed" class="component-section">
+            <h2>Screens/ScreenSearchFailed.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>מסך המוצג כאשר חיפוש מלונות לא הניב תוצאות. הוא מספק משוב למשתמש ומציע לו חלופות על בסיס היסטוריית הגלישה
+                שלו.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>הקומפוננטה אינה מקבלת props.</p>
+            <h3>מציגה:</h3>
+            <p>הודעת "No Hotels Found", כפתור חזרה, ורשימה אופקית של מלונות שנצפו לאחרונה (אם קיימים). הרשימה ניתנת
+                להסתרה ולהצגה.</p>
+            <h3>מבצעת:</h3>
+            <p>בטעינה, שולף מ-<code>AsyncStorage</code> את רשימת "recentlyViewedHotels". מציג חיווי טעינה בזמן השליפה.
+                מאפשר ניווט למלון ספציפי מהרשימה או חזרה למסך הראשי.</p>
+        </div>
+
+        <div id="SettingsScreen" class="component-section">
+            <h2>Screens/SettingsScreen.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>מסך הגדרות המשתמש המשמש כמרכז לניהול החשבון. הוא מספק למשתמש גישה נוחה לפעולות חשובות כמו שינוי סיסמה,
+                מחיקת החשבון, והתנתקות מהמערכת.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>הקומפוננטה אינה מקבלת props.</p>
+            <h3>מציגה:</h3>
+            <p>ממשק נקי עם כותרת "הגדרות משתמש", כפתור חזרה, ורשימת כפתורים ברורה לפעולות השונות: "שנה סיסמה", "מחק
+                חשבון", ו"התנתק".</p>
+            <h3>מבצעת:</h3>
+            <p>כל כפתור מפעיל ניווט למסך המתאים באמצעות `expo-router`: ניווט למסך שינוי סיסמה, למסך מחיקת חשבון, או למסך
+                ההתנתקות שמתחיל את תהליך היציאה.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>תלויה בספריית התרגום `i18next` כדי להציג את הטקסטים בשפה הנכונה.</p>
+        </div>
+
+        <div id="SplashScreen" class="component-section">
+            <h2>SplashScreen.tsx</h2>
+            <h3>תיאור כללי:</h3>
+            <p>מסך פתיחה (Splash Screen) המוצג עם הפעלת האפליקציה. תפקידו להציג את מותג האפליקציה למשך זמן קצר, ובמקביל
+                לבדוק אם המשתמש הוא חדש או חוזר כדי לנתב אותו למסך המתאים.</p>
+            <h3>מקבלת (Props):</h3>
+            <p>הקומפוננטה אינה מקבלת props.</p>
+            <h3>מציגה:</h3>
+            <p>תמונת לוגו מרכזית (`FocusSplash.png`) על רקע לבן.</p>
+            <h3>מבצעת:</h3>
+            <p>בטעינה, מפעיל טיימר של 4 שניות. לאחר שהזמן חולף, הוא בודק ב-`AsyncStorage` את המפתח `isFirstTimeUser`. אם
+                המפתח לא קיים, המשתמש נחשב חדש, והוא מנווט למסך ההדרכה (`OnboardingScreen`). אם המפתח קיים, המשתמש נחשב
+                חוזר ומנווט ישירות למסך הראשי (`UserFeed`).</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>הלוגיקה תלויה בזמן (4 שניות) ואינה מחכה לסיום טעינת נתונים כלשהם, אלא רק בודקת דגל באחסון המקומי. זהו
+                מנגנון פשוט להבחנה בין הפעלה ראשונה להפעלות הבאות.</p>
+        </div>
+
+        <div id="useDataLoader" class="component-section">
+            <h2>hooks/useDataLoader.ts</h2>
+            <h3>תיאור כללי:</h3>
+            <p>Custom Hook רב-שימושי המפשט את תהליך טעינת הנתונים האסינכרונית בקומפוננטות ריאקט. הוא מנהל את כל מצבי
+                הביניים: טעינה, הצלחה (עם הנתונים), ושגיאה.</p>
+            <h3>מקבל (Props):</h3>
+            <ul>
+                <li><span class="prop-name"><code>loaderFn</code>:</span> (פונקציה) - פונקציה אסינכרונית (מחזירה
+                    <code>Promise</code>) שאחראית על שליפת הנתונים בפועל.
+                </li>
+            </ul>
+            <h3>מחזיר:</h3>
+            <p>אובייקט המכיל שלושה שדות:</p>
+            <ul>
+                <li><span class="prop-name"><code>data</code>:</span> הנתונים שהתקבלו לאחר שה-Promise נפתר בהצלחה. ערכו
+                    ההתחלתי הוא <code>null</code>.</li>
+                <li><span class="prop-name"><code>loading</code>:</span> (בוליאני) - דגל המציין אם תהליך טעינת הנתונים
+                    עדיין מתבצע. <code>true</code> בתחילת התהליך, <code>false</code> בסופו.</li>
+                <li><span class="prop-name"><code>error</code>:</span> אובייקט השגיאה שהתקבל במקרה של כישלון. ערכו
+                    ההתחלתי הוא <code>null</code>.</li>
+            </ul>
+            <h3>מבצע:</h3>
+            <p>משתמש ב-<code>useEffect</code> כדי להפעיל את הפונקציה <code>loaderFn</code> פעם אחת, כשהקומפוננטה המשתמשת
+                בו נטענת. הוא עוטף את הקריאה בבלוק <code>try...catch...finally</code> כדי לנהל את מצבי ההצלחה, הכישלון
+                והסיום בצורה בטוחה.</p>
+            <h3>הערות מיוחדות:</h3>
+            <p>כולל מנגנון הגנה (`isMounted`) למניעת עדכון State בקומפוננטה שכבר ירדה מהמסך (unmounted), מה שמונע דליפות
+                זיכרון והודעות שגיאה.</p>
+        </div>
+
+        <div id="cameraPermission" class="component-section">
+            <h2>utils/cameraPermission.ts</h2>
+            <h3>תיאור כללי:</h3>
+            <p>פונקציית עזר לבקשת הרשאת מצלמה במכשירי אנדרואיד. היא מנהלת את כל תהליך הבקשה, כולל בדיקה אם ההרשאה כבר
+                קיימת וטיפול בתגובת המשתמש.</p>
+            <h3>מקבלת:</h3>
+            <p>הפונקציה אינה מקבלת פרמטרים.</p>
+            <h3>מחזירה:</h3>
+            <p><code>Promise<boolean></code> - הערך הוא <code>true</code> אם ניתנה הרשאה, ו-<code>false</code> אם לא.
+            </p>
+            <h3>מבצעת:</h3>
+            <p>תחילה בודקת באמצעות <code>PermissionsAndroid.check</code> אם ההרשאה כבר קיימת. אם לא, היא מציגה למשתמש
+                דיאלוג בקשה סטנדרטי. הפונקציה יודעת לטפל במצבים שונים: אישור, דחייה, ודחייה לצמיתות ('Never Ask Again').
+            </p>
+            <h3>הערות מיוחדות:</h3>
+            <p>פונקציה זו מיועדת ספציפית לפלטפורמת אנדרואיד ומשתמשת במודול <code>PermissionsAndroid</code> של React
+                Native.</p>
+        </div>
+
+        <div id="locationPermission" class="component-section">
+            <h2>utils/locationPermission.ts</h2>
+            <h3>תיאור כללי:</h3>
+            <p>פונקציית עזר לבקשת הרשאת מיקום מהמשתמש. הפונקציה מספקת חווית משתמש טובה על ידי כך שהיא מנחה את המשתמש
+                כיצד לאשר את ההרשאה גם אם סירב בפעם הראשונה.</p>
+            <h3>מקבלת:</h3>
+            <p>הפונקציה אינה מקבלת פרמטרים.</p>
+            <h3>מחזירה:</h3>
+            <p><code>Promise<boolean></code> - הערך הוא <code>true</code> אם ניתנה הרשאה, ו-<code>false</code> אם לא.
+            </p>
+            <h3>מבצעת:</h3>
+            <p>קוראת לפונקציה <code>Location.requestForegroundPermissionsAsync</code> של ספריית
+                <code>expo-location</code>. אם המשתמש מסרב, מוצגת לו התראה (Alert) שמסבירה את הצורך בהרשאה ומציעה לו
+                כפתור "פתח הגדרות" שלוקח אותו ישירות למסך הגדרות האפליקציה במכשיר.
+            </p>
+            <h3>הערות מיוחדות:</h3>
+            <p>הפונקציה תלויה בספריית <code>expo-location</code>. השימוש ב-<code>Linking.openSettings()</code> הוא תבנית
+                עיצוב נפוצה לטיפול בסירוב להרשאות.</p>
+        </div>
+
+        <div id="types" class="component-section">
+            <h2>app/types (הגדרות טיפוסים)</h2>
+            <p>סעיף זה מתאר את כל מבני הנתונים (interfaces) המרכזיים המשמשים באפליקציה.</p>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>User.ts</h3>
+            <p>מגדיר את מבנה הנתונים עבור משתמש (User).</p>
+            <h4>Interface: <code>User</code></h4>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - מזהה ייחודי של המשתמש.</li>
+                <li><span class="prop-name"><code>first_name</code>:</span> (string) - שם פרטי.</li>
+                <li><span class="prop-name"><code>last_name</code>:</span> (string) - שם משפחה.</li>
+                <li><span class="prop-name"><code>profile_picture</code>:</span> (string, אופציונלי) - כתובת URL לתמונת
+                    הפרופיל.</li>
+                <li><span class="prop-name"><code>country</code>:</span> (string, אופציונלי) - מדינת המשתמש.</li>
+                <li><span class="prop-name"><code>email</code>:</span> (string, אופציונלי) - כתובת האימייל של המשתמש.
+                </li>
+                <li><span class="prop-name"><code>address</code>:</span> (string, אופציונלי) - כתובת המגורים.</li>
+            </ul>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>Hotel.ts</h3>
+            <p>מגדיר את כל מבני הנתונים הקשורים למלון.</p>
+
+            <h4>Interface: <code>qa</code></h4>
+            <p>מייצג שאלה ותשובה בודדת.</p>
+            <ul>
+                <li><span class="prop-name"><code>question</code>:</span> (string) - השאלה.</li>
+                <li><span class="prop-name"><code>answer</code>:</span> (string) - התשובה.</li>
+            </ul>
+
+            <h4>Interface: <code>RoomDetail</code></h4>
+            <p>מייצג פרט מידע על חדר (לדוגמה, אייקון וטקסט).</p>
+            <ul>
+                <li><span class="prop-name"><code>icon</code>:</span> (string) - שם האייקון או הנתיב אליו.</li>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - הטקסט המתאר את הפרט.</li>
+            </ul>
+
+            <h4>Interface: <code>RoomType</code></h4>
+            <p>מייצג סוג חדר במלון.</p>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - מזהה ייחודי של סוג החדר.</li>
+                <li><span class="prop-name"><code>name</code>:</span> (string) - שם החדר (למשל, "סוויטה נשיאותית").</li>
+                <li><span class="prop-name"><code>pricePerNight</code>:</span> (number) - מחיר ללילה.</li>
+                <li><span class="prop-name"><code>details</code>:</span> (RoomDetail[]) - מערך של פרטי החדר.</li>
+            </ul>
+
+            <h4>Interface: <code>rules</code></h4>
+            <p>מייצג כלל או חוק של המלון.</p>
+            <ul>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - תוכן הכלל.</li>
+                <li><span class="prop-name"><code>icon</code>:</span> (string) - אייקון מתאים.</li>
+            </ul>
+
+            <h4>Interface: <code>highlights</code></h4>
+            <p>מייצג יתרון בולט של המלון.</p>
+            <ul>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - תיאור היתרון.</li>
+                <li><span class="prop-name"><code>icon</code>:</span> (string) - אייקון מתאים.</li>
+            </ul>
+
+            <h4>Interface: <code>FacilityCategory</code></h4>
+            <p>מייצג קטגוריה של מתקנים במלון.</p>
+            <ul>
+                <li><span class="prop-name"><code>category</code>:</span> (string) - שם הקטגוריה (למשל, "ספורט").</li>
+                <li><span class="prop-name"><code>icon</code>:</span> (string) - אייקון הקטגוריה.</li>
+                <li><span class="prop-name"><code>items</code>:</span> (string[]) - רשימת המתקנים בקטגוריה.</li>
+            </ul>
+
+            <h4>Interface: <code>Hotel</code> (ראשי)</h4>
+            <p>המבנה המרכזי המייצג את כל המידע על מלון.</p>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - מזהה ייחודי של המלון.</li>
+                <li><span class="prop-name"><code>name</code>:</span> (string) - שם המלון.</li>
+                <li><span class="prop-name"><code>city</code>:</span> (string) - עיר.</li>
+                <li><span class="prop-name"><code>country</code>:</span> (string) - מדינה.</li>
+                <li><span class="prop-name"><code>imageUrl</code>:</span> (string) - כתובת URL לתמונה ראשית.</li>
+                <li><span class="prop-name"><code>pictures</code>:</span> (string[]) - רשימת תמונות נוספות.</li>
+                <li><span class="prop-name"><code>rating</code>:</span> (number) - דירוג ממוצע.</li>
+                <li><span class="prop-name"><code>reviews</code>:</span> (string[]) - מערך מזהים של ביקורות.</li>
+                <li><span class="prop-name"><code>popularityScore</code>:</span> (number) - ציון פופולריות.</li>
+                <li><span class="prop-name"><code>isFavorite</code>:</span> (boolean) - האם המלון מסומן כמועדף.</li>
+                <li><span class="prop-name"><code>location</code>:</span> (object) - קואורדינטות: <code>latitude</code>
+                    ו-<code>longitude</code>.</li>
+                <li><span class="prop-name"><code>qa</code>:</span> (qa[], אופציונלי) - רשימת שאלות ותשובות.</li>
+                <li><span class="prop-name"><code>description</code>:</span> (string, אופציונלי) - תיאור המלון.</li>
+                <li><span class="prop-name"><code>roomTypes</code>:</span> (RoomType[], אופציונלי) - סוגי חדרים זמינים.
+                </li>
+                <li><span class="prop-name"><code>rules</code>:</span> (rules[], אופציונלי) - חוקי המלון.</li>
+                <li><span class="prop-name"><code>highlights</code>:</span> (highlights[], אופציונלי) - יתרונות בולטים.
+                </li>
+                <li><span class="prop-name"><code>facilities_by_category</code>:</span> (FacilityCategory[], אופציונלי)
+                    - מתקנים לפי קטגוריות.</li>
+            </ul>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>Review.ts</h3>
+            <p>מגדיר את מבנה הנתונים עבור ביקורת (Review) של משתמש על מלון.</p>
+            <h4>Interface: <code>Review</code></h4>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - מזהה ייחודי של הביקורת.</li>
+                <li><span class="prop-name"><code>hotelId</code>:</span> (string) - מזהה המלון עליו נכתבה הביקורת.</li>
+                <li><span class="prop-name"><code>userId</code>:</span> (string) - מזהה המשתמש שכתב את הביקורת.</li>
+                <li><span class="prop-name"><code>rating</code>:</span> (number) - הדירוג שניתן (למשל, 1-5).</li>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - תוכן הביקורת.</li>
+                <li><span class="prop-name"><code>timestamp</code>:</span> (string) - חותמת זמן של יצירת הביקורת.</li>
+                <li><span class="prop-name"><code>pictures</code>:</span> (string[]) - רשימת תמונות שצורפו לביקורת.</li>
+                <li><span class="prop-name"><code>comments</code>:</span> (Comment[], אופציונלי) - רשימת תגובות לביקורת.
+                </li>
+            </ul>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>Comment.ts</h3>
+            <p>מגדיר את מבנה הנתונים עבור תגובה (Comment) לביקורת.</p>
+            <h4>Interface: <code>Comment</code></h4>
+            <ul>
+                <li><span class="prop-name"><code>id</code>:</span> (string) - מזהה ייחודי של התגובה.</li>
+                <li><span class="prop-name"><code>reviewId</code>:</span> (string) - מזהה הביקורת שאליה התגובה שייכת.
+                </li>
+                <li><span class="prop-name"><code>userId</code>:</span> (string) - מזהה המשתמש שכתב את התגובה.</li>
+                <li><span class="prop-name"><code>text</code>:</span> (string) - תוכן התגובה.</li>
+                <li><span class="prop-name"><code>timestamp</code>:</span> (string) - חותמת זמן של יצירת התגובה.</li>
+            </ul>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

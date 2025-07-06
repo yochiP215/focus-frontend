@@ -1,6 +1,6 @@
 import axios from "axios";
-// const API_URL = "http://10.0.2.2:8080/api/review";
-const API_URL = "http://localhost:8080/api/review";
+const API_URL = "http://10.0.2.2:8080/api/review";
+// const API_URL = "http://localhost:8080/api/review";
 export const fetchReviewsHotels = async () => {
   try {
     const response = await axios.get(API_URL);

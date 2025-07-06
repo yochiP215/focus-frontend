@@ -1,3 +1,28 @@
+// -------------------------------------------------------------
+// LogoutScreen (app/Screens/LogOut.tsx)
+// -------------------------------------------------------------
+// A screen that handles the user logout process.
+//
+// Responsibilities:
+// - Presents a confirmation dialog to the user.
+// - On confirmation, calls the `logoutUser` service and redirects.
+// - Handles potential errors by showing an alert.
+//
+// Key Dependencies:
+// - React Native, expo-router, userService (logoutUser).
+//
+// Main State:
+// - `isLoggingOut`: Tracks the loading state of the logout process.
+//
+// Core Logic:
+// - On mount, it immediately shows a confirmation `Alert`.
+// - If confirmed, it calls `logoutUser` and redirects to the user feed.
+// - If canceled or an error occurs, it navigates back.
+//
+// Design:
+// - Uses `ActivityIndicator` and `Alert` for the UI.
+// -------------------------------------------------------------
+
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';

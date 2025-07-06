@@ -1,3 +1,21 @@
+// -------------------------------------------------------------
+// SettingsScreen (app/Screens/SettingsScreen.tsx)
+// -------------------------------------------------------------
+// A user settings screen for managing account-related actions.
+//
+// Responsibilities:
+// - Provides navigation to change password, delete account, and log out.
+// - Allows the user to navigate back to the previous screen.
+//
+// Key Dependencies:
+// - React Native, expo-router, Ionicons, i18next.
+//
+// Core Logic:
+// - `handleChangePassword`: Navigates to the ChangePasswordScreen.
+// - `handleDeleteAccount`: Navigates to the DeleteAccountScreen.
+// - `handleLogout`: Navigates to the logout handler screen.
+// -------------------------------------------------------------
+
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -10,14 +28,23 @@ const SettingsScreen: React.FC<SettingsScreenProps> = () => {
   const router = useRouter();
   const { t } = useTranslation();
 
+  /**
+   * Navigates to the change password screen.
+   */
   const handleChangePassword = () => {
     router.push('/Screens/ChangePasswordScreen');
   };
 
+  /**
+   * Navigates to the delete account screen.
+   */
   const handleDeleteAccount = () => {
     router.push('../../Screens/DeleteAccountScreen');
   };
 
+  /**
+   * Navigates to the logout handler screen.
+   */
   const handleLogout = () => {
     router.replace('../../Screens/LogOut');
   };

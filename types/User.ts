@@ -1,9 +1,10 @@
+/** Defines the data structure for a User in the application. */
 export interface User {
-    id: string;
-    first_name: string;
-    last_name:string;
-    profile_picture?: string;
-    country?: string;
-    email?: string;
-    address?: string;
+    id: string;                 // Unique user ID.
+    first_name: string;         // First name.
+    last_name: string;          // Last name.
+    profile_picture?: string;   // URL to profile picture (optional).
+    country?: string;           // Country (optional).
+    email?: string;             // Email address (optional).
+    address?: string;           // Home address (optional).
 }

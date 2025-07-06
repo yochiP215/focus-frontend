@@ -1,3 +1,25 @@
+// -------------------------------------------------------------
+// OnboardingScreen (app/Screens/OnboardingScreen.tsx)
+// -------------------------------------------------------------
+// An initial onboarding screen that guides new users through three introductory pages.
+//
+// Responsibilities:
+// - Displays a three-page tutorial with an image, title, and text.
+// - Allows the user to skip the tutorial or navigate between pages ("Next" / "Let's Start").
+// - Redirects to the main user feed (`UserFeed`) upon completion or when skipped.
+//
+// Key Dependencies:
+// - React Native, expo-router.
+//
+// Main State:
+// - `currentPage`: Tracks the currently displayed page (1-3).
+//
+// Core Logic:
+// - `handleNext`: Advances to the next page.
+// - `handleSignUpNavigation`: Navigates to the main `UserFeed` screen.
+// - `renderPage`: Conditionally renders the content for the current page.
+// -------------------------------------------------------------
+
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -13,14 +35,23 @@ const OnboardingScreen: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const router = useRouter();
 
+  /**
+   * Advances to the next onboarding page.
+   */
   const handleNext = () => {
     setCurrentPage((prevPage) => prevPage + 1);
   };
 
+  /**
+   * Navigates to the main user feed.
+   */
   const handleSignUpNavigation = () => {
     router.push('/Screens/UserFeed');
   };
 
+  /**
+   * Renders the content for the current onboarding page.
+   */
   const renderPage = () => {
     switch (currentPage) {
       case 1:

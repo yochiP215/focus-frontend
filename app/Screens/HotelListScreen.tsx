@@ -1,5 +1,26 @@
+// -------------------------------------------------------------
+// HotelListScreen (app/Screens/HotelListScreen.tsx)
+// -------------------------------------------------------------
+// A screen that displays a list of hotels, either from a search query or the user's favorites.
+//
+// Responsibilities:
+// - Fetches and displays hotels based on the `type` prop ('all' or 'favorites').
+// - Supports infinite scrolling (pagination) for 'all' hotels.
+// - Handles loading, error, and empty-result states.
+// - Navigates to a hotel's detail screen when an item is pressed.
+//
+// Key Dependencies:
+// - React Native, expo-router, i18next, and internal components (HotelItem, Loader).
+// - Context: useLovedHotels
+// - Services: getAllHotels, getFavoriteHotels
+//
+// Props:
+// - `hotels` (optional): A pre-populated array of hotels to display.
+// - `type` (optional): The type of list to display, 'all' (default) or 'favorites'.
+// -------------------------------------------------------------
+
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { View, FlatList, Text, StyleSheet, ActivityIndicator, Alert, Pressable } from 'react-native';
+import { View, FlatList, Text, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
 import Loader from '@/components/Loader';
 import HotelItem from '@/components/HotelItem';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -30,25 +51,38 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
     const hotelsPerPage = 10;
     const { lovedHotels } = useLovedHotels();
     const { t } = useTranslation();
+    const defaultCity = "Jerusalem"; // Default city to search if no query is provided
 
     const onEndReachedCalledDuringMomentum = useRef<boolean>(true);
 
-    const { query, type: paramType,search } = useLocalSearchParams<{ query?: string; type?: 'all' | 'favorites',search?:string }>();
+
+    const { query, type: paramType, search } = useLocalSearchParams<{ query?: string; type?: 'all' | 'favorites', search?: string }>();
 
     const effectiveType = propType || paramType || 'all';
 
+
+    const isComponentMode = !paramType;
+    const finalSearchQuery = search || defaultCity;
+    const showBackButton = !!search;
+
+
+    /**
+     * Loads hotels from the API based on type, pagination, and search query.
+     * @param {number} pageToLoad - The page number to fetch.
+     * @param {boolean} append - If true, appends results to the existing list.
+     * @param {string} searchQueryParam - The search query (city).
+     */
     const loadHotels = useCallback(async (pageToLoad: number = 1, append: boolean = false, searchQueryParam?: string) => {
         append ? setIsFetchingMore(true) : setLoading(true);
         setError(null);
         setNoResultsMessage('');
 
+
         try {
             let fetchedHotels: Hotel[] = [];
 
-            if (searchQueryParam) {
-                fetchedHotels = await getAllHotels(pageToLoad, hotelsPerPage, searchQueryParam);
-            } else if (effectiveType === 'all') {
-                fetchedHotels = await getAllHotels(pageToLoad, hotelsPerPage, "jerusalem");
+            if (effectiveType === 'all') {
+                fetchedHotels = await getAllHotels(pageToLoad, hotelsPerPage, finalSearchQuery);
             } else if (effectiveType === 'favorites') {
                 fetchedHotels = await getFavoriteHotels();
                 setHasMoreHotels(false);
@@ -57,6 +91,7 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
                 setLoading(false);
                 return;
             }
+
 
             if (fetchedHotels.length === 0 && pageToLoad === 1) {
                 setNoResultsMessage(effectiveType === 'favorites'
@@ -105,6 +140,10 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
 
 
 
+    /**
+     * Navigates to the hotel detail screen.
+     * @param {Hotel} hotel - The hotel object to navigate to.
+     */
     const handleHotelPress = (hotel: Hotel) => {
         router.push({
             pathname: "/reviews/[hotelId]",
@@ -115,12 +154,18 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
         });
     };
 
+    /**
+     * Loads the next page of hotels for infinite scroll.
+     */
     const handleLoadMore = () => {
         if (effectiveType === 'all' && hasMoreHotels && !isFetchingMore) {
             loadHotels(currentPage + 1, true, query);
         }
     };
 
+    /**
+     * Renders a loading indicator at the bottom of the list while fetching more data.
+     */
     const renderFooter = () => {
         if (!isFetchingMore || effectiveType !== 'all') return null;
         return (
@@ -131,9 +176,6 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
         );
     };
 
-    const getIsHotelFavorite = (hotelId: string) => {
-        return lovedHotels.includes(hotelId);
-    };
 
     if (loading) {
         return <Loader />;
@@ -141,18 +183,20 @@ const HotelListScreen: React.FC<HotelListScreenProps> = ({
 
     return (
         <View style={styles.container}>
-            {effectiveType===paramType && (
-                <View>
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-                <Ionicons name="arrow-back" size={26} color="#333" />
-            </Pressable>
-            <Text style={{ fontSize: 20, fontWeight: 'bold', textAlign: 'center', marginVertical: 10 }}>
-                {search} {t("hotels")}
-            </Text>
-        </View>
-            )
-            
-            }
+
+            <View>
+                {showBackButton && (
+                    <Pressable onPress={() => router.back()} style={styles.backButton}>
+                        <Ionicons name="arrow-back" size={26} color="#333" />
+                    </Pressable>
+                )}
+
+                <View style={styles.headerContainer}>
+                    <Text style={[styles.headerText, !showBackButton && styles.leftAlignText]}>
+                        {finalSearchQuery} {t("hotels")}
+                    </Text>
+                </View>
+            </View>
             {error ? (
                 <ErrorScreen description={error} isError={true} />
 
@@ -191,9 +235,28 @@ const styles = StyleSheet.create({
         flex: 1,
         marginTop: 20,
     },
+    centerHeaderText: {
+        textAlign: 'center',
+    },
+
     backButton: {
         padding: 5,
+        alignSelf: 'flex-start',
+        marginLeft: 5,
     },
+    headerText: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        textAlign: 'center',
+    },
+    leftAlignText: {
+        textAlign: 'left',
+    },
+    headerContainer: {
+        paddingHorizontal: 10,
+        marginBottom: 10
+    },
+
     noResultsContainer: {
         flex: 1,
         justifyContent: 'center',

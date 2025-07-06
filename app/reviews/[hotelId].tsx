@@ -1,3 +1,35 @@
+// -------------------------------------------------------------
+// HotelDashboard (app/reviews/[hotelId].tsx)
+// -------------------------------------------------------------
+// A central screen that displays comprehensive details for a selected hotel.
+//
+// Responsibilities:
+// - Renders all hotel information: stats, photos, description, facilities, rooms, reviews, FAQs, and policies.
+// - Handles user actions: navigation, favoriting, map linking, viewing the image gallery, and adding/filtering reviews.
+//
+// Key Dependencies:
+// - React Native, expo-router, AsyncStorage, i18next, and various internal UI components.
+// - Context: useLovedHotels
+// - Services: getHotelRooms
+//
+// Props:
+// - None. Loads hotel data from a `hotelData` JSON string passed via `useLocalSearchParams`.
+//
+// Main State:
+// - `hotelData`: The main hotel object.
+// - `rooms`: List of hotel rooms fetched from the API.
+// - `isLoved`: Boolean flag for favorite status.
+// - `loading`/`error`: Flags for managing async operations.
+// - `isGalleryVisible`: Controls the visibility of the image gallery modal.
+//
+// Core Logic:
+// - On mount, parses hotel data from navigation params and saves it to a "recently viewed" list in AsyncStorage.
+// - Fetches room data from the API using the hotel ID.
+// - Manages the hotel's favorite status through the `useLovedHotels` context.
+// - Handles navigation to other screens (e.g., map, all reviews, add review).
+// - Allows users to filter reviews by star rating.
+// -------------------------------------------------------------
+
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, Image, FlatList, StyleSheet, Alert, TouchableOpacity, Linking, Modal, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';

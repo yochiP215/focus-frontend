@@ -1,3 +1,30 @@
+// -------------------------------------------------------------
+// AllHotelPhotosScreen (app/Screens/AllHotelPhotos.tsx)
+// -------------------------------------------------------------
+// A screen that displays all of a hotel's photos in a modern grid.
+//
+// Responsibilities:
+// - Displays all photos in a 2-column grid.
+// - Allows opening any photo in a fullscreen gallery modal.
+// - Features a floating, blurred header and a back button to the hotel dashboard.
+//
+// Key Dependencies:
+// - React Native, expo-router, expo-blur, Ionicons, and internal components (PhotoGridItem, ImageGalleryModal).
+//
+// Props:
+// - None directly. Loads `pictures`, `hotelName`, and `hotelData` from navigation params.
+//
+// Main State:
+// - `isGalleryVisible`: Toggles the gallery modal.
+// - `galleryStartIndex`: The starting index for the gallery.
+//
+// Core Logic:
+// - Loads photo URLs and hotel data from route params.
+// - Dynamically calculates grid item size based on screen width.
+// - Opens the fullscreen gallery on photo press.
+// - Uses FlatList for efficient grid rendering.
+// -------------------------------------------------------------
+
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, Dimensions, SafeAreaView, Modal } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -39,6 +66,11 @@ const AllHotelPhotosScreen = () => {
     return totalContentWidth / NUM_COLUMNS;
   }, []);
 
+  /**
+   * Navigates back to the hotel dashboard.
+   * If hotelData is available, it navigates to the hotel's main screen.
+   * Otherwise, it falls back to a simple router.back().
+   */
   const handleNavigateToDashboard = useCallback(() => {
     if (!hotelDataString) {
       console.error("Hotel data is missing, cannot navigate. Going back instead.");
@@ -61,11 +93,17 @@ const AllHotelPhotosScreen = () => {
     }
   }, [router, hotelDataString]);
 
+  /**
+   * Opens the fullscreen gallery modal starting at the selected photo's index.
+   */
   const handlePhotoPress = useCallback((index: number) => {
     setGalleryStartIndex(index);
     setGalleryVisible(true);
   }, []);
 
+  /**
+   * Renders a single photo item in the grid.
+   */
   const renderGridItem = useCallback(({ item, index }: { item: string; index: number }) => (
     <PhotoGridItem
       item={item}

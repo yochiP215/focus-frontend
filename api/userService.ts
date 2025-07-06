@@ -1,12 +1,19 @@
+/*
+ * Service for all user-related API operations.
+ * Handles fetching/updating user profiles, logout, and full account deletion.
+ * Uses Axios interceptors for auth and global error handling.
+ */
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAuth, signOut, deleteUser, User } from 'firebase/auth';
 import app from '@/app/firebase/firebase';
 import axios from 'axios';
-// const API_BASE_URL = "http://10.0.2.2:8080/api/user";
-const API_BASE_URL = "http://localhost:8080/api/user";
+const API_BASE_URL = "http://10.0.2.2:8080/api/user";
+// const API_BASE_URL = "http://localhost:8080/api/user";
 
 const auth = getAuth(app);
 
+/** (Internal) Gets the current user's Firebase JWT. */
 const getAuthToken = async (): Promise<string | null> => {
     try {
         if (auth.currentUser) {
@@ -20,6 +27,7 @@ const getAuthToken = async (): Promise<string | null> => {
     }
 };
 
+/** Axios interceptor to automatically add the auth token to requests. */
 axios.interceptors.request.use(async (config) => {
     const token = await getAuthToken();
     if (token) {
@@ -31,6 +39,7 @@ axios.interceptors.request.use(async (config) => {
     return Promise.reject(error);
 });
 
+/** Axios interceptor for global API error handling. Throws a standardized error. */
 axios.interceptors.response.use((response) => {
     return response;
 }, (error) => {
@@ -47,6 +56,14 @@ axios.interceptors.response.use((response) => {
     return Promise.reject(new Error(errorMessage));
 });
 
+/**
+ * Permanently deletes a user account.
+ * This process involves two steps:
+ * 1. Deleting user data from the custom backend server.
+ * 2. Deleting the user from Firebase Authentication.
+ * @returns {Promise<void>} Resolves on successful deletion.
+ * @throws {Error} Throws if no user is logged in, re-authentication is required, or if deletion fails.
+ */
 export const deleteUserAccount = async (): Promise<void> => {
     const currentUser: User | null = auth.currentUser;
     if (!currentUser) {
@@ -54,8 +71,8 @@ export const deleteUserAccount = async (): Promise<void> => {
     }
     const userId = currentUser.uid;
     try {
-       
-        await axios.delete(`${API_BASE_URL}/${userId}`, { 
+
+        await axios.delete(`${API_BASE_URL}/${userId}`, {
             headers: {
                 'x-user-uid': userId,
             },
@@ -75,6 +92,13 @@ export const deleteUserAccount = async (): Promise<void> => {
         throw error;
     }
 };
+
+/**
+ * Logs the user out.
+ * Signs the user out from Firebase and clears all data from AsyncStorage.
+ * @returns {Promise<void>} Resolves when logout is complete.
+ * @throws {Error} Throws if the logout process fails.
+ */
 export const logoutUser = async (): Promise<void> => {
     try {
         await signOut(auth);
@@ -86,6 +110,12 @@ export const logoutUser = async (): Promise<void> => {
     }
 };
 
+/**
+ * Fetches user details from the server by UID.
+ * @param {string} id - The user's UID.
+ * @returns {Promise<any | null>} A promise resolving to the user data object, or `null` if not found (404).
+ * @throws {Error} Throws on other API errors.
+ */
 export const getUser = async (id: string) => {
     try {
         const response = await axios.get(`${API_BASE_URL}/getUserDetails`, {
@@ -103,6 +133,18 @@ export const getUser = async (id: string) => {
         throw new Error('Failed to fetch user');
     }
 };
+
+/**
+ * Adds or updates user details on the server.
+ * @param {string} uid - The user's UID to update.
+ * @param {object} updatedDetails - The updated user information.
+ * @param {string} updatedDetails.firstName - The first name.
+ * @param {string} updatedDetails.lastName - The last name.
+ * @param {string} [updatedDetails.address] - The address (optional).
+ * @param {string} [updatedDetails.imageUrl] - Profile picture URL (optional).
+ * @returns {Promise<any>} A promise resolving with the server's response.
+ * @throws {Error} Throws if the update fails.
+ */
 export const updateUserDetails = async (uid: string, updatedDetails: {
     firstName: string;
     lastName: string;
@@ -129,4 +171,3 @@ export const updateUserDetails = async (uid: string, updatedDetails: {
         throw new Error('Failed to update user details');
     }
 };
-
