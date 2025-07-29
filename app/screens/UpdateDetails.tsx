@@ -14,6 +14,7 @@ import { getAuth } from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
 import MyFavorite from '@/components/MyFavorite';
 import { useLovedHotels } from '@/hooks/LovedHotelsContext';
+import DetectObject from '../../src/index'
 
 const UpdateDetails: React.FC = () => {
     const router = useRouter();
@@ -223,6 +224,7 @@ const UpdateDetails: React.FC = () => {
             <TouchableOpacity style={styles.Button} onPress={handleSubmit(onSubmit)}>
                 <Text style={styles.ButtonText}>{t("auth.next")}</Text>
             </TouchableOpacity>
+            <DetectObject />
             {!user && (
                 <>
                     <TouchableOpacity style={styles.Button} onPress={() => router.push('../../Screens/Auth')}>

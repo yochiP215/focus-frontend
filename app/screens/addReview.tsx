@@ -14,6 +14,7 @@ import app from '../firebase/firebase';
 import { useTranslation } from 'react-i18next';
 import { addReviewToHotel } from '../../api/reviewService';
 
+
 type FormData = {
     hotelName: string;
     rating: number;
@@ -236,7 +237,12 @@ const AddReview: React.FC = () => {
             <TouchableOpacity style={styles.submitButton} onPress={handleSubmit(onSubmit)}>
                 <Text style={styles.submitButtonText}>{t("addReview.addReview")}</Text>
             </TouchableOpacity>
-        </View>
+
+
+
+
+     
+        </View >
     );
 };
 
